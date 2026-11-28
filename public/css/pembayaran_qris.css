@@ -1,0 +1,593 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: #05080e;
+    color: #ffffff;
+    font-family: 'Instrument Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* ---------------- NAVBAR ---------------- */
+.navbar {
+    width: 100%;
+    background-color: #0d1320;
+    border-bottom: 1px solid #141c2e;
+    display: flex;
+    justify-content: center;
+}
+
+.nav-container {
+    width: 100%;
+    max-width: 1180px;
+    height: 72px;
+    padding: 0 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo img {
+    height: 32px;
+    display: block;
+}
+
+.nav-links {
+    display: flex;
+    gap: 40px;
+    align-items: center;
+}
+
+.nav-links a {
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: 700;
+    transition: color 0.2s ease;
+}
+
+.nav-links a.active {
+    color: #058cfb;
+}
+
+.nav-links a:hover {
+    color: #058cfb;
+}
+
+.nav-icons {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+.icon-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    transition: opacity 0.2s ease;
+}
+
+.icon-btn:hover {
+    opacity: 0.8;
+}
+
+/* ---------------- MAIN CONTAINER ---------------- */
+.main-container {
+    width: 100%;
+    max-width: 1180px;
+    padding: 30px 24px 60px 24px;
+}
+
+/* ---------------- HEADER CARD ---------------- */
+.header-card {
+    background-color: #121b2e;
+    border: 1px solid #31415b;
+    border-radius: 16px;
+    padding: 24px 30px;
+    margin-bottom: 24px;
+}
+
+.header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.header-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.header-card h1 {
+    font-family: 'Alexandria', cursive;
+    font-size: 30px;
+    color: #ffffff;
+    line-height: 1.0;
+    margin-bottom: 5px;
+}
+
+.header-subtitle {
+    color: #918f8f;
+    font-family: 'Funnel Sans', sans-serif;
+    font-size: 16px;
+}
+
+.order-code {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.code-label {
+    color: #918f8f;
+    font-size: 14px;
+    font-family: 'Funnel Sans', sans-serif;
+}
+
+.code-value {
+    color: #59ffd0;
+    font-family: 'Funnel Sans', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+/* ---------------- LAYOUT GRID ---------------- */
+.content-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 24px;
+    margin-bottom: 30px;
+}
+
+.card-box {
+    background-color: #121b2e;
+    border: 1px solid #31415b;
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.card-box:last-child {
+    margin-bottom: 0;
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.card-box h2 {
+    font-family: 'Alexandria', sans-serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+/* ---------------- TAB METODE PEMBAYARAN ---------------- */
+.method-tabs {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.tab-item {
+    flex: 1;
+    border: 1px solid #31415b;
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    background-color: rgba(255, 255, 255, 0.02);
+    transition: all 0.2s ease;
+}
+
+.tab-item.active {
+    border-color: #42ef5c;
+}
+
+.tab-info h3 {
+    font-family: 'Alexandria', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.tab-info p {
+    color: #918f8f;
+    font-size: 12px;
+    margin-top: 2px;
+}
+
+.tab-icon {
+    width: 20px;
+    height: 20px;
+}
+
+/* Container QRIS */
+.qris-container {
+    border: 1px solid #31415b;
+    border-radius: 14px;
+    padding: 20px;
+    display: flex;
+    gap: 20px;
+    background-color: rgba(0, 0, 0, 0.2);
+}
+
+.qr-code-wrapper {
+    width: 140px;
+    height: 140px;
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: #ffffff;
+    flex-shrink: 0;
+}
+
+.qr-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.qris-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.badge-qris {
+    display: inline-block;
+    border: 1px solid #42ef5c;
+    color: #31db4b;
+    border-radius: 8px;
+    padding: 2px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    align-self: flex-start;
+}
+
+.qris-info h4 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 4px;
+}
+
+.qris-info p {
+    color: #b3b3b3;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.total-qris {
+    color: #31db4b;
+    font-family: 'Alexandria', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+/* ---------------- UNGGAH BUKTI ---------------- */
+.upload-desc {
+    color: #b3b3b3;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.upload-form .form-group {
+    margin-bottom: 18px;
+}
+
+.upload-form label {
+    display: block;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.upload-form input[type="text"],
+.upload-form input[type="email"] {
+    width: 100%;
+    background-color: rgba(255, 255, 255, 0.03);
+    border: 1px solid #31415b;
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: #ffffff;
+    font-size: 14px;
+    outline: none;
+}
+
+.upload-form input::placeholder {
+    color: #757575;
+}
+
+.dropzone {
+    border: 1px dashed #918f8f;
+    background-color: #31415b;
+    border-radius: 10px;
+    padding: 30px;
+    text-align: center;
+    cursor: pointer;
+}
+
+.drop-title {
+    font-size: 15px;
+    color: #ffffff;
+    margin-bottom: 4px;
+}
+
+.drop-subtitle {
+    font-size: 12px;
+    color: #b3b3b3;
+}
+
+.btn-submit {
+    width: 100%;
+    background-color: rgba(66, 239, 152, 0.97);
+    border: 1px solid #42ef5c;
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #000000;
+    font-family: 'Funnel Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: opacity 0.2s ease;
+}
+
+.btn-submit:hover {
+    opacity: 0.9;
+}
+
+.btn-icon {
+    width: 20px;
+    height: 20px;
+}
+
+/* ---------------- RINGKASAN & INVOICE (KOLOM KANAN) ---------------- */
+.game-tag {
+    display: inline-block;
+    border: 1px solid #31415b;
+    color: #2acfe1;
+    border-radius: 6px;
+    padding: 2px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.order-item-title {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin-bottom: 20px;
+}
+
+.seller-row {
+    display: flex;
+    gap: 8px;
+    font-size: 14px;
+}
+
+.seller-label {
+    color: #b3b3b3;
+}
+
+.seller-name {
+    color: #31db4b;
+    font-weight: 600;
+}
+
+/* Rincian Invoice */
+.invoice-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 16px;
+    margin-bottom: 20px;
+}
+
+.invoice-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 15px;
+    color: #b3b3b3;
+}
+
+.val-white { color: #faf6f6; font-weight: 600; }
+.val-green { color: #31db4b; font-weight: 600; }
+.val-yellow { color: #ffcb00; font-weight: 600; }
+
+.invoice-divider {
+    height: 1px;
+    background-color: #31415b;
+    margin: 4px 0;
+}
+
+.total-row {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.total-label { color: #ffffff; }
+.total-val { color: #31db4b; }
+
+.warning-box {
+    border: 1px solid #c8a228;
+    background-color: rgba(255, 203, 0, 0.05);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+}
+
+.warning-box p {
+    color: #ffcb00;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+/* ---------------- TOMBOL KEMBALI ---------------- */
+.back-button-wrapper {
+    margin-top: 10px;
+}
+
+.btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #ffffff;
+    text-decoration: none;
+    font-family: '42dot Sans', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    transition: opacity 0.2s ease;
+}
+
+.btn-back:hover {
+    opacity: 0.8;
+}
+
+/* ---------------- POP-UP KONFIRMASI UPLOAD BUKTI ---------------- */
+.confirm-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    opacity: 0;
+    visibility: hidden;
+    z-index: 999;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.confirm-modal-overlay.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.confirm-modal-box {
+    width: 100%;
+    max-width: 340px;
+    background: #09101D;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    padding: 18px 20px;
+    text-align: center;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85);
+    transform: scale(0.95);
+    transition: transform 0.25s ease;
+}
+
+.confirm-modal-overlay.show .confirm-modal-box {
+    transform: scale(1);
+}
+
+.confirm-modal-title {
+    font-family: "Funnel Sans", "Instrument Sans", sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: #9A9EA6;
+    margin-bottom: 6px;
+}
+
+.confirm-modal-subtitle {
+    font-family: "Funnel Sans", "Instrument Sans", sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: #E2E6EE;
+    margin-bottom: 16px;
+    line-height: 1.4;
+}
+
+.confirm-modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.btn-modal-cancel,
+.btn-modal-confirm {
+    height: 34px;
+    border: none;
+    border-radius: 999px;
+    font-family: "Funnel Sans", "Instrument Sans", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s ease, filter 0.2s ease;
+}
+
+.btn-modal-cancel {
+    background: #9B9B9B;
+    color: #05080E;
+}
+
+.btn-modal-cancel:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+.btn-modal-confirm {
+    background: #9B2C3B;
+    color: #E8DCDF;
+}
+
+.btn-modal-confirm:hover {
+    background: #B53547;
+    color: #FFFFFF;
+    transform: translateY(-1px);
+}
+
+@media (max-width: 780px) {
+    .content-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .header-title-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .order-code {
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 480px) {
+    .confirm-modal-box {
+        max-width: 310px;
+        padding: 16px 16px;
+        border-radius: 14px;
+    }
+
+    .confirm-modal-actions {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+}
