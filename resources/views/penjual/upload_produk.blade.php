@@ -29,7 +29,7 @@
         $valKategori = old('kategori', $editProduk?->kategori?->nama_game ?? '');
         $valHarga = old('harga', $editProduk->harga ?? '');
         $valDeskripsi = old('deskripsi', preg_replace('/\s*\(Login:.*\)\s*$/', '', $editProduk->deskripsi ?? ''));
-        $valDetailAkun = old('detail_akun', $editProduk->detail_akun ?? '');
+        $valEmailAkun = old('email_akun', $editProduk->email_akun ?? '');
     @endphp
 
     <div class="penjual-dashboard">
@@ -176,32 +176,85 @@
                             placeholder="Sebutkan rank, level, jumlah skin, koleksi item langka, senjata kill message, emote, dll..."
                             style="width:100%; padding:12px 14px; background:#080D17; border:1px solid rgba(255,255,255,0.12); border-radius:8px; color:#fff; font-size:13px; outline:none; resize:vertical;" required>{{ trim($valDeskripsi) }}</textarea>
                     </div>
-                    <div style="margin-bottom:16px;">
+                    
+<!-- EMAIL LOGIN AKUN -->
+<div style="margin-bottom:16px;">
     <label style="display:block; font-size:12px; font-weight:600; margin-bottom:6px; color:#C5D5E8;">
-        Data Login Akun (Email / Password)
+        Email Login Akun <span style="color:#FF383C;">*</span>
     </label>
-    <textarea name="detail_akun" rows="2"
-        placeholder="Opsional. Hanya dilihat admin, tidak ditampilkan ke publik."
-        style="width:100%; padding:12px 14px; background:#080D17; border:1px solid rgba(255,255,255,0.12); border-radius:8px; color:#fff; font-size:13px; outline:none; resize:vertical;">{{ $valDetailAkun }}</textarea>
+
+    <input
+        type="email"
+        name="email_akun"
+        value="{{ $valEmailAkun }}"
+        placeholder="Masukkan email login akun game"
+        style="width:100%; padding:10px 14px; background:#080D17; border:1px solid rgba(255,255,255,0.12); border-radius:8px; color:#fff; font-size:13px; outline:none;"
+        required>
 </div>
+
+<!-- PASSWORD LOGIN AKUN -->
+<div style="margin-bottom:16px;">
+    <label style="display:block; font-size:12px; font-weight:600; margin-bottom:6px; color:#C5D5E8;">
+        Password Login Akun <span style="color:#FF383C;">*</span>
+    </label>
+
+    <input
+        type="password"
+        name="password_akun"
+        placeholder="{{ $isEdit ? 'Kosongkan jika tidak ingin mengganti password' : 'Masukkan password akun game' }}"
+        autocomplete="new-password"
+        style="width:100%; padding:10px 14px; background:#080D17; border:1px solid rgba(255,255,255,0.12); border-radius:8px; color:#fff; font-size:13px; outline:none;"
+        {{ $isEdit ? '' : 'required' }}>
+</div>
+
+<p style="color:var(--text-muted); font-size:11px; margin-bottom:16px;">
+    Email dan password digunakan untuk proses penyerahan akun kepada pembeli.
+    Data login tidak ditampilkan pada halaman publik maupun halaman admin.
+</p>
+
 
                     <!-- Upload Screenshot -->
                     <div style="margin-bottom:20px;">
                         <label style="display:block; font-size:12px; font-weight:600; margin-bottom:6px; color:#C5D5E8;">
-                            Upload Screenshot Akun (Maksimal 4 foto)
+                            Upload Screenshot Akun (Maksimal 3 foto)
                         </label>
                         <div onclick="document.getElementById('fotoInput').click()"
                             style="border: 2px dashed rgba(255,255,255,0.2); border-radius: 10px; padding: 26px; text-align: center; cursor: pointer; background: rgba(5,140,251,0.02); transition: 0.2s;">
                             <i class="fa-solid fa-images" style="font-size: 32px; color: var(--blue); margin-bottom: 8px;"></i>
                             <p style="font-size: 13px; color: #fff;">Klik di sini untuk memilih gambar screenshot akun game</p>
                             <small style="color: var(--text-muted);">Format JPG, PNG, WEBP · Maksimal 5MB per file</small>
-                            <input type="file" name="gambar[]" id="fotoInput" accept="image/*" multiple style="display:none;" onchange="previewImages(this)">
+                           <input
+    type="file"
+    name="gambar[]"
+    id="fotoInput"
+    accept="image/jpeg,image/png,image/webp"
+    multiple
+    style="display:none;"
+    onchange="previewImages(this)">
                         </div>
-                        <div id="imagePreviewGrid" style="display:grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px;">
-                            @if ($isEdit && !empty($editProduk->gambar_2))
-                                <img src="{{ asset('storage/' . $editProduk->gambar_2) }}" alt="Preview 2" style="width:100%; height:90px; object-fit:cover; border-radius:8px; border:1px solid var(--border);">
-                            @endif
-                        </div>
+                       
+<div id="imagePreviewGrid" style="display:grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px;">
+
+    @if ($isEdit && $editProduk->gambar)
+        <img src="{{ asset('storage/' . $editProduk->gambar) }}"
+            alt="Preview 1"
+            style="width:100%; height:90px; object-fit:cover; border-radius:8px; border:1px solid var(--border);">
+    @endif
+
+    @if ($isEdit && $editProduk->gambar_2)
+        <img src="{{ asset('storage/' . $editProduk->gambar_2) }}"
+            alt="Preview 2"
+            style="width:100%; height:90px; object-fit:cover; border-radius:8px; border:1px solid var(--border);">
+    @endif
+
+    @if ($isEdit && $editProduk->gambar_3)
+        <img src="{{ asset('storage/' . $editProduk->gambar_3) }}"
+            alt="Preview 3"
+            style="width:100%; height:90px; object-fit:cover; border-radius:8px; border:1px solid var(--border);">
+    @endif
+
+</div>
+
                     </div>
 
                     <div style="display:flex; justify-content:flex-end; gap:12px;">
@@ -228,22 +281,40 @@
 
     <!-- JAVASCRIPT PREVIEW -->
     <script>
-        function previewImages(input) {
-            const grid = document.getElementById('imagePreviewGrid');
-            grid.innerHTML = '';
-            const files = Array.from(input.files).slice(0, 4);
+        
+function previewImages(input) {
+    const grid = document.getElementById('imagePreviewGrid');
 
-            files.forEach((file) => {
-                const reader = new FileReader();
-                reader.onload = function (ev) {
-                    const img = document.createElement('img');
-                    img.src = ev.target.result;
-                    img.style.cssText = 'width:100%; height:90px; object-fit:cover; border-radius:8px; border:1px solid var(--border);';
-                    grid.appendChild(img);
-                };
-                reader.readAsDataURL(file);
-            });
-        }
+    // Maksimal 3 gambar
+    const files = Array.from(input.files);
+
+    if (files.length > 3) {
+        alert('Maksimal hanya boleh memilih 3 gambar.');
+
+        input.value = '';
+        return;
+    }
+
+    grid.innerHTML = '';
+
+    files.forEach((file) => {
+        const reader = new FileReader();
+
+        reader.onload = function (ev) {
+            const img = document.createElement('img');
+
+            img.src = ev.target.result;
+
+            img.style.cssText =
+                'width:100%; height:90px; object-fit:cover; border-radius:8px; border:1px solid var(--border);';
+
+            grid.appendChild(img);
+        };
+
+        reader.readAsDataURL(file);
+    });
+}
+
     </script>
 
     <script src="{{ asset('js/logout-link.js') }}"></script>

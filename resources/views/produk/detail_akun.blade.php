@@ -77,17 +77,21 @@
         $defaultImg2 = asset('images/v1_1187.png');
     }
 
-    // ========================================
-    // 4. GAMBAR PRODUK DARI DATABASE
-    // ========================================
+   // ========================================
+// 4. GAMBAR PRODUK DARI DATABASE
+// ========================================
 
-    $img1 = !empty($produk?->gambar)
-        ? asset('storage/' . $produk->gambar)
-        : $defaultImg1;
+$img1 = !empty($produk?->gambar)
+    ? asset('storage/' . $produk->gambar)
+    : $defaultImg1;
 
-    $img2 = !empty($produk?->gambar_2)
-        ? asset('storage/' . $produk->gambar_2)
-        : (!empty($produk?->gambar) ? $img1 : $defaultImg2);
+$img2 = !empty($produk?->gambar_2)
+    ? asset('storage/' . $produk->gambar_2)
+    : (!empty($produk?->gambar) ? $img1 : $defaultImg2);
+
+$img3 = !empty($produk?->gambar_3)
+    ? asset('storage/' . $produk->gambar_3)
+    : $defaultImg2;
 @endphp
 
 
@@ -122,14 +126,17 @@
 
 <!-- Galeri Screenshot -->
 <section class="screenshot-gallery">
+
+    <!-- FOTO PERTAMA -->
     <div class="screenshot-box">
         <img
             src="{{ $img1 }}"
-            alt="Gambar utama {{ $namaProduk }}"
+            alt="Gambar pertama {{ $namaProduk }}"
             onerror="this.onerror=null; this.src='{{ $defaultImg1 }}';"
         >
     </div>
 
+    <!-- FOTO KEDUA -->
     <div class="screenshot-box">
         <img
             src="{{ $img2 }}"
@@ -137,6 +144,18 @@
             onerror="this.onerror=null; this.src='{{ $defaultImg2 }}';"
         >
     </div>
+
+    <!-- FOTO KETIGA -->
+    @if (!empty($produk->gambar_3))
+        <div class="screenshot-box">
+            <img
+                src="{{ $img3 }}"
+                alt="Gambar ketiga {{ $namaProduk }}"
+                onerror="this.onerror=null; this.src='{{ $defaultImg2 }}';"
+            >
+        </div>
+    @endif
+
 </section>
 
 

@@ -644,78 +644,133 @@ class PenjualController extends Controller {
         return $data;
     }
 
-    public function publicStoreProduk(Request $request) {
-        $request->validate([
-            'nama_produk' => 'required|string|max:255',
-            'kategori'    => 'required|string|max:100',
-            'harga'       => 'required|numeric|min:1000',
-            'bind_type'   => 'nullable|string|max:100',
-            'detail_akun' => 'nullable|string',
-            'deskripsi'   => 'required|string',
-            'gambar'      => 'nullable|array|max:2',
-            'gambar.*'    => 'image|mimes:jpeg,png,jpg,webp|max:5120',
-        ]);
+   
+public function publicStoreProduk(Request $request)
+{
+    // 1. Pastikan pengguna adalah penjual yang sudah disetujui
+    [$user] = $this->resolvePenjualContext();
 
-        [$user]      = $this->resolvePenjualContext();
-        $ownerUserId = $user->id_user;
+    $ownerUserId = $user->id_user;
 
-        // Cari / buat kategori game
-        $katRow = DB::table('tb_kategori')
-        ->where('nama_game', 'like', '%' . $request->kategori . '%')
+    // 2. Tentukan apakah sedang menambah atau mengedit produk
+    $isEdit = $request->filled('edit_id');
+
+    if ($isEdit) {
+        $produk = Produk::where('id_akungame', $request->edit_id)
+            ->where('id_penjual', $ownerUserId)
+            ->firstOrFail();
+    } else {
+        $produk = new Produk();
+    }
+
+    // 3. Validasi data formulir
+    $validated = $request->validate([
+        'nama_produk' => 'required|string|max:255',
+        'kategori' => 'required|string|max:100',
+        'harga' => 'required|numeric|min:1000',
+        'bind_type' => 'nullable|string|max:100',
+        'deskripsi' => 'required|string',
+
+        // Data login akun
+        'email_akun' => 'required|email|max:255',
+        'password_akun' => $isEdit
+            ? 'nullable|string|max:5000'
+            : 'required|string|max:5000',
+
+        // Maksimal 3 gambar
+        'gambar' => 'nullable|array|max:3',
+        'gambar.*' => 'image|mimes:jpeg,png,jpg,webp|max:5120',
+    ]);
+
+    // 4. Cari atau buat kategori game
+    $katRow = DB::table('tb_kategori')
+        ->where('nama_game', 'like', '%' . $validated['kategori'] . '%')
         ->first();
 
-        $kategoriId = $katRow
+    $kategoriId = $katRow
         ? $katRow->id_kategori
         : DB::table('tb_kategori')->insertGetId([
-            'nama_game'  => $request->kategori,
+            'nama_game' => $validated['kategori'],
             'created_at' => now(),
             'updated_at' => now(),
         ]);
 
-        // Mode edit: hanya boleh mengedit produk milik sendiri
-        $isEdit = $request->filled('edit_id');
-        $produk = $isEdit
-        ? Produk::where('id_akungame', $request->edit_id)
-        ->where('id_penjual', $ownerUserId)
-        ->firstOrFail()
-        : new Produk();
+    // 5. Simpan informasi produk
+    $produk->id_penjual = $ownerUserId;
+    $produk->id_kategori = $kategoriId;
+    $produk->nama_produk = $validated['nama_produk'];
+    $produk->harga = $validated['harga'];
 
-        $produk->id_penjual  = $ownerUserId;
-        $produk->id_kategori = $kategoriId;
-        $produk->nama_produk = $request->nama_produk;
-        $produk->harga       = $request->harga;
-        $produk->deskripsi   = trim($request->deskripsi)
-        . ($request->filled('bind_type') ? ' (Login: ' . $request->bind_type . ')' : '');
-        $produk->status = 'Menunggu Validasi';
+    $produk->deskripsi = trim($validated['deskripsi'])
+        . (!empty($validated['bind_type'])
+            ? ' (Login: ' . $validated['bind_type'] . ')'
+            : '');
 
-        // Detail akun hanya diisi kalau penjual mengisinya, jangan timpa dengan placeholder
-        if ($request->filled('detail_akun')) {
-            $produk->detail_akun = $request->detail_akun;
-        } elseif (!$isEdit) {
-            $produk->detail_akun = null;
-        }
+    // Email otomatis dienkripsi melalui casts() pada model Produk
+    $produk->email_akun = $validated['email_akun'];
 
-        // Simpan foto (maksimal 2). Foto lama dihapus kalau diganti.
+    // Password hanya diperbarui jika diisi
+    // Jika kosong saat edit, password lama tetap dipertahankan
+    if (!empty($validated['password_akun'])) {
+        $produk->password_akun = $validated['password_akun'];
+    } elseif (!$isEdit) {
+        $produk->password_akun = null;
+    }
+
+    // Produk yang ditambah atau diedit harus divalidasi kembali oleh admin
+    $produk->status = 'Menunggu Validasi';
+
+    // 6. Simpan maksimal 3 gambar
+    $gambarBaru = [];
+    $gambarLama = [];
+
+    try {
         if ($request->hasFile('gambar')) {
-            $files = $request->file('gambar');
+            $kolomGambar = [
+                0 => 'gambar',
+                1 => 'gambar_2',
+                2 => 'gambar_3',
+            ];
 
-            if (isset($files[0])) {
-                if ($produk->gambar) {
-                    Storage::disk('public')->delete($produk->gambar);
+            $files = array_values($request->file('gambar'));
+
+            foreach ($files as $index => $file) {
+                $kolom = $kolomGambar[$index];
+
+                // Catat gambar lama agar dapat dihapus setelah penyimpanan berhasil
+                if ($produk->{$kolom}) {
+                    $gambarLama[] = $produk->{$kolom};
                 }
-                $produk->gambar = $files[0]->store('produk', 'public');
-            }
-            if (isset($files[1])) {
-                if ($produk->gambar_2) {
-                    Storage::disk('public')->delete($produk->gambar_2);
-                }
-                $produk->gambar_2 = $files[1]->store('produk', 'public');
+
+                // Simpan gambar baru
+                $path = $file->store('produk', 'public');
+
+                $gambarBaru[] = $path;
+
+                $produk->{$kolom} = $path;
             }
         }
 
+        // 7. Simpan produk ke database
         $produk->save();
 
-        return redirect('/penjual/daftar_produk')
-        ->with('success', 'Akun game berhasil disimpan dan sedang menunggu validasi Admin.');
+    } catch (\Throwable $e) {
+
+        // Jika penyimpanan gagal, hapus gambar baru yang sempat diunggah
+        foreach ($gambarBaru as $path) {
+            Storage::disk('public')->delete($path);
+        }
+
+        throw $e;
     }
+
+    // 8. Hapus gambar lama setelah produk berhasil disimpan
+    foreach ($gambarLama as $path) {
+        Storage::disk('public')->delete($path);
+    }
+
+    return redirect('/penjual/daftar_produk')
+        ->with('success', 'Akun game berhasil disimpan dan sedang menunggu validasi Admin.');
+}
+
 }
