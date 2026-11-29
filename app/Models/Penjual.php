@@ -1,31 +1,18 @@
 <?php
 
-namespace app\Models;
+namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Penjual extends Model
 {
-    use HasFactory;
-
     protected $table = 'tb_penjual';
     protected $primaryKey = 'id_penjual';
 
     protected $fillable = [
-        'id_user',
-        'nik',
-        'nama_toko',
-        'kategori_game',
-        'deskripsi',
-        'no_telp_wa',
-        'no_ewallet',
-        'nama_ewallet',
-        'metode_pencairan',
-        'logo_toko',
-        'foto_ktp',
-        'foto_selfie_ktp',
-        'foto_kk',
+        'id_user', 'nik', 'nama_toko', 'kategori_game', 'deskripsi',
+        'no_telp_wa', 'metode_pencairan', 'no_ewallet', 'nama_ewallet',
+        'logo_toko', 'foto_ktp', 'foto_selfie_ktp', 'foto_kk',
         'status_pengajuan',
     ];
 

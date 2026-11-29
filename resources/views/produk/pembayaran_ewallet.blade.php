@@ -3,26 +3,40 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>NEXAKUN - Pembayaran E-Wallet</title>
 
     <link href="https://fonts.googleapis.com/css2?family=42dot+Sans:wght@700;800&family=Alexandria:wght@400;600;700&family=Alfa+Slab+One&family=Funnel+Sans:wght@400;600;700&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-    <link href="./css/pembayaran_ewallet.css" rel="stylesheet">
+    <link href="{{ asset('css/pembayaran_ewallet.css') }}" rel="stylesheet">
 </head>
 <body>
+
+@php
+    $harga = (int) $produk->harga;
+    $biayaLayanan = 10000;
+    $kodeUnik = 120;
+    $totalBayar = $harga + $biayaLayanan + $kodeUnik;
+
+    $namaToko = optional($toko)->nama_toko
+        ?? optional($produk->penjual)->nama
+        ?? 'Penjual NEXAKUN';
+
+    $dataProduk = ['id' => $produk->id_akungame];
+@endphp
 
     <header class="navbar">
         <div class="nav-container">
             <div class="logo">
-                <a href="pembeli.html">
-                    <img src="images/v341_395.png" alt="NEXAKUN">
+                <a href="{{ url('/index') }}" aria-label="NEXAKUN">
+                    <img src="{{ asset('images/v341_395.png') }}" alt="NEXAKUN">
                 </a>
             </div>
 
             <nav class="nav-links">
-                <a href="index.html">Home</a>
-                <a href="pembeli.html" class="active">Games</a>
-                <a href="about.html">About</a>
-                <a href="contact.html">Contact</a>
+                <a href="{{ url('/index') }}">Home</a>
+                <a href="{{ url('/index') }}#games" class="active">Games</a>
+                <a href="{{ url('/about') }}">About</a>
+                <a href="{{ url('/contact') }}">Contact</a>
             </nav>
 
             <div class="nav-icons">
@@ -33,7 +47,7 @@
                     </svg>
                 </button>
 
-                <button type="button" class="icon-btn" aria-label="Profil User" onclick="window.location.href='profil.html'">
+                <button type="button" class="icon-btn" aria-label="Profil User" onclick="window.location.href='{{ url('/pembeli/profil') }}'">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9aa3b2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="7" r="4"></circle>
                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
@@ -60,7 +74,7 @@
                 </div>
                 <div class="order-code">
                     <span class="code-label">Kode Pesanan</span>
-                    <span class="code-value" id="orderCodeDisplay">#INV-NX89420</span>
+                    <span class="code-value" id="orderCodeDisplay">Dibuat otomatis</span>
                 </div>
             </div>
         </section>
@@ -90,7 +104,7 @@
                                 <h3>E-Wallet</h3>
                                 <p>DANA / GOPAY / OVO</p>
                             </div>
-                            <img src="./images/v1_371.png" alt="Check" class="tab-icon">
+                            <img src="{{ asset('images/v1_371.png') }}" alt="Check" class="tab-icon">
                         </div>
                     </div>
 
@@ -106,6 +120,10 @@
                         <div class="detail-row">
                             <span class="detail-label">Atas Nama:</span>
                             <span class="detail-val-white">NEXAKUN OFFICIAL REKBER</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Total Transfer:</span>
+                            <span class="detail-val-green">Rp {{ number_format($totalBayar, 0, ',', '.') }}</span>
                         </div>
                     </div>
                 </section>
@@ -137,7 +155,7 @@
                         </div>
 
                         <button type="submit" class="btn-submit">
-                            <img src="./images/v1_294.png" alt="Send" class="btn-icon">
+                            <img src="{{ asset('images/v1_294.png') }}" alt="Send" class="btn-icon">
                             <span>Kirim Bukti & Minta Verifikasi</span>
                         </button>
                     </form>
@@ -149,11 +167,11 @@
 
                 <section class="card-box summary-card">
                     <h2>Ringkasan Pesanan</h2>
-                    <span class="game-tag" id="summaryGameTag">Game</span>
-                    <p class="order-item-title" id="summaryAccountTitle">Akun Game Pilihan</p>
+                    <span class="game-tag">{{ optional($produk->kategori)->nama_game ?? 'Game' }}</span>
+                    <p class="order-item-title">{{ $produk->nama_produk }}</p>
                     <div class="seller-row">
                         <span class="seller-label">Penjual:</span>
-                        <span class="seller-name" id="summarySellerName">NEXAKUN Official Store</span>
+                        <span class="seller-name">{{ $namaToko }}</span>
                     </div>
                 </section>
 
@@ -163,16 +181,20 @@
                     <div class="invoice-list">
                         <div class="invoice-row">
                             <span>Harga Akun:</span>
-                            <span class="val-white" id="invoicePrice">Rp 150.000</span>
+                            <span class="val-white">Rp {{ number_format($harga, 0, ',', '.') }}</span>
                         </div>
                         <div class="invoice-row">
                             <span>Biaya Layanan Rekber:</span>
-                            <span class="val-green">Rp 10.000</span>
+                            <span class="val-green">Rp {{ number_format($biayaLayanan, 0, ',', '.') }}</span>
+                        </div>
+                        <div class="invoice-row">
+                            <span>Kode Unik Verifikasi:</span>
+                            <span class="val-green">+{{ number_format($kodeUnik, 0, ',', '.') }}</span>
                         </div>
                         <div class="invoice-divider"></div>
                         <div class="invoice-row total-row">
                             <span class="total-label">Total Transfer:</span>
-                            <span class="total-val" id="invoiceTotal">Rp 160.000</span>
+                            <span class="total-val">Rp {{ number_format($totalBayar, 0, ',', '.') }}</span>
                         </div>
                     </div>
 
@@ -186,7 +208,7 @@
         </div>
 
         <div class="back-button-wrapper">
-            <a href="pembeli.html" class="btn-back" id="btnBack">
+            <a href="{{ url('/index') }}" class="btn-back" id="btnBack">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="19" y1="12" x2="5" y2="12"></line>
                     <polyline points="12 19 5 12 12 5"></polyline>
@@ -208,89 +230,35 @@
         </div>
     </div>
 
+    <script type="application/json" id="dataProduk">
+    {!! json_encode($dataProduk, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!}
+    </script>
+
     <script>
         document.addEventListener("DOMContentLoaded", () => {
-            const params = new URLSearchParams(window.location.search);
-            const game = params.get("game") || "Game";
-            const akun = params.get("akun") || "Akun Game Pilihan";
-            const desc = params.get("desc") || "";
-            const harga = parseInt(params.get("harga"), 10) || 150000;
-            const penjual = params.get("penjual") || "NEXAKUN Official Store";
-            const imgParam = params.get("img") || params.get("foto") || "";
-            const img2Param = params.get("img2") || imgParam;
+            const produk = JSON.parse(document.getElementById("dataProduk").textContent);
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.content || "";
 
-            function defaultImgByGame(g, title) {
-                const lower = ((g || "") + " " + (title || "")).toLowerCase();
-                if (lower.includes("mobile legends") || lower.includes("mlbb") || lower.includes("mythic") || lower.includes("ml")) {
-                    return "./images/v273_379.png";
-                }
-                if (lower.includes("free fire") || lower.includes("ff") || lower.includes("evo gun") || lower.includes("m1014")) {
-                    return "./images/v270_378.png";
-                }
-                if (lower.includes("pubg")) {
-                    return "./images/v273_384.png";
-                }
-                return "./images/v1_507.png";
-            }
-
-            const finalProductImg = imgParam || defaultImgByGame(game, akun);
-            const finalProductImg2 = img2Param || finalProductImg;
-
-            const adminFee = 10000;
-            const total = harga + adminFee;
-            const formatRp = (angka) => "Rp " + angka.toLocaleString("id-ID");
-
-            const generatedOrderCode = "#INV-NX" + Math.floor(10000 + Math.random() * 90000);
-            document.getElementById("orderCodeDisplay").textContent = generatedOrderCode;
-
-            document.title = `NEXAKUN - Pembayaran E-Wallet Akun ${game}`;
-            document.getElementById("summaryGameTag").textContent = game;
-            document.getElementById("summaryAccountTitle").textContent = akun;
-            document.getElementById("summarySellerName").textContent = penjual;
-            document.getElementById("invoicePrice").textContent = formatRp(harga);
-            document.getElementById("invoiceTotal").textContent = formatRp(total);
+            document.title = "NEXAKUN - Pembayaran E-Wallet";
 
             document.getElementById("tabQris").addEventListener("click", () => {
-                window.location.href = `pembayaran_qris.html${window.location.search}`;
+                window.location.href = `/pembayaran${window.location.search}`;
             });
 
+            // ---------- Upload bukti ----------
             const dropzone = document.getElementById("dropzoneArea");
             const proofFile = document.getElementById("proofFile");
             const dropTitle = document.getElementById("dropTitle");
-            let uploadedProofDataUrl = "";
-
-            function compressImageToDataUrl(file, callback) {
-                const reader = new FileReader();
-                reader.onload = function (ev) {
-                    const img = new Image();
-                    img.onload = function () {
-                        const maxW = 650;
-                        const scale = img.width > maxW ? maxW / img.width : 1;
-                        const canvas = document.createElement("canvas");
-                        canvas.width = Math.round(img.width * scale);
-                        canvas.height = Math.round(img.height * scale);
-                        const ctx = canvas.getContext("2d");
-                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                        callback(canvas.toDataURL("image/jpeg", 0.72));
-                    };
-                    img.onerror = function () { callback(ev.target.result); };
-                    img.src = ev.target.result;
-                };
-                reader.readAsDataURL(file);
-            }
 
             dropzone.addEventListener("click", () => proofFile.click());
             proofFile.addEventListener("change", () => {
                 if (proofFile.files.length > 0) {
-                    const file = proofFile.files[0];
-                    dropTitle.textContent = `File terpilih: ${file.name}`;
+                    dropTitle.textContent = `File terpilih: ${proofFile.files[0].name}`;
                     dropTitle.style.color = "#42ef5c";
-                    compressImageToDataUrl(file, (dataUrl) => {
-                        uploadedProofDataUrl = dataUrl;
-                    });
                 }
             });
 
+            // ---------- Modal konfirmasi ----------
             const confirmModal = document.getElementById("confirmUploadModal");
             const btnCancelUpload = document.getElementById("btnCancelUpload");
             const btnConfirmUpload = document.getElementById("btnConfirmUpload");
@@ -306,51 +274,63 @@
                 if (e.target === confirmModal) confirmModal.classList.remove("show");
             });
 
-            btnConfirmUpload.addEventListener("click", () => {
-                const senderName = document.getElementById("senderName").value.trim() || "Pembeli NEXAKUN";
-                const receiverEmail = document.getElementById("receiverEmail").value.trim() || "pembeli@gmail.com";
-                const fileName = proofFile.files.length > 0 ? proofFile.files[0].name : "bukti-ewallet.jpg";
-
-                const invoiceData = {
-                    kodeOrder: generatedOrderCode,
-                    idProduk: params.get("id") || "PRD001",
-                    tanggal: new Date().toLocaleDateString("id-ID", {
-                        day: "numeric",
-                        month: "long",
-                        year: "numeric"
-                    }),
-                    metode: "E-Wallet (DANA / GoPay / OVO)",
-                    status: "menunggu",
-                    namaPembeli: senderName,
-                    emailPembeli: receiverEmail,
-                    waPembeli: "081234567890",
-                    namaProduk: akun,
-                    deskripsiProduk: desc,
-                    game: game,
-                    penjual: penjual,
-                    hargaProduk: harga,
-                    biayaLayanan: adminFee,
-                    totalBayar: total,
-                    fotoProduk: finalProductImg,
-                    fotoProduk2: finalProductImg2,
-                    buktiFile: fileName,
-                    buktiFoto: uploadedProofDataUrl || "./images/v273_379.png"
-                };
-
-                try {
-                    localStorage.setItem("nexakun_last_invoice", JSON.stringify(invoiceData));
-                    const historyList = JSON.parse(localStorage.getItem("nexakun_order_history") || "[]");
-                    historyList.unshift(invoiceData);
-                    localStorage.setItem("nexakun_order_history", JSON.stringify(historyList));
-                } catch (err) {
-                    invoiceData.buktiFoto = "./images/v273_379.png";
-                    localStorage.setItem("nexakun_last_invoice", JSON.stringify(invoiceData));
-                    const historyList = JSON.parse(localStorage.getItem("nexakun_order_history") || "[]");
-                    historyList.unshift(invoiceData);
-                    localStorage.setItem("nexakun_order_history", JSON.stringify(historyList));
+            // ---------- Kirim ke server ----------
+            btnConfirmUpload.addEventListener("click", async () => {
+                if (proofFile.files.length === 0) {
+                    alert("Silakan unggah bukti pembayaran terlebih dahulu.");
+                    confirmModal.classList.remove("show");
+                    return;
                 }
 
-                window.location.href = "invoice_transaksi.html";
+                const file = proofFile.files[0];
+                if (file.size > 5 * 1024 * 1024) {
+                    alert("Ukuran file maksimal 5MB.");
+                    confirmModal.classList.remove("show");
+                    return;
+                }
+
+                const fd = new FormData();
+                fd.append("id_akungame", produk.id);
+                fd.append("nama_pengirim", document.getElementById("senderName").value.trim());
+                fd.append("email_penerima", document.getElementById("receiverEmail").value.trim());
+                fd.append("bukti_pembayaran", file);
+
+                btnConfirmUpload.disabled = true;
+                btnConfirmUpload.textContent = "Mengirim...";
+
+                try {
+                    const res = await fetch("/pembayaran", {
+                        method: "POST",
+                        headers: { Accept: "application/json", "X-CSRF-TOKEN": csrf },
+                        body: fd,
+                    });
+
+                    let data = {};
+                    try { data = await res.json(); } catch (e) {}
+
+                    if (res.status === 401) {
+                        alert("Silakan login terlebih dahulu.");
+                        window.location.href = "/index?login=1";
+                        return;
+                    }
+                    if (res.status === 419) {
+                        alert("Sesi halaman kedaluwarsa. Muat ulang halaman lalu coba lagi.");
+                        return;
+                    }
+                    if (!res.ok) {
+                        const first = data.errors ? Object.values(data.errors)[0][0] : null;
+                        alert(first || data.message || "Gagal mengirim pembayaran.");
+                        confirmModal.classList.remove("show");
+                        return;
+                    }
+
+                    window.location.href = data.redirect;
+                } catch (err) {
+                    alert("Tidak bisa terhubung ke server.");
+                } finally {
+                    btnConfirmUpload.disabled = false;
+                    btnConfirmUpload.textContent = "Ya, Sudah Benar";
+                }
             });
 
             document.getElementById("btnBack").addEventListener("click", (e) => {

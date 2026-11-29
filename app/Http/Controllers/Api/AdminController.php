@@ -254,9 +254,13 @@ class AdminController extends Controller {
         $order = Pesanan::with(['pembeli', 'produk.kategori', 'produk.penjual', 'transaksi'])
         ->findOrFail($id);
 
-        return view('dashboard_admin.admin_detailpesanan', compact('order'));
-    }
+        // Nama toko dari tb_penjual
+        $toko = $order->produk
+        ? Penjual::where('id_user', $order->produk->id_penjual)->first()
+        : null;
 
+        return view('dashboard_admin.admin_detailpesanan', compact('order', 'toko'));
+    }
     public function publicAdminUpdateStatusPesanan(Request $request, $id) {
         $request->validate([
             'status' => 'required|in:selesai,ditolak',

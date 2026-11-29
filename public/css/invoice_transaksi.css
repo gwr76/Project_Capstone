@@ -1,0 +1,185 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: #05080e;
+    color: #ffffff;
+    font-family: "Funnel Sans", "Instrument Sans", sans-serif;
+    min-height: 100vh;
+}
+
+.invoice-navbar {
+    width: 100%;
+    height: 70px;
+    padding: 0 4%;
+    background-color: #0d1320;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+}
+
+.invoice-brand img {
+    height: 34px;
+    display: block;
+}
+
+.invoice-wrapper {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 4% 56px 4%;
+}
+
+.invoice-header {
+    margin-bottom: 24px;
+}
+
+.invoice-header h1 {
+    font-size: clamp(26px, 3.2vw, 34px);
+    font-weight: 800;
+    margin-bottom: 6px;
+}
+
+.invoice-header p {
+    color: #9aa3b2;
+    font-size: 14px;
+}
+
+.invoice-card {
+    background-color: #0f1726;
+    border: 1px solid #22304a;
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+}
+
+.invoice-code-box {
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.invoice-code-label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.6px;
+    color: #8c96a6;
+    margin-bottom: 4px;
+}
+
+.invoice-code-value {
+    font-size: 16px;
+    font-weight: 800;
+    color: #ffffff;
+}
+
+.invoice-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    font-size: 14px;
+}
+
+.invoice-row-label {
+    color: #b3bccb;
+}
+
+.invoice-row-value {
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.status-success {
+    color: #2ecc71;
+    font-weight: 800;
+}
+
+.invoice-section-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.buyer-field {
+    padding: 6px 0;
+}
+
+.buyer-field span {
+    display: block;
+    font-size: 12px;
+    color: #8c96a6;
+    margin-bottom: 2px;
+}
+
+.buyer-field strong {
+    font-size: 14px;
+    color: #ffffff;
+}
+
+.product-box {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.product-thumb {
+    width: 96px;
+    height: 64px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid #263654;
+    flex-shrink: 0;
+}
+
+.product-meta h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.product-meta p {
+    font-size: 12px;
+    color: #9aa3b2;
+    line-height: 1.5;
+}
+
+.product-price {
+    font-size: 18px;
+    font-weight: 800;
+    color: #058cfb;
+    margin-top: 6px;
+}
+
+.total-row {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    margin-top: 8px;
+    padding-top: 12px;
+    font-weight: 800;
+}
+
+.invoice-note {
+    color: #9aa3b2;
+    font-size: 13px;
+    margin-bottom: 24px;
+}
+
+.btn-invoice-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.btn-invoice-back:hover {
+    background: rgba(5, 140, 251, 0.14);
+    color: #058cfb;
+}
