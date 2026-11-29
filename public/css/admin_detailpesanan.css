@@ -1,0 +1,608 @@
+/* =====================================================
+   ADMIN WAIT — Detail Pesanan
+   Tampilan: dark modal card di atas overlay gelap
+   ===================================================== */
+
+/* ─── Reset & Base ─── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  font-family: "42dot Sans", "Funnel Sans", sans-serif;
+  color: #ffffff;
+  background: #05080e;
+  overflow-x: hidden;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  outline: none;
+}
+
+a { text-decoration: none; color: inherit; }
+
+/* ─── Overlay latar ─── */
+.page-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  z-index: 0;
+}
+
+/* ─── Modal card ─── */
+.modal-wrapper {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 740px);
+  min-height: 100vh;
+  margin: 0 auto;
+  background: #0b1120;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.6);
+}
+
+/* ─────────────────────────────
+   NAVBAR MODAL
+───────────────────────────── */
+.modal-navbar {
+  height: 58px;
+  min-height: 58px;
+  padding: 0 20px;
+  background: #0d1627;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  flex-shrink: 0;
+}
+
+.modal-logo {
+  height: 36px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: #d92727;
+  font-size: 22px;
+  transition: opacity 0.2s;
+}
+
+.modal-close:hover { opacity: 0.75; }
+
+/* ─────────────────────────────
+   BODY KONTEN
+───────────────────────────── */
+.modal-body {
+  padding: 18px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+}
+
+/* ─────────────────────────────
+   HEADER ORDER (judul + customer)
+───────────────────────────── */
+.order-header {
+  padding-bottom: 14px;
+  border-bottom: 1.5px solid #1e2d44;
+}
+
+.order-title {
+  font-size: clamp(26px, 3.5vw, 34px);
+  font-weight: 700;
+  margin-bottom: 10px;
+  font-family: "Funnel Sans", sans-serif;
+}
+
+.text-blue { color: #078df5; }
+
+/* Baris customer info */
+.customer-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.customer-avatar {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #2a3448;
+  border: 2px solid #3b4f6e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  color: #a0b0c8;
+  flex-shrink: 0;
+}
+
+.customer-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.customer-info strong {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.customer-info small {
+  font-size: 12px;
+  color: #7a8fa8;
+  font-weight: 600;
+}
+
+/* Badge status */
+.status-badge {
+  margin-left: auto;
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  font-family: "Instrument Sans", sans-serif;
+}
+
+.badge-waiting {
+  background: #3b2416;
+  color: #fb8c3a;
+  border: 1px solid #7a3d1a;
+}
+
+.badge-done {
+  background: #0e3025;
+  color: #2ecc71;
+  border: 1px solid #1a6040;
+}
+
+.badge-rejected {
+  background: #3b1020;
+  color: #e74c3c;
+  border: 1px solid #7a1a2e;
+}
+
+/* ─────────────────────────────
+   SECTION UMUM
+───────────────────────────── */
+.detail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #e8edf5;
+  font-family: "Funnel Sans", sans-serif;
+}
+
+.sec-icon {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #172035;
+  border-radius: 7px;
+  font-size: 15px;
+  color: #7dacd4;
+  flex-shrink: 0;
+}
+
+/* ─────────────────────────────
+   INFORMASI PEMBELI — fields grid
+───────────────────────────── */
+.fields-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.field-box {
+  background: #111c30;
+  border: 1px solid #263548;
+  border-radius: 10px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 52px;
+  justify-content: center;
+}
+
+.field-box.full-width {
+  grid-column: 1 / -1;
+}
+
+.field-label {
+  font-size: 11px;
+  color: #7a8fa8;
+  font-weight: 500;
+}
+
+.field-box strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ddeeff;
+}
+
+/* ─────────────────────────────
+   INFORMASI PEMBAYARAN
+───────────────────────────── */
+.payment-box {
+  background: #111c30;
+  border: 1px solid #263548;
+  border-radius: 10px;
+  padding: 12px 16px;
+  display: grid;
+  grid-template-columns: 1fr 68px 148px;
+  align-items: center;
+  gap: 14px;
+  min-height: 100px;
+}
+
+.payment-left {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.payment-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.payment-field strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ddeeff;
+}
+
+.payment-proof-thumb {
+  width: 68px;
+  height: 88px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid #3b4f6e;
+  flex-shrink: 0;
+}
+
+.payment-proof-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.btn-proof {
+  background: #0b6fbe;
+  color: #fff;
+  border-radius: 9px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 40px;
+  transition: background 0.2s;
+}
+
+.btn-proof:hover { background: #0a5fa5; }
+
+.btn-proof i {
+  font-size: 14px;
+  color: #7effc0;
+}
+
+/* ─────────────────────────────
+   INFORMASI DATA AKUN
+───────────────────────────── */
+.product-box {
+  background: #111c30;
+  border: 1px solid #263548;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: grid;
+  grid-template-columns: 1fr 46%;
+  align-items: start;
+  gap: 14px;
+  min-height: 130px;
+}
+
+.product-desc {
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: #c5d5e8;
+}
+
+.product-desc strong {
+  font-size: 12px;
+  color: #fff;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.product-desc p {
+  margin: 0;
+  color: #9ab0c8;
+}
+
+.product-imgs {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 8px;
+  align-self: center;
+}
+
+.product-imgs img {
+  width: 100%;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid #263548;
+  display: block;
+}
+
+/* ─────────────────────────────
+   FOOTER AKSI
+───────────────────────────── */
+.order-footer {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1.5px solid #1e2d44;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.footer-note {
+  font-size: 12px;
+  color: #7a8fa8;
+}
+
+.action-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.btn-send,
+.btn-reject {
+  min-height: 46px;
+  border-radius: 10px;
+  font-size: 17px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: opacity 0.2s;
+}
+
+.btn-send  { background: #0d7a56; color: #fff; }
+.btn-reject { background: #9d1f35; color: #fff; }
+
+.btn-send:hover  { opacity: 0.88; }
+.btn-reject:hover { opacity: 0.88; }
+
+/* ─────────────────────────────
+   MODAL BUKTI PEMBAYARAN
+───────────────────────────── */
+.proof-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.82);
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+
+.proof-modal-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.proof-modal-box {
+  position: relative;
+  background: #111c30;
+  border: 1px solid #263548;
+  border-radius: 14px;
+  padding: 20px;
+  max-width: 400px;
+  width: 90%;
+}
+
+.proof-modal-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background: transparent;
+  color: #d92727;
+  font-size: 20px;
+}
+
+.proof-modal-img {
+  width: 100%;
+  border-radius: 8px;
+  display: block;
+}
+
+/* ─────────────────────────────
+   POP-UP KONFIRMASI KIRIM AKUN / TOLAK
+───────────────────────────── */
+.confirm-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.74);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+
+.confirm-modal-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.confirm-modal-card {
+  width: 100%;
+  max-width: 340px;
+  background: #09101D;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  padding: 20px 22px;
+  text-align: center;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.88);
+  transform: scale(0.95);
+  transition: transform 0.22s ease;
+}
+
+.confirm-modal-overlay.active .confirm-modal-card {
+  transform: scale(1);
+}
+
+.confirm-modal-title {
+  font-family: "Funnel Sans", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: #9A9EA6;
+  margin-bottom: 6px;
+}
+
+.confirm-modal-text {
+  font-family: "Funnel Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: #E2E6EE;
+  line-height: 1.45;
+  margin-bottom: 18px;
+}
+
+.confirm-modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.btn-confirm-cancel,
+.btn-confirm-ok {
+  height: 36px;
+  border-radius: 999px;
+  font-family: "Funnel Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  transition: filter 0.18s ease, transform 0.15s ease;
+}
+
+.btn-confirm-cancel {
+  background: #9B9B9B;
+  color: #05080E;
+}
+
+.btn-confirm-cancel:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.btn-confirm-ok {
+  background: #0d7a56;
+  color: #FFFFFF;
+}
+
+.btn-confirm-ok.reject-mode {
+  background: #9d1f35;
+}
+
+.btn-confirm-ok:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
+/* ─────────────────────────────
+   RESPONSIVE TABLET
+───────────────────────────── */
+@media (max-width: 680px) {
+  .modal-body { padding: 14px 16px 20px; }
+
+  .payment-box {
+    grid-template-columns: 1fr 60px;
+    gap: 10px;
+  }
+
+  .btn-proof { grid-column: 1 / -1; }
+
+  .product-box { grid-template-columns: 1fr; }
+
+  .product-imgs {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .fields-grid { grid-template-columns: 1fr; }
+  .field-box.full-width { grid-column: 1; }
+}
+
+@media (max-width: 420px) {
+  .order-title { font-size: 26px; }
+
+  .customer-row { flex-wrap: wrap; }
+
+  .status-badge {
+    margin-left: 66px;
+    margin-top: -4px;
+  }
+
+  .action-row { grid-template-columns: 1fr; }
+
+  .btn-send, .btn-reject { font-size: 15px; }
+
+  .payment-box { grid-template-columns: 1fr; }
+
+  .product-imgs img { height: 75px; }
+}
+
+/* ─────────────────────────────
+   PRINT
+───────────────────────────── */
+@media print {
+  .page-overlay,
+  .modal-navbar,
+  .action-row,
+  .btn-proof,
+  .proof-modal-overlay,
+  .confirm-modal-overlay { display: none !important; }
+
+  .modal-wrapper { box-shadow: none; width: 100%; }
+}

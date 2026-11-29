@@ -242,6 +242,27 @@ public function publicPembayaranQRIS(Request $request)
     ));
 }
 
+public function publicPembayaranEwallet(Request $request)
+{
+    $id = $request->query('id_produk');
+
+    $produk = Produk::with([
+        'kategori:id_kategori,nama_game',
+        'penjual:id_user,nama,email,no_telp',
+    ])
+    ->where('status', 'Tersedia')
+    ->find($id);
+
+    if (!$produk) {
+        return redirect('/index')->with('error', 'Produk tidak ditemukan atau sudah tidak tersedia.');
+    }
+
+    $toko = DB::table('tb_penjual')
+        ->where('id_user', $produk->id_penjual)
+        ->first();
+
+    return view('produk.pembayaran_ewallet', compact('produk', 'toko'));
+}
 
    public function publicKatalogGame(string $gameSlug)
 {

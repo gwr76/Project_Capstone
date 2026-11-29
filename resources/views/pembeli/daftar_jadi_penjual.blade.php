@@ -3,12 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>NEXAKUN - Daftar sebagai Penjual</title>
     <link href="https://fonts.googleapis.com/css?family=Gurajada&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css?family=Funnel+Sans&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css?family=42dot+Sans&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="./css/daftar_penjual.css">
+    <link rel="stylesheet" href="{{ asset('css/daftar_penjual.css') }}">
 </head>
 <body>
 
@@ -16,8 +17,8 @@
 
     <!-- Navbar -->
     <header class="reg-navbar">
-        <a href="index.html">
-            <img src="./images/v341_395.png" alt="NEXAKUN" class="nav-logo">
+        <a href="/index">
+            <img src="{{ asset('images/v341_395.png') }}" alt="NEXAKUN" class="nav-logo">
         </a>
         <div class="nav-steps">
             <div class="step active" id="step-dot-1">
@@ -35,138 +36,149 @@
                 <span>Dokumen</span>
             </div>
         </div>
-        <a href="login_penjual.html" class="nav-login-link">Sudah punya akun? <strong>Masuk</strong></a>
+        <span class="nav-login-link">Masuk sebagai <strong>{{ $user->email }}</strong></span>
     </header>
 
-    <!-- Konten -->
     <main class="reg-main">
 
-        <!-- STEP 1: Data Diri -->
-        <div class="reg-step" id="step1">
-            <div class="reg-card">
-                <div class="reg-card-header">
-                    <div class="step-icon"><i class="fa fa-user"></i></div>
-                    <div>
-                        <h2>Data Diri</h2>
-                        <p>Lengkapi informasi akun Anda</p>
-                    </div>
-                </div>
+        @if ($pengajuan && $pengajuan->status_pengajuan === 'Ditolak')
+            <div class="info-box" style="margin-bottom:16px">
+                <i class="fa fa-triangle-exclamation"></i>
+                <p>Pengajuan sebelumnya <strong>ditolak</strong> oleh admin. Silakan perbaiki data dan kirim ulang.</p>
+            </div>
+        @endif
 
-                <form id="form1" novalidate>
+        @if (session('error'))
+            <div class="info-box" style="margin-bottom:16px">
+                <i class="fa fa-triangle-exclamation"></i>
+                <p>{{ session('error') }}</p>
+            </div>
+        @endif
+
+        <form id="formPenjual" method="POST" action="{{ route('penjual.pendaftaran.store') }}"
+              enctype="multipart/form-data" novalidate>
+            @csrf
+
+            <!-- STEP 1: Data Diri -->
+            <div class="reg-step" id="step1">
+                <div class="reg-card">
+                    <div class="reg-card-header">
+                        <div class="step-icon"><i class="fa fa-user"></i></div>
+                        <div>
+                            <h2>Data Diri</h2>
+                            <p>Lengkapi informasi akun Anda</p>
+                        </div>
+                    </div>
+
                     <div class="form-row">
                         <div class="form-group">
-                            <label>Nama Lengkap <span class="req">*</span></label>
-                            <input type="text" id="namaLengkap" placeholder="Nama sesuai KTP" required>
-                            <span class="err" id="namaErr"></span>
+                            <label>Nama Lengkap</label>
+                            <input type="text" value="{{ $user->nama }}" readonly>
                         </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" value="{{ $user->email }}" readonly>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
                         <div class="form-group">
                             <label>Username <span class="req">*</span></label>
-                            <input type="text" id="username" placeholder="username unik" required>
-                            <span class="err" id="usernameErr"></span>
-                        </div>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Email <span class="req">*</span></label>
-                            <input type="email" id="email" placeholder="email@contoh.com" required>
-                            <span class="err" id="emailErr"></span>
+                            <input type="text" id="username" name="username"
+                                   value="{{ old('username', $user->username) }}" placeholder="username unik">
+                            <span class="err" id="usernameErr">{{ $errors->first('username') }}</span>
                         </div>
                         <div class="form-group">
                             <label>No. WhatsApp <span class="req">*</span></label>
-                            <input type="tel" id="whatsapp" placeholder="08xxxxxxxxxx" required>
-                            <span class="err" id="waErr"></span>
+                            <input type="tel" id="whatsapp" name="no_telp_wa"
+                                   value="{{ old('no_telp_wa') }}" placeholder="08xxxxxxxxxx" maxlength="15">
+                            <span class="err" id="waErr">{{ $errors->first('no_telp_wa') }}</span>
                         </div>
                     </div>
 
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Password <span class="req">*</span></label>
-                            <div class="input-wrap">
-                                <input type="password" id="password" placeholder="Min. 8 karakter" required>
-                                <button type="button" class="toggle-pw" onclick="togglePass('password','eyePass')">
-                                    <i class="fa fa-eye" id="eyePass"></i>
-                                </button>
-                            </div>
-                            <span class="err" id="passErr"></span>
-                        </div>
-                        <div class="form-group">
-                            <label>Konfirmasi Password <span class="req">*</span></label>
-                            <div class="input-wrap">
-                                <input type="password" id="konfirmPass" placeholder="Ulangi password" required>
-                                <button type="button" class="toggle-pw" onclick="togglePass('konfirmPass','eyeKonfirm')">
-                                    <i class="fa fa-eye" id="eyeKonfirm"></i>
-                                </button>
-                            </div>
-                            <span class="err" id="konfirmErr"></span>
-                        </div>
+                    <div class="form-group full">
+                        <label>NIK (16 digit) <span class="req">*</span></label>
+                        <input type="text" id="nik" name="nik" value="{{ old('nik') }}"
+                               placeholder="Nomor Induk Kependudukan" maxlength="16" inputmode="numeric">
+                        <span class="err" id="nikErr">{{ $errors->first('nik') }}</span>
                     </div>
 
                     <div class="form-actions">
-                        <a href="index.html" class="btn-back"><i class="fa fa-arrow-left"></i> Kembali</a>
+                        <a href="/index" class="btn-back"><i class="fa fa-arrow-left"></i> Kembali</a>
                         <button type="button" class="btn-next" onclick="nextStep(1)">
                             Lanjut <i class="fa fa-arrow-right"></i>
                         </button>
                     </div>
-                </form>
-            </div>
-        </div>
-
-        <!-- STEP 2: Info Toko -->
-        <div class="reg-step hidden" id="step2">
-            <div class="reg-card">
-                <div class="reg-card-header">
-                    <div class="step-icon"><i class="fa fa-store"></i></div>
-                    <div>
-                        <h2>Informasi Toko</h2>
-                        <p>Lengkapi profil toko Anda di NEXAKUN</p>
-                    </div>
                 </div>
+            </div>
 
-                <form id="form2" novalidate>
+            <!-- STEP 2: Info Toko -->
+            <div class="reg-step hidden" id="step2">
+                <div class="reg-card">
+                    <div class="reg-card-header">
+                        <div class="step-icon"><i class="fa fa-store"></i></div>
+                        <div>
+                            <h2>Informasi Toko</h2>
+                            <p>Lengkapi profil toko Anda di NEXAKUN</p>
+                        </div>
+                    </div>
+
                     <div class="form-row">
                         <div class="form-group">
                             <label>Nama Toko <span class="req">*</span></label>
-                            <input type="text" id="namaToko" placeholder="Nama toko Anda" required>
-                            <span class="err" id="tokoErr"></span>
+                            <input type="text" id="namaToko" name="nama_toko"
+                                   value="{{ old('nama_toko') }}" placeholder="Nama toko Anda">
+                            <span class="err" id="tokoErr">{{ $errors->first('nama_toko') }}</span>
                         </div>
                         <div class="form-group">
                             <label>Kategori Game <span class="req">*</span></label>
-                            <select id="kategori" required>
+                            <select id="kategori" name="kategori_game">
                                 <option value="">Pilih kategori...</option>
-                                <option>PUBG Mobile</option>
-                                <option>Mobile Legends</option>
-                                <option>Free Fire</option>
-                                <option>Genshin Impact</option>
-                                <option>Lainnya</option>
+                                @foreach (['PUBG Mobile', 'Mobile Legends', 'Free Fire', 'Genshin Impact', 'Lainnya'] as $k)
+                                    <option value="{{ $k }}" @selected(old('kategori_game') === $k)>{{ $k }}</option>
+                                @endforeach
                             </select>
-                            <span class="err" id="katErr"></span>
+                            <span class="err" id="katErr">{{ $errors->first('kategori_game') }}</span>
                         </div>
                     </div>
 
                     <div class="form-group full">
                         <label>Deskripsi Toko</label>
-                        <textarea id="deskToko" rows="3"
-                            placeholder="Ceritakan tentang toko dan produk yang Anda jual..."></textarea>
+                        <textarea id="deskToko" name="deskripsi" rows="3"
+                            placeholder="Ceritakan tentang toko dan produk yang Anda jual...">{{ old('deskripsi') }}</textarea>
+                        <span class="err">{{ $errors->first('deskripsi') }}</span>
+                    </div>
+
+                    <div class="form-group full">
+                        <label>Logo Toko (opsional)</label>
+                        <input type="file" name="logo_toko" accept=".jpg,.jpeg,.png,.webp">
+                        <span class="err">{{ $errors->first('logo_toko') }}</span>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
-                            <label>Metode Pembayaran <span class="req">*</span></label>
-                            <select id="metodePay" required>
+                            <label>Metode Pencairan Dana <span class="req">*</span></label>
+                            <select id="metodePay" name="metode_pencairan">
                                 <option value="">Pilih metode...</option>
-                                <option>Dana</option>
-                                <option>GoPay</option>
-                                <option>OVO</option>
-                                <option>Transfer Bank</option>
+                                @foreach (['Dana', 'GoPay', 'OVO', 'BCA', 'Mandiri'] as $m)
+                                    <option value="{{ $m }}" @selected(old('metode_pencairan') === $m)>{{ $m }}</option>
+                                @endforeach
                             </select>
-                            <span class="err" id="payErr"></span>
+                            <span class="err" id="payErr">{{ $errors->first('metode_pencairan') }}</span>
                         </div>
                         <div class="form-group">
                             <label>No. Rekening / Dompet <span class="req">*</span></label>
-                            <input type="text" id="noRek" placeholder="Nomor rekening atau dompet digital" required>
-                            <span class="err" id="rekErr"></span>
+                            <input type="text" id="noRek" name="no_ewallet" value="{{ old('no_ewallet') }}"
+                                   placeholder="Nomor rekening atau dompet digital" maxlength="30">
+                            <span class="err" id="rekErr">{{ $errors->first('no_ewallet') }}</span>
                         </div>
+                    </div>
+
+                    <div class="form-group full">
+                        <label>Nama Pemilik Rekening / Dompet <span class="req">*</span></label>
+                        <input type="text" id="namaRek" name="nama_ewallet" value="{{ old('nama_ewallet') }}"
+                               placeholder="Nama sesuai rekening / dompet">
+                        <span class="err" id="namaRekErr">{{ $errors->first('nama_ewallet') }}</span>
                     </div>
 
                     <div class="form-actions">
@@ -177,109 +189,91 @@
                             Lanjut <i class="fa fa-arrow-right"></i>
                         </button>
                     </div>
-                </form>
-            </div>
-        </div>
-
-        <!-- STEP 3: Upload Dokumen -->
-        <div class="reg-step hidden" id="step3">
-            <div class="reg-card">
-                <div class="reg-card-header">
-                    <div class="step-icon"><i class="fa fa-file-upload"></i></div>
-                    <div>
-                        <h2>Verifikasi Dokumen</h2>
-                        <p>Upload dokumen untuk verifikasi admin</p>
-                    </div>
                 </div>
+            </div>
 
-                <form id="form3" novalidate>
+            <!-- STEP 3: Upload Dokumen -->
+            <div class="reg-step hidden" id="step3">
+                <div class="reg-card">
+                    <div class="reg-card-header">
+                        <div class="step-icon"><i class="fa fa-file-upload"></i></div>
+                        <div>
+                            <h2>Verifikasi Dokumen</h2>
+                            <p>Upload dokumen untuk verifikasi admin</p>
+                        </div>
+                    </div>
 
-                    <!-- Upload KTP -->
+                    <!-- Foto KTP -->
                     <div class="form-group full">
                         <label>Foto KTP <span class="req">*</span></label>
                         <div class="upload-area" id="ktpArea" onclick="document.getElementById('ktpFile').click()">
                             <i class="fa fa-id-card"></i>
                             <p>Klik untuk upload foto KTP</p>
                             <small>Format: JPG, PNG. Maks 5MB</small>
-                            <input type="file" id="ktpFile" accept=".jpg,.jpeg,.png"
-                                style="display:none" onchange="previewUpload('ktpFile','ktpArea','ktpPreview')">
+                            <input type="file" id="ktpFile" name="foto_ktp" accept=".jpg,.jpeg,.png"
+                                style="display:none" onclick="event.stopPropagation()"
+                                onchange="previewUpload('ktpFile','ktpArea','ktpPreview')">
                         </div>
                         <img id="ktpPreview" class="upload-preview hidden" alt="Preview KTP">
-                        <span class="err" id="ktpErr"></span>
+                        <span class="err" id="ktpErr">{{ $errors->first('foto_ktp') }}</span>
                     </div>
 
-                    <!-- Upload Selfie dengan KTP -->
+                    <!-- Selfie dengan KTP -->
                     <div class="form-group full">
                         <label>Selfie dengan KTP <span class="req">*</span></label>
                         <div class="upload-area" id="selfieArea" onclick="document.getElementById('selfieFile').click()">
                             <i class="fa fa-camera"></i>
                             <p>Klik untuk upload foto selfie bersama KTP</p>
                             <small>Format: JPG, PNG. Maks 5MB</small>
-                            <input type="file" id="selfieFile" accept=".jpg,.jpeg,.png"
-                                style="display:none" onchange="previewUpload('selfieFile','selfieArea','selfiePreview')">
+                            <input type="file" id="selfieFile" name="foto_selfie_ktp" accept=".jpg,.jpeg,.png"
+                                style="display:none" onclick="event.stopPropagation()"
+                                onchange="previewUpload('selfieFile','selfieArea','selfiePreview')">
                         </div>
                         <img id="selfiePreview" class="upload-preview hidden" alt="Preview Selfie">
-                        <span class="err" id="selfieErr"></span>
+                        <span class="err" id="selfieErr">{{ $errors->first('foto_selfie_ktp') }}</span>
+                    </div>
+
+                    <!-- Kartu Keluarga -->
+                    <div class="form-group full">
+                        <label>Foto Kartu Keluarga <span class="req">*</span></label>
+                        <div class="upload-area" id="kkArea" onclick="document.getElementById('kkFile').click()">
+                            <i class="fa fa-users"></i>
+                            <p>Klik untuk upload foto Kartu Keluarga</p>
+                            <small>Format: JPG, PNG. Maks 5MB</small>
+                            <input type="file" id="kkFile" name="foto_kk" accept=".jpg,.jpeg,.png"
+                                style="display:none" onclick="event.stopPropagation()"
+                                onchange="previewUpload('kkFile','kkArea','kkPreview')">
+                        </div>
+                        <img id="kkPreview" class="upload-preview hidden" alt="Preview KK">
+                        <span class="err" id="kkErr">{{ $errors->first('foto_kk') }}</span>
                     </div>
 
                     <label class="checkbox-label">
-                        <input type="checkbox" id="agreeTerms" required>
+                        <input type="checkbox" id="agreeTerms" name="agree_terms" value="1" @checked(old('agree_terms'))>
                         <span>Saya menyetujui <a href="#" class="link-blue">Syarat & Ketentuan</a>
                         dan <a href="#" class="link-blue">Kebijakan Privasi</a> NEXAKUN.</span>
                     </label>
-                    <span class="err" id="termsErr"></span>
+                    <span class="err" id="termsErr">{{ $errors->first('agree_terms') }}</span>
 
                     <div class="info-box">
                         <i class="fa fa-info-circle"></i>
                         <p>Pendaftaran Anda akan ditinjau oleh Admin NEXAKUN. Proses verifikasi
-                        biasanya memakan waktu 1–2 hari kerja. Anda akan mendapat notifikasi melalui email.</p>
+                        biasanya memakan waktu 1–2 hari kerja.</p>
                     </div>
 
                     <div class="form-actions">
                         <button type="button" class="btn-back" onclick="prevStep(3)">
                             <i class="fa fa-arrow-left"></i> Kembali
                         </button>
-                        <button type="button" class="btn-next btn-submit-final" onclick="submitForm()">
+                        <button type="button" class="btn-next btn-submit-final" id="btnSubmit" onclick="submitForm()">
                             <i class="fa fa-paper-plane"></i> Kirim Pendaftaran
                         </button>
                     </div>
-                </form>
-            </div>
-        </div>
-
-        <!-- STEP 4: Sukses -->
-        <div class="reg-step hidden" id="step4">
-            <div class="reg-card success-card">
-                <div class="success-icon"><i class="fa fa-check-circle"></i></div>
-                <h2>Pendaftaran Terkirim!</h2>
-                <p class="success-desc">
-                    Terima kasih telah mendaftar sebagai penjual di <strong>NEXAKUN</strong>.
-                    Admin kami akan meninjau dokumen Anda dan menghubungi via email dalam
-                    <strong>1–2 hari kerja</strong>.
-                </p>
-                <div class="success-info">
-                    <div class="success-info-item">
-                        <i class="fa fa-envelope"></i>
-                        <span>Cek email Anda untuk konfirmasi</span>
-                    </div>
-                    <div class="success-info-item">
-                        <i class="fa fa-clock"></i>
-                        <span>Proses verifikasi 1–2 hari kerja</span>
-                    </div>
-                    <div class="success-info-item">
-                        <i class="fa fa-bell"></i>
-                        <span>Notifikasi persetujuan via email & WA</span>
-                    </div>
-                </div>
-                <div class="success-actions">
-                    <a href="index.html" class="btn-home">Kembali ke Beranda</a>
-                    <a href="login_penjual.html" class="btn-login">Login sebagai Penjual</a>
                 </div>
             </div>
-        </div>
 
+        </form>
     </main>
-
 </div>
 
 <script>
@@ -299,76 +293,73 @@
     }
 
     function nextStep(from) {
-        if (from === 1) {
-            if (!validateStep1()) return;
-        } else if (from === 2) {
-            if (!validateStep2()) return;
-        }
+        if (from === 1 && !validateStep1()) return;
+        if (from === 2 && !validateStep2()) return;
         goToStep(from + 1);
     }
 
     function prevStep(from) { goToStep(from - 1); }
 
-    // ─── Validasi Step 1 ───
-    function validateStep1() {
+    // Jalankan daftar pengecekan; kembalikan true kalau semua lolos
+    function runChecks(checks) {
         let valid = true;
-        const checks = [
-            ['namaLengkap', 'namaErr',  v => v.length >= 2,    'Nama minimal 2 karakter'],
-            ['username',    'usernameErr', v => /^[a-z0-9_]{3,}$/.test(v), 'Username min 3 karakter (huruf kecil/angka/_)'],
-            ['email',       'emailErr',  v => /\S+@\S+\.\S+/.test(v), 'Format email tidak valid'],
-            ['whatsapp',    'waErr',     v => /^08\d{8,11}$/.test(v), 'Format nomor tidak valid (08xx...)'],
-            ['password',    'passErr',   v => v.length >= 8,   'Password minimal 8 karakter'],
-        ];
         checks.forEach(([id, errId, fn, msg]) => {
             const val = document.getElementById(id).value.trim();
             const errEl = document.getElementById(errId);
             if (!fn(val)) { errEl.textContent = msg; valid = false; }
             else errEl.textContent = '';
         });
-        const pw = document.getElementById('password').value;
-        const kf = document.getElementById('konfirmPass').value;
-        const kfErr = document.getElementById('konfirmErr');
-        if (pw && kf !== pw) { kfErr.textContent = 'Password tidak cocok'; valid = false; }
-        else kfErr.textContent = '';
         return valid;
+    }
+
+    // ─── Validasi Step 1 ───
+    function validateStep1() {
+        return runChecks([
+            ['username', 'usernameErr', v => /^[a-z0-9_]{3,50}$/.test(v), 'Username min 3 karakter (huruf kecil/angka/_)'],
+            ['whatsapp', 'waErr',       v => /^08\d{8,11}$/.test(v),      'Format nomor tidak valid (08xx...)'],
+            ['nik',      'nikErr',      v => /^\d{16}$/.test(v),          'NIK harus 16 digit angka'],
+        ]);
     }
 
     // ─── Validasi Step 2 ───
     function validateStep2() {
-        let valid = true;
-        const checks = [
-            ['namaToko', 'tokoErr', v => v.length >= 3, 'Nama toko minimal 3 karakter'],
-            ['kategori', 'katErr',  v => v !== '',      'Pilih kategori game'],
-            ['metodePay','payErr',  v => v !== '',      'Pilih metode pembayaran'],
-            ['noRek',    'rekErr',  v => v.length >= 5, 'Nomor rekening tidak valid'],
-        ];
-        checks.forEach(([id, errId, fn, msg]) => {
-            const val = document.getElementById(id).value.trim();
-            const errEl = document.getElementById(errId);
-            if (!fn(val)) { errEl.textContent = msg; valid = false; }
-            else errEl.textContent = '';
-        });
-        return valid;
+        return runChecks([
+            ['namaToko', 'tokoErr',    v => v.length >= 3, 'Nama toko minimal 3 karakter'],
+            ['kategori', 'katErr',     v => v !== '',      'Pilih kategori game'],
+            ['metodePay','payErr',     v => v !== '',      'Pilih metode pencairan'],
+            ['noRek',    'rekErr',     v => v.length >= 5, 'Nomor rekening tidak valid'],
+            ['namaRek',  'namaRekErr', v => v.length >= 3, 'Nama pemilik rekening wajib diisi'],
+        ]);
     }
 
-    // ─── Submit Step 3 ───
+    // ─── Validasi Step 3 + kirim ke server ───
     function submitForm() {
         let valid = true;
-        const ktpFile = document.getElementById('ktpFile').files[0];
-        const selfieFile = document.getElementById('selfieFile').files[0];
 
-        if (!ktpFile) { document.getElementById('ktpErr').textContent = 'Upload foto KTP'; valid = false; }
-        else document.getElementById('ktpErr').textContent = '';
+        const cekFile = (inputId, errId, msg) => {
+            const f = document.getElementById(inputId).files[0];
+            const errEl = document.getElementById(errId);
+            if (!f) { errEl.textContent = msg; valid = false; }
+            else if (f.size > 5 * 1024 * 1024) { errEl.textContent = 'Ukuran file maksimal 5 MB'; valid = false; }
+            else errEl.textContent = '';
+        };
 
-        if (!selfieFile) { document.getElementById('selfieErr').textContent = 'Upload foto selfie dengan KTP'; valid = false; }
-        else document.getElementById('selfieErr').textContent = '';
+        cekFile('ktpFile', 'ktpErr', 'Upload foto KTP');
+        cekFile('selfieFile', 'selfieErr', 'Upload foto selfie dengan KTP');
+        cekFile('kkFile', 'kkErr', 'Upload foto Kartu Keluarga');
 
+        const termsErr = document.getElementById('termsErr');
         if (!document.getElementById('agreeTerms').checked) {
-            document.getElementById('termsErr').textContent = 'Anda harus menyetujui syarat & ketentuan';
+            termsErr.textContent = 'Anda harus menyetujui syarat & ketentuan';
             valid = false;
-        } else document.getElementById('termsErr').textContent = '';
+        } else termsErr.textContent = '';
 
-        if (valid) goToStep(4);
+        if (!valid) return;
+
+        const btn = document.getElementById('btnSubmit');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Mengirim...';
+        document.getElementById('formPenjual').submit();
     }
 
     // ─── Preview Upload ───
@@ -386,13 +377,15 @@
         reader.readAsDataURL(file);
     }
 
-    // ─── Toggle Password ───
-    function togglePass(inputId, iconId) {
-        const inp = document.getElementById(inputId);
-        const ico = document.getElementById(iconId);
-        if (inp.type === 'password') { inp.type = 'text'; ico.className = 'fa fa-eye-slash'; }
-        else { inp.type = 'password'; ico.className = 'fa fa-eye'; }
-    }
+    // Kalau server mengembalikan error validasi, buka step yang berisi error pertama
+    document.addEventListener('DOMContentLoaded', () => {
+        const errPertama = Array.from(document.querySelectorAll('.err'))
+            .find(el => el.textContent.trim() !== '');
+        if (errPertama) {
+            const step = errPertama.closest('.reg-step');
+            if (step) goToStep(parseInt(step.id.replace('step', ''), 10));
+        }
+    });
 </script>
 
 </body>

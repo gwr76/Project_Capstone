@@ -5,7 +5,6 @@
 const API_URL = "/api/v3";
 
 // Tujuan setelah login berdasarkan role (sesuai routes/web.php)
-// Pembeli tetap di /index (navbar berubah jadi ikon profil + popup sambutan)
 const HALAMAN_ROLE = {
     admin: "/admin/dashboard",
     penjual: "/penjual/dashboard",
@@ -18,7 +17,7 @@ async function apiPost(path, body) {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
-            Accept: "application/json", // wajib, supaya error validasi balik JSON (bukan redirect)
+            Accept: "application/json",
         },
         body: JSON.stringify(body),
     });
@@ -100,10 +99,10 @@ async function apiAuth(path, options = {}) {
         },
     });
     if (res.status === 401) {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    window.location.href = "/index";
-}
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        window.location.href = "/index";
+    }
     return res;
 }
 
@@ -112,20 +111,18 @@ async function apiAuth(path, options = {}) {
 // ===============================
 const LOGO_URL = "/images/v341_395.png";
 
-// Tujuan menu profil. Isi dengan URL kalau halamannya sudah dibuat,
-// contoh: profil: "/profil". Selama null, klik menu hanya menampilkan info.
+// Tujuan menu profil
 const HALAMAN_MENU = {
     profil: "/pembeli/profil",
     pesanan: "/pembeli/pesanan",
-    penjual: null,
+    penjual: "/penjual/daftar",
 };
 
 function sudahLogin() {
     return !!ambilToken() && !!ambilUser();
 }
 
-// Fitur navbar user + popup sambutan sementara hanya untuk pembeli
-// (calon_penjual masih diperlakukan sebagai pembeli)
+// Navbar user hanya untuk pembeli (calon_penjual masih diperlakukan sebagai pembeli)
 function adalahPembeli(user) {
     return !!user && ["pembeli", "calon_penjual"].includes(user.role);
 }
@@ -142,16 +139,32 @@ function segarkanNavbar() {
     if (aksi) aksi.style.display = login ? "flex" : "none";
     if (!login || !user) return;
 
-    // Judul menu profil = email pembeli yang sedang login
     const email = document.getElementById("profilEmail");
     if (email) {
         email.textContent = user.email;
         email.title = user.email;
     }
 
-    // "Daftar Jadi Penjual" hanya untuk pembeli yang belum mengajukan
+    // "Daftar Jadi Penjual" tampil untuk pembeli dan calon_penjual (untuk lihat status)
     const menuPenjual = document.getElementById("menuDaftarPenjual");
-    if (menuPenjual) menuPenjual.style.display = user.role === "pembeli" ? "" : "none";
+    if (menuPenjual) {
+        menuPenjual.style.display = ["pembeli", "calon_penjual"].includes(user.role) ? "" : "none";
+    }
+}
+
+// Sinkronkan role terbaru dari server (misal setelah admin menyetujui pengajuan).
+// Pastikan endpoint GET /api/v3/profil ada: php artisan route:list --path=profil
+async function sinkronUser() {
+    if (!sudahLogin()) return;
+    try {
+        const res = await apiAuth("/profil");
+        if (!res.ok) return;
+        const json = await res.json();
+        if (json?.data) {
+            localStorage.setItem("user", JSON.stringify(json.data));
+            segarkanNavbar();
+        }
+    } catch (e) {}
 }
 
 // Pop up "SELAMAT DATANG DI [logo]"
@@ -183,13 +196,10 @@ function tampilkanSambutan() {
 // Dipanggil setelah login / register berhasil
 function sesudahLogin() {
     const user = ambilUser();
-
-    // Semua role diarahkan ke halaman masing-masing
     pindahKeHalamanRole(user);
 }
 
 // Logout: matikan session + token di server, lalu bersihkan localStorage.
-// redirect = true -> pindah ke /index setelah selesai.
 async function logout(redirect = false) {
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content || "";
     try {
@@ -217,8 +227,9 @@ async function logout(redirect = false) {
 
 document.addEventListener("DOMContentLoaded", () => {
     segarkanNavbar();
+    sinkronUser();
 
-    // Dari halaman lain (About/Contact): /index?login=1 atau /index?register=1
+    // Dari halaman lain: /index?login=1 atau /index?register=1
     const param = new URLSearchParams(window.location.search);
     if (!sudahLogin()) {
         if (param.get("login") === "1" && typeof showLogin === "function") showLogin();

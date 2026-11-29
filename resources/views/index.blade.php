@@ -403,98 +403,76 @@
    <script src="{{ asset('js/login.js') }}"></script>
    <script src="{{ asset('js/register.js') }}"></script>
 
-    <script>
+   <script>
     document.addEventListener("DOMContentLoaded", function () {
 
+        // Nama game -> halaman katalog
+        const HALAMAN_GAME = {
+            ff: "/produk/FF",
+            ml: "/produk/ML",
+            pubg: "/produk/PUBG",
+        };
+
+        function cariGame(query) {
+            if (query.includes("free fire") || query === "ff") return HALAMAN_GAME.ff;
+            if (query.includes("mobile legends") || query === "ml") return HALAMAN_GAME.ml;
+            if (query.includes("pubg")) return HALAMAN_GAME.pubg;
+            return null;
+        }
+
         // =====================================
-        // 1. ALERT KETIKA MEMILIH KATEGORI GAME
+        // 1. KLIK KARTU GAME
         // =====================================
-
-        const gameCards = document.querySelectorAll(
-            "[data-login-required]"
-        );
-
-        gameCards.forEach(function (card) {
-
+        document.querySelectorAll("[data-login-required]").forEach(function (card) {
             card.addEventListener("click", function (event) {
+                // Sudah login: biarkan link berjalan normal
+                if (typeof sudahLogin === "function" && sudahLogin()) return;
 
-                // Mencegah perpindahan halaman
                 event.preventDefault();
-
-                // Menampilkan peringatan
-                alert(
-                    "Silakan login terlebih dahulu untuk mengakses fitur ini."
-                );
-
+                alert("Silakan login terlebih dahulu untuk mengakses fitur ini.");
+                if (typeof showLogin === "function") showLogin();
             });
-
         });
 
-
         // =====================================
-        // 2. ALERT KETIKA MELAKUKAN PENCARIAN
+        // 2. PENCARIAN
         // =====================================
+        document.getElementById("searchForm").addEventListener("submit", function (event) {
+            event.preventDefault();
 
-        document
-            .getElementById("searchForm")
-            .addEventListener("submit", function (event) {
+            const query = document.getElementById("gameSearch").value.trim().toLowerCase();
 
-                event.preventDefault();
+            if (!query) {
+                alert("Masukkan nama game atau item yang ingin dicari.");
+                return;
+            }
 
-                const query = document
-                    .getElementById("gameSearch")
-                    .value.trim()
-                    .toLowerCase();
+            const tujuan = cariGame(query);
 
-                if (!query) {
-                    alert(
-                        "Masukkan nama game atau item yang ingin dicari."
-                    );
-                    return;
-                }
+            if (!tujuan) {
+                alert("Game tidak ditemukan. Silakan cari Free Fire, Mobile Legends, atau PUBG.");
+                return;
+            }
 
-                // Periksa apakah game tersedia
-                if (
-                    query.includes("free fire") ||
-                    query === "ff" ||
-                    query.includes("mobile legends") ||
-                    query === "ml" ||
-                    query.includes("pubg")
-                ) {
-
-                    alert(
-                        "Silakan login terlebih dahulu untuk mengakses fitur ini."
-                    );
-
-                } else {
-
-                    alert(
-                        "Game tidak ditemukan. Silakan cari Free Fire, Mobile Legends, atau PUBG."
-                    );
-
-                }
-
-            });
-
+            if (typeof sudahLogin === "function" && sudahLogin()) {
+                window.location.href = tujuan;
+            } else {
+                alert("Silakan login terlebih dahulu untuk mengakses fitur ini.");
+                if (typeof showLogin === "function") showLogin();
+            }
+        });
 
         // =====================================
         // 3. NAVIGASI ACTIVE
         // =====================================
-
         const navLinks = document.querySelectorAll(".nav-links a");
-
         navLinks.forEach(function (link) {
-
             link.addEventListener("click", function () {
-
                 navLinks.forEach(function (item) {
                     item.classList.remove("active");
                 });
-
                 this.classList.add("active");
-
             });
-
         });
 
     });

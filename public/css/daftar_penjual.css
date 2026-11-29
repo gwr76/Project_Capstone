@@ -1,0 +1,462 @@
+/* =====================================================
+   NEXAKUN — Daftar Penjual (Multi-step Form)
+   ===================================================== */
+
+:root {
+    --bg: #05080e;
+    --panel: #0d1320;
+    --panel2: #111c30;
+    --blue: #058cfb;
+    --blue-dark: #0d2944;
+    --text: #ffffff;
+    --muted: #7a8fa8;
+    --border: rgba(255,255,255,0.08);
+    --green: #2ecc71;
+    --red: #e74c3c;
+    --yellow: #fbbc05;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+    min-height: 100%;
+    font-family: "42dot Sans", "Funnel Sans", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+}
+
+a { text-decoration: none; color: inherit; }
+button { font-family: inherit; cursor: pointer; border: none; outline: none; }
+input, select, textarea { font-family: inherit; }
+
+/* ─── Navbar ─── */
+.reg-navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    height: 64px;
+    padding: 0 32px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.nav-logo {
+    height: 36px;
+    object-fit: contain;
+}
+
+/* Step indicator */
+.nav-steps {
+    display: flex;
+    align-items: center;
+    gap: 0;
+}
+
+.step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 60px;
+}
+
+.step-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #1e2d44;
+    border: 2px solid #263548;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+}
+
+.step span {
+    font-size: 10px;
+    color: var(--muted);
+    transition: color 0.3s;
+}
+
+.step.active .step-dot {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+}
+
+.step.active span { color: var(--text); }
+
+.step.done .step-dot {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+}
+
+.step-line {
+    width: 40px;
+    height: 2px;
+    background: #1e2d44;
+    margin-bottom: 14px;
+    transition: background 0.3s;
+}
+
+.nav-login-link {
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.nav-login-link strong { color: var(--blue); }
+.nav-login-link:hover strong { text-decoration: underline; }
+
+/* ─── Main ─── */
+.reg-main {
+    min-height: calc(100vh - 64px);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 20px 60px;
+}
+
+.reg-step { width: 100%; max-width: 740px; }
+.hidden { display: none !important; }
+
+/* ─── Card ─── */
+.reg-card {
+    background: var(--panel2);
+    border: 1px solid #1e2d44;
+    border-radius: 16px;
+    padding: 32px 36px;
+}
+
+.reg-card-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.step-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--blue-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--blue);
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.reg-card-header h2 {
+    font-size: 20px;
+    font-weight: 700;
+    font-family: "Funnel Sans", sans-serif;
+}
+
+.reg-card-header p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 2px;
+}
+
+/* ─── Form ─── */
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.form-group.full { grid-column: 1 / -1; }
+
+.form-group label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #c5d5e8;
+}
+
+.req { color: var(--red); }
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    padding: 10px 14px;
+    background: var(--panel);
+    border: 1.5px solid #1e2d44;
+    border-radius: 9px;
+    color: var(--text);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus { border-color: var(--blue); }
+
+.form-group select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%237a8fa8' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+    cursor: pointer;
+}
+
+.form-group select option { background: var(--panel); }
+
+.form-group textarea { resize: vertical; min-height: 80px; }
+
+.input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-wrap input { padding-right: 42px; }
+
+.toggle-pw {
+    position: absolute;
+    right: 10px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    padding: 4px;
+}
+.toggle-pw:hover { color: var(--text); }
+
+.err {
+    font-size: 11px;
+    color: var(--red);
+    min-height: 14px;
+}
+
+/* ─── Upload Area ─── */
+.upload-area {
+    border: 2px dashed #263548;
+    border-radius: 10px;
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+}
+
+.upload-area:hover {
+    border-color: var(--blue);
+    background: rgba(5, 140, 251, 0.04);
+}
+
+.upload-area i { font-size: 32px; color: #3b5a8a; }
+.upload-area p { font-size: 13px; color: #c5d5e8; }
+.upload-area small { font-size: 11px; }
+
+.upload-preview {
+    width: 100%;
+    max-height: 180px;
+    object-fit: contain;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    margin-top: 8px;
+}
+
+/* ─── Checkbox ─── */
+.checkbox-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+    margin-top: 8px;
+}
+
+.checkbox-label input { accent-color: var(--blue); flex-shrink: 0; margin-top: 2px; }
+
+.link-blue { color: var(--blue); }
+.link-blue:hover { text-decoration: underline; }
+
+/* ─── Info Box ─── */
+.info-box {
+    display: flex;
+    gap: 12px;
+    background: rgba(5, 140, 251, 0.07);
+    border: 1px solid rgba(5, 140, 251, 0.2);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-top: 16px;
+}
+
+.info-box i { color: var(--blue); flex-shrink: 0; margin-top: 2px; }
+.info-box p { font-size: 12px; color: #9ab0c8; line-height: 1.6; }
+
+/* ─── Form Actions ─── */
+.form-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    gap: 12px;
+}
+
+.btn-back {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 20px;
+    background: transparent;
+    border: 1.5px solid #263548;
+    border-radius: 9px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-back:hover { border-color: var(--blue); color: var(--text); }
+
+.btn-next {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 24px;
+    background: var(--blue);
+    border-radius: 9px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    transition: opacity 0.2s;
+}
+
+.btn-next:hover { opacity: 0.88; }
+
+.btn-submit-final {
+    background: var(--green);
+}
+
+/* ─── Success Card ─── */
+.success-card {
+    text-align: center;
+    padding: 48px 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.success-icon {
+    font-size: 64px;
+    color: var(--green);
+}
+
+.success-card h2 {
+    font-size: 26px;
+    font-weight: 700;
+    font-family: "Funnel Sans", sans-serif;
+}
+
+.success-desc {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.65;
+    max-width: 420px;
+}
+
+.success-desc strong { color: var(--text); }
+
+.success-info {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: left;
+    width: 100%;
+    max-width: 340px;
+}
+
+.success-info-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: #c5d5e8;
+}
+
+.success-info-item i {
+    width: 32px;
+    height: 32px;
+    background: var(--blue-dark);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--blue);
+    flex-shrink: 0;
+}
+
+.success-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.btn-home {
+    padding: 11px 24px;
+    background: transparent;
+    border: 1.5px solid #263548;
+    border-radius: 9px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+
+.btn-home:hover { border-color: var(--blue); color: var(--text); }
+
+.btn-login {
+    padding: 11px 24px;
+    background: var(--blue);
+    border-radius: 9px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    transition: opacity 0.2s;
+}
+
+.btn-login:hover { opacity: 0.88; }
+
+/* ─── Responsive ─── */
+@media (max-width: 600px) {
+    .reg-navbar { padding: 0 16px; }
+    .nav-login-link { display: none; }
+    .reg-card { padding: 24px 18px; }
+    .form-row { grid-template-columns: 1fr; }
+    .form-actions { flex-direction: column-reverse; }
+    .btn-back, .btn-next { width: 100%; justify-content: center; }
+}

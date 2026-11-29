@@ -1,13 +1,13 @@
 <?php
 
-use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Api\AdminController;
-use App\Http\Controllers\Api\PenjualController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\PenjualController;
 use App\Http\Controllers\Api\ProdukController;
-
-Route::view('/contact', 'contact');
+use App\Http\Controllers\Api\PesananController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Middleware\RoleMiddleware;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('index');
@@ -20,10 +20,13 @@ Route::get('/index', function () {
 Route::view('/about', 'about');
 Route::view('/contact', 'contact');
 
+// Login/logout dari frontend (session + token sekaligus)
 Route::post('/auth/login', [AuthController::class, 'login'])->name('auth.login');
 Route::post('/auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
 
-// Pembeli
+// ========================================
+// PEMBELI
+// ========================================
 Route::get('/pembeli/profil', function () {
     return view('pembeli.profilesaya');
 });
@@ -37,128 +40,63 @@ Route::get('/pembeli/dashboard', function () {
     return view('pembeli.dashboard_pembeli');
 })->name('pembeli.dashboard');
 
-Route::get('/pembeli/profil', function () {
-    return view('pembeli.profilesaya');
-});
-
-Route::get('/pembeli/profile', function () {
-    return view('pembeli.profilesaya');
-});
-
-Route::get('/pembeli/pesanan', function () {
-    return view('pembeli.pesanan');
-});
-
-// Penjual
-// Route::get('/penjual/dashboard', function () {
-   // return view('penjual.dashboard_penjual');
-//});
-// Penjual
-// Route::get('/penjual/dashboard', [PenjualController::class, 'publicDashboardPenjual']);
-// Route::get('/penjual/daftar_produk', [PenjualController::class, 'publicDaftarProduk']);
-// Route::delete('/penjual/produk/{id}', [PenjualController::class, 'publicHapusProduk']);
-// Route::get('/penjual/laporan', [PenjualController::class, 'publicLaporanPenjual']);
-// Route::get('/penjual/notifikasi_penjual', [PenjualController::class, 'publicNotifikasiPenjual']);
-// Route::get('/penjual/profile_penjual', [PenjualController::class, 'publicProfilePenjual']);
-// Route::post('/penjual/profile_penjual', [PenjualController::class, 'publicUpdateProfilePenjual']);
-// Route::get('/penjual/upload_produk', [PenjualController::class, 'publicUploadProduk']);
-// Route::post('/penjual/upload_produk', [PenjualController::class, 'publicStoreProduk']);
-
-// Route::get('/penjual/laporan', function () {
-//    return view('penjual.laporan');
-// });
-// Route::get('/penjual/profile_penjual', function () {
-//     return view('penjual.profile_penjual');
-// });
-// Route::get('/penjual/upload_produk', function () {
-//     return view('penjual.upload_produk');
-// });
-// Route::get('/penjual/notifikasi_penjual', function () {
-//     return view('penjual.notifikasi_penjual');
-// });
-
 // ========================================
-// ROUTE PENJUAL
+// PENJUAL
 // ========================================
-
 Route::prefix('penjual')
-    ->name('penjual.')
-    ->middleware('auth')
-    ->group(function () {
+->name('penjual.')
+->middleware('auth')
+->group(function () {
 
-        // Pendaftaran penjual
-        Route::get('/daftar', [
-            PenjualController::class,
-            'publicFormDaftarPenjual'
-        ])->name('pendaftaran');
+    // Pendaftaran penjual
+    Route::get('/daftar', [PenjualController::class, 'publicFormDaftarPenjual'])
+    ->name('pendaftaran');
 
-        Route::post('/daftar', [
-            PenjualController::class,
-            'publicStoreDaftarPenjual'
-        ])->name('pendaftaran.store');
+    Route::post('/daftar', [PenjualController::class, 'publicStoreDaftarPenjual'])
+    ->name('pendaftaran.store');
 
-        Route::view('/pendaftaran-berhasil', 'penjual.pendaftaran_berhasil')
-            ->name('pendaftaran.berhasil');
+    Route::view('/pendaftaran-berhasil', 'pembeli.pendaftaran_berhasil')
+    ->name('pendaftaran.berhasil');
 
+    // Dashboard
+    Route::get('/dashboard', [PenjualController::class, 'publicDashboardPenjual'])
+    ->name('dashboard');
 
-        // Dashboard
-        Route::get('/dashboard', [
-            PenjualController::class,
-            'publicDashboardPenjual'
-        ])->name('dashboard');
+    // Produk
+    Route::get('/daftar_produk', [PenjualController::class, 'publicDaftarProduk'])
+    ->name('produk.index');
 
-        // Daftar produk
-        Route::get('/daftar_produk', [
-            PenjualController::class,
-            'publicDaftarProduk'
-        ])->name('produk.index');
+    Route::get('/upload_produk', [PenjualController::class, 'publicUploadProduk'])
+    ->name('produk.create');
 
-        // Upload produk
-        Route::get('/upload_produk', [
-            PenjualController::class,
-            'publicUploadProduk'
-        ])->name('produk.create');
+    Route::post('/upload_produk', [PenjualController::class, 'publicStoreProduk'])
+    ->name('produk.store');
 
-        Route::post('/upload_produk', [
-            PenjualController::class,
-            'publicStoreProduk'
-        ])->name('produk.store');
+    Route::delete('/produk/{id}', [PenjualController::class, 'publicHapusProduk'])
+    ->name('produk.destroy');
 
-        // Hapus produk
-        Route::delete('/produk/{id}', [
-            PenjualController::class,
-            'publicHapusProduk'
-        ])->name('produk.destroy');
+    // Laporan
+    Route::get('/laporan', [PenjualController::class, 'publicLaporanPenjual'])
+    ->name('laporan');
 
-        // Laporan
-        Route::get('/laporan', [
-            PenjualController::class,
-            'publicLaporanPenjual'
-        ])->name('laporan');
+    // Notifikasi
+    Route::get('/notifikasi_penjual', [PenjualController::class, 'publicNotifikasiPenjual'])
+    ->name('notifikasi');
 
-        // Notifikasi
-        Route::get('/notifikasi_penjual', [
-            PenjualController::class,
-            'publicNotifikasiPenjual'
-        ])->name('notifikasi');
+    // Profil toko
+    Route::get('/profile_penjual', [PenjualController::class, 'publicProfilePenjual'])
+    ->name('profile');
 
-        // Profil toko
-        Route::get('/profile_penjual', [
-            PenjualController::class,
-            'publicProfilePenjual'
-        ])->name('profile');
+    Route::post('/profile_penjual', [PenjualController::class, 'publicUpdateProfilePenjual'])
+    ->name('profile.update');
+});
 
-        Route::post('/profile_penjual', [
-            PenjualController::class,
-            'publicUpdateProfilePenjual'
-        ])->name('profile.update');
-
-    });
-
-// Admin (Semua rute admin terhubung ke AdminController)
+// ========================================
+// ADMIN (hanya role admin)
+// ========================================
 Route::prefix('admin')
-    ->middleware(['auth', \App\Http\Middleware\RoleMiddleware::class . ':admin'])
-    ->group(function () {
+->middleware(['auth', RoleMiddleware::class . ':admin'])
+->group(function () {
     Route::get('/dashboard', [AdminController::class, 'publicAdminDashboard']);
 
     Route::get('/produk', [AdminController::class, 'publicAdminProduk']);
@@ -179,27 +117,37 @@ Route::prefix('admin')
     Route::get('/notifikasi', [AdminController::class, 'publicAdminNotifikasi']);
 });
 
-// Produk
+// ========================================
+// PRODUK
+// ========================================
 Route::get('/produk/FF', function () {
-    return view('produk.FF');
-});
+    return app(ProdukController::class)->publicKatalogGame('ff');
+})->middleware('auth');
+
 Route::get('/produk/ML', function () {
-    return view('produk.ML');
-});
+    return app(ProdukController::class)->publicKatalogGame('ml');
+})->middleware('auth');
+
 Route::get('/produk/PUBG', function () {
-    return app(\App\Http\Controllers\Api\ProdukController::class)
-        ->publicKatalogGame('pubg');
+    return app(ProdukController::class)->publicKatalogGame('pubg');
 })->middleware('auth');
 
 Route::get('/produk/detail_akun', [ProdukController::class, 'publicDetailAkun'])
-    ->name('produk.detail');
+->name('produk.detail');
 
+Route::middleware('auth')->group(function () {
+    Route::get('/pembayaran', [ProdukController::class, 'publicPembayaranQRIS'])
+    ->name('produk.pembayaran.qris');
 
-Route::get('/pembayaran', [
-    ProdukController::class,
-    'publicPembayaranQRIS'
-])->name('produk.pembayaran.qris');
+    Route::get('/pembayaran_ewallet', [ProdukController::class, 'publicPembayaranEwallet'])
+    ->name('produk.pembayaran.ewallet');
 
+    Route::post('/pembayaran', [PesananController::class, 'publicCheckout'])
+    ->name('pembayaran.checkout');
+
+    Route::get('/invoice_transaksi', [PesananController::class, 'publicInvoiceTransaksi'])
+    ->name('produk.invoice');
+});
 
 Route::get('/dashboard', function () {
     return view('dashboard');
