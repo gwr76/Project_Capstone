@@ -97,7 +97,7 @@ $img3 = !empty($produk?->gambar_3)
 
     <!-- NAVBAR -->
     <header class="navbar">
-        <a href="{{ url('/index') }}" class="brand">
+        <a href="{{ url('/pembeli/dashboard') }}" class="brand">
             <img src="{{ asset('images/v341_395.png') }}" alt="NEXAKUN">
         </a>
 

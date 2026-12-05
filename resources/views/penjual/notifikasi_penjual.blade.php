@@ -202,13 +202,93 @@
                     </div>
                 @endforeach
 
+
+{{-- 5. NOTIFIKASI PENCAIRAN DANA PENJUAL --}}
+@foreach (($pesananPencairan ?? collect()) as $pencairan)
+    @php
+        $kodePencairan = 'TRX' . str_pad($pencairan->id_pesanan, 3, '0', STR_PAD_LEFT);
+        $produkPencairan = \App\Models\Produk::where(
+            'id_akungame',
+            $pencairan->id_akungame
+        )->first();
+        
+$namaAkun = $produkPencairan->nama_produk
+    ?? ($produkPencairan->judul ?? 'Akun Game');
+
+        $statusPencairan = $pencairan->status_pencairan ?? '';
+        $waktuPencairan = $pencairan->updated_at
+            ? $pencairan->updated_at->format('d M Y · H:i') . ' WIB'
+            : '-';
+    @endphp
+
+    <div class="notif-row"
+         style="padding: 18px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; gap: 16px;">
+
+        <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(47,171,38,0.15); color: #38ef7d; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
+            <i class="fa-solid fa-money-bill-transfer"></i>
+        </div>
+
+        <div style="flex: 1;">
+            @if ($statusPencairan === 'Sudah Transfer')
+                <strong style="color: #FFFFFF; font-size: 15px;">
+                    Dana Hasil Penjualan Sudah Ditransfer
+                </strong>
+
+                <p style="color: #C5D5E8; font-size: 13px; margin-top: 3px; line-height: 1.5;">
+                    Admin telah mentransfer dana untuk akun
+                    <strong>{{ $namaAkun }}</strong>
+                    (ID Pesanan: <strong>{{ $pencairan->id_pesanan }}</strong>).
+                    Silakan periksa rekening atau e-wallet Anda dan konfirmasi penerimaan dana.
+                </p>
+
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px;">
+                    <form action="{{ route('penjual.pesanan.sudah-menerima', $pencairan->id_pesanan) }}"
+                          method="POST"
+                          onsubmit="return confirm('Apakah Anda yakin sudah menerima dana dari Admin?');">
+                        @csrf
+                        <button type="submit"
+                                class="btn-posting"
+                                style="background: #16803c; border: none; cursor: pointer;">
+                            <i class="fa-solid fa-check"></i> Sudah Menerima
+                        </button>
+                    </form>
+
+                    <a href="/contact"
+                       class="btn-posting"
+                       style="background: #8b2525; border: none; text-decoration: none;">
+                        <i class="fa-solid fa-circle-exclamation"></i> Belum Menerima
+                    </a>
+                </div>
+
+            @elseif ($statusPencairan === 'Sudah Diterima')
+                <strong style="color: #38ef7d; font-size: 15px;">
+                    Penerimaan Dana Berhasil Dikonfirmasi
+                </strong>
+
+                <p style="color: #C5D5E8; font-size: 13px; margin-top: 3px; line-height: 1.5;">
+                    Anda telah mengonfirmasi penerimaan dana hasil penjualan akun
+                    <strong>{{ $namaAkun }}</strong>
+                    (ID Pesanan: <strong>{{ $pencairan->id_pesanan }}</strong>).
+                    Terima kasih telah menggunakan NEXAKUN.
+                </p>
+            @endif
+
+            <small style="color: var(--text-muted); font-size: 11px; margin-top: 6px; display: block;">
+                {{ $waktuPencairan }}
+            </small>
+        </div>
+    </div>
+@endforeach
+
+
                 {{-- JIKA BELUM ADA NOTIFIKASI SAMA SEKALI --}}
-                @if (
-                    $pesananBaru->isEmpty() &&
-                    $produkMenunggu->isEmpty() &&
-                    $produkReviewed->isEmpty() &&
-                    $pesananSelesai->isEmpty()
-                )
+@if (
+    $pesananBaru->isEmpty() &&
+    $produkMenunggu->isEmpty() &&
+    $produkReviewed->isEmpty() &&
+    $pesananSelesai->isEmpty() &&
+    ($pesananPencairan ?? collect())->isEmpty()
+)
                     <div class="notif-row" style="padding: 28px 24px; display: flex; align-items: center; gap: 16px;">
                         <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(5,140,251,0.15); color: var(--blue); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
                             <i class="fa-solid fa-bell-slash"></i>

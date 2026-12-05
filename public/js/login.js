@@ -87,12 +87,12 @@ if (loginForm) {
 }
 
 // ===============================
-// LUPA PASSWORD (PINDAH HALAMAN)
+// LUPA PASSWORD
 // ===============================
 if (forgotPassword) {
     forgotPassword.addEventListener("click", function (event) {
         event.preventDefault();
-        window.location.href = "./verifikasi-riset-password.html";
+        window.location.href = "/lupa-password";
     });
 }
 

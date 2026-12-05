@@ -25,7 +25,7 @@
     </a>
 
     <nav class="nav-links">
-        <a href="/index">Home</a>
+        <a href="/pembeli/dashboard">Home</a>
         <a href="/index#games">Games</a>
         <a href="/about">About</a>
         <a href="/contact">Contact</a>

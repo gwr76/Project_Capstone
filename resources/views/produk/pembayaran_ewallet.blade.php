@@ -27,14 +27,14 @@
     <header class="navbar">
         <div class="nav-container">
             <div class="logo">
-                <a href="{{ url('/index') }}" aria-label="NEXAKUN">
+                <a href="{{ url('/pembeli/dashboard') }}" aria-label="NEXAKUN">
                     <img src="{{ asset('images/v341_395.png') }}" alt="NEXAKUN">
                 </a>
             </div>
 
             <nav class="nav-links">
-                <a href="{{ url('/index') }}">Home</a>
-                <a href="{{ url('/index') }}#games" class="active">Games</a>
+                <a href="{{ url('/pembeli/dashboard') }}">Home</a>
+                <a href="{{ url('/pembeli/dashboard') }}#games" class="active">Games</a>
                 <a href="{{ url('/about') }}">About</a>
                 <a href="{{ url('/contact') }}">Contact</a>
             </nav>

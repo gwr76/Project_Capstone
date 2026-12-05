@@ -17,13 +17,13 @@
 <body>
 
     <header class="navbar">
-        <a href="{{ url('/index') }}" class="brand">
+        <a href="{{ url('/pembeli/dashboard') }}" class="brand">
             <img src="{{ asset('images/v341_395.png') }}" alt="NEXAKUN">
         </a>
 
         <nav class="nav-links">
-            <a href="{{ url('/index') }}">Home</a>
-            <a href="{{ url('/index#games') }}" class="active">Games</a>
+            <a href="{{ url('/pembeli/dashboard') }}">Home</a>
+            <a href="{{ url('/pembeli/dashboard') }}#games" class="active">Games</a>
             <a href="{{ url('/about') }}">About</a>
             <a href="{{ url('/contact') }}">Contact</a>
         </nav>
