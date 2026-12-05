@@ -2,6 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NEXAKUN - Pembayaran QRIS</title>
 
@@ -73,7 +74,7 @@
                     </svg>
                 </button>
 
-                <button type="button" class="icon-btn" aria-label="Profil User" onclick="window.location.href='profil.html'">
+                <button type="button" class="icon-btn" aria-label="Profil User" onclick="window.location.href='/pembeli/profil'"'">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9aa3b2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="7" r="4"></circle>
                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
@@ -287,82 +288,32 @@
     {!! json_encode($dataProduk, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!}
 </script>
 
-    <script>
+        <script>
         document.addEventListener("DOMContentLoaded", () => {
-            
-            // Mengambil data produk dari Laravel
-const produk = JSON.parse(
-    document.getElementById("dataProduk").textContent
-);
+            const produk = JSON.parse(document.getElementById("dataProduk").textContent);
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.content || "";
 
-// Mengambil masing-masing informasi produk
-const game = produk.game;
-const akun = produk.akun;
-const desc = produk.desc;
-const harga = produk.harga;
-const penjual = produk.penjual;
-
-// Mengambil gambar produk
-const finalProductImg = produk.img;
-const finalProductImg2 = produk.img2;
-
-            const adminFee = 10000;
-            const uniqueCode = 120;
-            const total = harga + adminFee + uniqueCode;
-            const formatRp = (angka) => "Rp " + angka.toLocaleString("id-ID");
-
-            const generatedOrderCode = "#INV-NX" + Math.floor(10000 + Math.random() * 90000);
-            document.getElementById("orderCodeDisplay").textContent = generatedOrderCode;
-
-            document.title = `NEXAKUN - Pembayaran QRIS Akun ${game}`;
-            document.getElementById("summaryGameTag").textContent = game;
-            document.getElementById("summaryAccountTitle").textContent = akun;
-            document.getElementById("summarySellerName").textContent = penjual;
-            document.getElementById("invoicePrice").textContent = formatRp(harga);
-            document.getElementById("invoiceTotal").textContent = formatRp(total);
-            document.getElementById("totalQrisText").textContent = "Total: " + formatRp(total);
+            document.title = `NEXAKUN - Pembayaran QRIS Akun ${produk.game}`;
+            document.getElementById("orderCodeDisplay").textContent = "Dibuat otomatis";
 
             document.getElementById("tabEwallet").addEventListener("click", () => {
-                window.location.href = `pembayaran_ewallet.html${window.location.search}`;
+                window.location.href = `/pembayaran_ewallet${window.location.search}`;
             });
 
+            // ---------- Upload bukti ----------
             const dropzone = document.getElementById("dropzoneArea");
             const proofFile = document.getElementById("proofFile");
             const dropTitle = document.getElementById("dropTitle");
-            let uploadedProofDataUrl = "";
-
-            function compressImageToDataUrl(file, callback) {
-                const reader = new FileReader();
-                reader.onload = function (ev) {
-                    const img = new Image();
-                    img.onload = function () {
-                        const maxW = 650;
-                        const scale = img.width > maxW ? maxW / img.width : 1;
-                        const canvas = document.createElement("canvas");
-                        canvas.width = Math.round(img.width * scale);
-                        canvas.height = Math.round(img.height * scale);
-                        const ctx = canvas.getContext("2d");
-                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                        callback(canvas.toDataURL("image/jpeg", 0.72));
-                    };
-                    img.onerror = function () { callback(ev.target.result); };
-                    img.src = ev.target.result;
-                };
-                reader.readAsDataURL(file);
-            }
 
             dropzone.addEventListener("click", () => proofFile.click());
             proofFile.addEventListener("change", () => {
                 if (proofFile.files.length > 0) {
-                    const file = proofFile.files[0];
-                    dropTitle.textContent = `File terpilih: ${file.name}`;
+                    dropTitle.textContent = `File terpilih: ${proofFile.files[0].name}`;
                     dropTitle.style.color = "#42ef5c";
-                    compressImageToDataUrl(file, (dataUrl) => {
-                        uploadedProofDataUrl = dataUrl;
-                    });
                 }
             });
 
+            // ---------- Modal konfirmasi ----------
             const confirmModal = document.getElementById("confirmUploadModal");
             const btnCancelUpload = document.getElementById("btnCancelUpload");
             const btnConfirmUpload = document.getElementById("btnConfirmUpload");
@@ -378,64 +329,63 @@ const finalProductImg2 = produk.img2;
                 if (e.target === confirmModal) confirmModal.classList.remove("show");
             });
 
-            btnConfirmUpload.addEventListener("click", () => {
+            // ---------- Kirim ke server ----------
+            btnConfirmUpload.addEventListener("click", async () => {
                 if (proofFile.files.length === 0) {
-    alert("Silakan unggah bukti pembayaran terlebih dahulu.");
-    confirmModal.classList.remove("show");
-    return;
-}
-
-const file = proofFile.files[0];
-
-if (file.size > 5 * 1024 * 1024) {
-    alert("Ukuran file maksimal 5MB.");
-    confirmModal.classList.remove("show");
-    return;
-}
-                const senderName = document.getElementById("senderName").value.trim() || "Pembeli NEXAKUN";
-                const receiverEmail = document.getElementById("receiverEmail").value.trim() || "pembeli@gmail.com";
-                const fileName = proofFile.files.length > 0 ? proofFile.files[0].name : "bukti-qris.jpg";
-
-                const invoiceData = {
-                    kodeOrder: generatedOrderCode,
-                    idProduk: produk.id,
-                    tanggal: new Date().toLocaleDateString("id-ID", {
-                        day: "numeric",
-                        month: "long",
-                        year: "numeric"
-                    }),
-                    metode: "QRIS Instant",
-                    status: "menunggu",
-                    namaPembeli: senderName,
-                    emailPembeli: receiverEmail,
-                    waPembeli: "081234567890",
-                    namaProduk: akun,
-                    deskripsiProduk: desc,
-                    game: game,
-                    penjual: penjual,
-                    hargaProduk: harga,
-                    biayaLayanan: adminFee + uniqueCode,
-                    totalBayar: total,
-                    fotoProduk: finalProductImg,
-                    fotoProduk2: finalProductImg2,
-                    buktiFile: fileName,
-                    buktiFoto: uploadedProofDataUrl || produk.img
-                };
-
-                try {
-                    localStorage.setItem("nexakun_last_invoice", JSON.stringify(invoiceData));
-                    const historyList = JSON.parse(localStorage.getItem("nexakun_order_history") || "[]");
-                    historyList.unshift(invoiceData);
-                    localStorage.setItem("nexakun_order_history", JSON.stringify(historyList));
-                } catch (err) {
-                    invoiceData.buktiFoto = produk.img;
-                    localStorage.setItem("nexakun_last_invoice", JSON.stringify(invoiceData));
-                    const historyList = JSON.parse(localStorage.getItem("nexakun_order_history") || "[]");
-                    historyList.unshift(invoiceData);
-                    localStorage.setItem("nexakun_order_history", JSON.stringify(historyList));
+                    alert("Silakan unggah bukti pembayaran terlebih dahulu.");
+                    confirmModal.classList.remove("show");
+                    return;
                 }
 
-                window.location.href = "invoice_transaksi.html";
+                const file = proofFile.files[0];
+                if (file.size > 5 * 1024 * 1024) {
+                    alert("Ukuran file maksimal 5MB.");
+                    confirmModal.classList.remove("show");
+                    return;
+                }
+
+                const fd = new FormData();
+                fd.append("id_akungame", produk.id);
+                fd.append("nama_pengirim", document.getElementById("senderName").value.trim());
+                fd.append("email_penerima", document.getElementById("receiverEmail").value.trim());
+                fd.append("bukti_pembayaran", file);
+
+                btnConfirmUpload.disabled = true;
+                btnConfirmUpload.textContent = "Mengirim...";
+
+                try {
+                    const res = await fetch("/pembayaran", {
+                        method: "POST",
+                        headers: { Accept: "application/json", "X-CSRF-TOKEN": csrf },
+                        body: fd,
+                    });
+
+                    let data = {};
+                    try { data = await res.json(); } catch (e) {}
+
+                    if (res.status === 401) {
+                        alert("Silakan login terlebih dahulu.");
+                        window.location.href = "/index?login=1";
+                        return;
+                    }
+                    if (res.status === 419) {
+                        alert("Sesi halaman kedaluwarsa. Muat ulang halaman lalu coba lagi.");
+                        return;
+                    }
+                    if (!res.ok) {
+                        const first = data.errors ? Object.values(data.errors)[0][0] : null;
+                        alert(first || data.message || "Gagal mengirim pembayaran.");
+                        confirmModal.classList.remove("show");
+                        return;
+                    }
+
+                    window.location.href = data.redirect;
+                } catch (err) {
+                    alert("Tidak bisa terhubung ke server.");
+                } finally {
+                    btnConfirmUpload.disabled = false;
+                    btnConfirmUpload.textContent = "Ya, Sudah Benar";
+                }
             });
 
             document.getElementById("btnBack").addEventListener("click", (e) => {

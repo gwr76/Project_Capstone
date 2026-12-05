@@ -899,34 +899,100 @@ a {
    PRINT STYLES
    ============================================================ */
 @media print {
+    @page {
+        size: A4 portrait;
+        margin: 14mm;
+    }
+
+    * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
     body {
         background: #ffffff !important;
         color: #000000 !important;
         font-size: 11pt !important;
     }
 
+    /* Sembunyikan navigasi dan kontrol */
     .admin-header,
     .admin-sidebar,
-    .page-heading,
-    .section-header,
-    .report-grid,
+    .toolbar-actions,
+    .report-card-footer,
     .table-footer,
     .action-cell,
-    th:last-child,
-    .modal-overlay {
+    .modal-overlay,
+    .pagination,
+    th:last-child {
         display: none !important;
     }
 
     .admin-content {
         margin-left: 0 !important;
         padding: 0 !important;
-        background: transparent !important;
+        background: #ffffff !important;
     }
 
+    /* Judul laporan, tanpa gambar banner */
+    .page-heading {
+        min-height: 0 !important;
+        padding: 0 0 10px !important;
+        margin-bottom: 14px !important;
+        background: none !important;
+        border: none !important;
+        border-bottom: 2px solid #000 !important;
+        border-radius: 0 !important;
+    }
+
+    .page-heading h1,
+    .page-heading p,
+    .section-title {
+        color: #000000 !important;
+    }
+
+    .section-title i {
+        display: none;
+    }
+
+    /* Kartu laporan jadi kotak putih berisi angka */
+    .report-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 10px !important;
+    }
+
+    .report-card {
+        min-height: 0 !important;
+        padding: 12px !important;
+        background: #ffffff !important;
+        border: 1px solid #888 !important;
+        border-radius: 6px !important;
+        box-shadow: none !important;
+        transform: none !important;
+        break-inside: avoid;
+    }
+
+    .report-card::before {
+        display: none !important;
+    }
+
+    .report-card-title,
+    .report-card-desc,
+    .report-stat-value {
+        color: #000000 !important;
+    }
+
+    .report-icon-box {
+        display: none !important;
+    }
+
+    /* Tabel rekap */
     .report-panel {
         border: none !important;
         background: transparent !important;
         padding: 0 !important;
+        margin-top: 14px;
     }
 
     .report-table {
@@ -936,8 +1002,8 @@ a {
 
     .report-table th {
         color: #000000 !important;
-        border-bottom: 2px solid #000 !important;
         background: #f0f0f0 !important;
+        border-bottom: 2px solid #000 !important;
     }
 
     .report-table td {

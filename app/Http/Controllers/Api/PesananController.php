@@ -8,9 +8,14 @@ use App\Models\Produk;
 use App\Models\Penjual;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
+use App\Models\Transaksi;
+use Illuminate\Support\Facades\DB;
 
 class PesananController extends Controller
 {
+    private const BIAYA_LAYANAN = 10000;
+    private const KODE_UNIK = 120;
+
     public function store(Request $request)
     {
         $user = auth()->user();
@@ -118,38 +123,7 @@ class PesananController extends Controller
         ], 200);
     }
 
-    // public function bayarPesanan($id)
-    // {
-    //     $user = auth()->user();
-
-        
-    //     $pesanan = Pesanan::find($id);
-
-    //     if (!$pesanan) {
-    //         return response()->json(['success' => false, 'message' => 'Pesanan tidak ditemukan!'], 404);
-    //     }
-
-       
-    //     if ($pesanan->id_pembeli !== $user->id_user) {
-    //         return response()->json(['success' => false, 'message' => 'Anda tidak berhak mengakses pesanan ini!'], 403);
-    //     }
-
-       
-    //     if ($pesanan->status_pesanan !== 'Menunggu Pembayaran') {
-    //         return response()->json(['success' => false, 'message' => 'Pesanan ini tidak dalam tahap pembayaran.'], 400);
-    //     }
-
-    //     $pesanan->status_pesanan = 'Sudah Dibayar';
-    //     $pesanan->save();
-
-    //     return response()->json([
-    //         'success' => true,
-    //         'message' => 'Pembayaran berhasil dikonfirmasi! Menunggu proses dari penjual.',
-    //         'data' => $pesanan
-    //     ], 200);
-    // }
-
-   public function bayar(\Illuminate\Http\Request $request, $id)
+      public function bayar(\Illuminate\Http\Request $request, $id)
     {
         // 1. Cari pesanan berdasarkan ID
         $pesanan = \App\Models\Pesanan::find($id);
@@ -240,5 +214,121 @@ class PesananController extends Controller
             'message' => 'Pesanan berhasil dibatalkan!',
             'data' => $pesanan
         ], 200);
+    }
+
+    public function publicCheckout(Request $request)
+    {
+        $user = $request->user();
+
+        if (!in_array($user->role, ['pembeli', 'calon_penjual'], true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya pembeli yang dapat membuat pesanan.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'id_akungame'      => 'required|integer|exists:tb_produk,id_akungame',
+            'nama_pengirim'    => 'required|string|max:100',
+            'email_penerima'   => 'required|email|max:255',
+            'bukti_pembayaran' => 'required|image|mimes:jpeg,png,jpg,webp|max:5120',
+        ], [
+            'bukti_pembayaran.image' => 'Bukti pembayaran harus berupa gambar.',
+            'bukti_pembayaran.max'   => 'Ukuran bukti pembayaran maksimal 5 MB.',
+        ]);
+
+        // Tidak boleh membeli produk sendiri
+        $pemilik = Produk::where('id_akungame', $validated['id_akungame'])->value('id_penjual');
+        if ((int) $pemilik === (int) $user->id_user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda tidak bisa membeli produk milik sendiri.',
+            ], 403);
+        }
+
+        // Simpan bukti ke public/uploads/pembayaran (sama seperti method bayar())
+        $file = $request->file('bukti_pembayaran');
+        $namaFile = time() . '_' . Str::random(8) . '.' . $file->extension();
+        $file->move(public_path('uploads/pembayaran'), $namaFile);
+        $pathBukti = 'uploads/pembayaran/' . $namaFile;
+
+        try {
+            $pesanan = DB::transaction(function () use ($user, $validated, $pathBukti) {
+                // Kunci baris produk supaya tidak dibeli dua orang bersamaan
+                $produk = Produk::where('id_akungame', $validated['id_akungame'])
+                    ->lockForUpdate()
+                    ->first();
+
+                if (!$produk || $produk->status !== 'Tersedia') {
+                    return null;
+                }
+
+                $pesanan = new Pesanan();
+                $pesanan->id_pembeli     = $user->id_user;
+                $pesanan->id_akungame    = $produk->id_akungame;
+                $pesanan->total_harga    = $produk->harga;
+                $pesanan->status_pesanan = 'Menunggu Pembayaran';
+                $pesanan->nama_pengirim  = $validated['nama_pengirim'];
+                $pesanan->email_penerima = $validated['email_penerima'];
+                $pesanan->save();
+
+                $transaksi = new Transaksi();
+                $transaksi->id_pesanan       = $pesanan->id_pesanan;
+                $transaksi->bukti_pembayaran = $pathBukti;
+                $transaksi->status_transaksi = 'Menunggu Validasi';
+                $transaksi->save();
+
+                $produk->status = 'Dipesan';
+                $produk->save();
+
+                return $pesanan;
+            });
+        } catch (\Throwable $e) {
+            @unlink(public_path($pathBukti));
+            throw $e;
+        }
+
+        if (!$pesanan) {
+            @unlink(public_path($pathBukti));
+            return response()->json([
+                'success' => false,
+                'message' => 'Maaf, produk ini sudah tidak tersedia atau sedang dipesan orang lain.',
+            ], 409);
+        }
+
+        return response()->json([
+            'success'  => true,
+            'message'  => 'Bukti pembayaran terkirim.',
+            'redirect' => url('/invoice_transaksi?id=' . $pesanan->id_pesanan),
+        ], 201);
+    }
+
+    // Halaman invoice: hanya untuk pembeli pemilik pesanan
+    public function publicInvoiceTransaksi(Request $request)
+    {
+        $user = $request->user();
+
+        $pesanan = Pesanan::with(['produk.kategori', 'produk.penjual'])
+            ->where('id_pesanan', $request->query('id'))
+            ->where('id_pembeli', $user->id_user)
+            ->firstOrFail();
+
+        $toko = $pesanan->produk
+            ? Penjual::where('id_user', $pesanan->produk->id_penjual)->first()
+            : null;
+
+        $hargaProduk  = (float) $pesanan->total_harga;
+        $biayaLayanan = self::BIAYA_LAYANAN + self::KODE_UNIK;
+        $totalBayar   = $hargaProduk + $biayaLayanan;
+        $kode         = 'TRX-' . str_pad($pesanan->id_pesanan, 4, '0', STR_PAD_LEFT);
+
+        return view('produk.invoice_transaksi', compact(
+            'pesanan',
+            'toko',
+            'kode',
+            'hargaProduk',
+            'biayaLayanan',
+            'totalBayar'
+        ));
     }
 }

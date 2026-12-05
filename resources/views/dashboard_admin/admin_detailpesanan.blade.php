@@ -10,31 +10,42 @@
     <link href="https://fonts.googleapis.com/css?family=Instrument+Sans&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css?family=Funnel+Sans:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="{{ asset('css/admin_wait.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin_detailpesanan.css') }}">
 
     <title>Detail Pesanan - NEXAKUN</title>
 </head>
 
 <body>
     @php
-        $orderId = $order->kode_transaksi ?? $order->id_pesanan ?? $order->id;
-        $statusRaw = strtolower($order->status ?? 'menunggu');
-        $buyerName = $order->user->nama ?? $order->user->name ?? $order->nama_pembeli ?? '-';
-        $buyerEmail = $order->user->email ?? $order->email_pembeli ?? '-';
-        $buyerPhone = $order->user->no_hp ?? $order->no_hp ?? '-';
-        $payMethod = $order->transaksi->metode_pembayaran ?? $order->metode_pembayaran ?? 'QRIS / E-Wallet';
-        $totalAngka = $order->transaksi->total_bayar ?? $order->total_harga ?? $order->harga ?? 0;
-        $payTotal = 'Rp ' . number_format((float) $totalAngka, 0, ',', '.');
-        $proofPath = !empty($order->bukti_pembayaran)
-            ? asset('storage/' . $order->bukti_pembayaran)
-            : asset('images/v273_379.png');
+        $produk = $order->produk;
+        $transaksi = $order->transaksi;
 
-        $productTitle = $order->produk->nama_produk ?? $order->nama_produk ?? 'Akun Game NEXAKUN';
-        $productDesc = $order->produk->deskripsi ?? 'Akun game terverifikasi Rekber NEXAKUN.';
-        $gameLabel = $order->produk->kategori->nama_game ?? 'Game Pilihan';
-        $sellerName = $order->produk->penjual->nama ?? 'NEXAKUN Official Store';
-        $img1 = !empty($order->produk->gambar) ? asset('storage/' . $order->produk->gambar) : asset('images/v1_994.png');
-        $img2 = !empty($order->produk->gambar_2) ? asset('storage/' . $order->produk->gambar_2) : asset('images/v1_1005.png');
+        // Kode & status
+        $orderId = 'TRX-' . str_pad($order->id_pesanan, 4, '0', STR_PAD_LEFT);
+        $statusPesanan = $order->status_pesanan;
+
+        // Pembeli
+        $buyerName = $order->nama_pengirim ?: ($order->pembeli->nama ?? '-');
+        $buyerEmail = $order->email_penerima ?: ($order->pembeli->email ?? '-');
+        $buyerPhone = $order->pembeli->no_telp ?? '-';
+
+        // Pembayaran (harga + biaya layanan 10.000 + kode unik 120)
+        $payMethod = 'QRIS Instant';
+        $totalAngka = (float) $order->total_harga + 10000 + 120;
+        $payTotal = 'Rp ' . number_format($totalAngka, 0, ',', '.');
+        $hargaProduk = 'Rp ' . number_format((float) $order->total_harga, 0, ',', '.');
+
+        $bukti = $transaksi->bukti_pembayaran ?? null;
+        $proofPath = $bukti ? asset($bukti) : null;
+
+        // Produk
+        $productTitle = $produk->nama_produk ?? 'Produk sudah tidak tersedia';
+        $productDesc = $produk->deskripsi ?? '-';
+        $detailAkun = $produk->detail_akun ?? null;
+        $gameLabel = $produk->kategori->nama_game ?? 'Game';
+        $sellerName = ($toko->nama_toko ?? null) ?: ($produk->penjual->nama ?? '-');
+        $img1 = !empty($produk->gambar) ? asset('storage/' . $produk->gambar) : asset('images/v1_994.png');
+        $img2 = !empty($produk->gambar_2) ? asset('storage/' . $produk->gambar_2) : asset('images/v1_1005.png');
     @endphp
 
     <div class="page-overlay"></div>
@@ -50,6 +61,10 @@
 
         <div class="modal-body">
 
+            @if (session('success'))
+                <p class="footer-note">{{ session('success') }}</p>
+            @endif
+
             <div class="order-header">
                 <h1 class="order-title"><span class="text-blue">Detail</span> Pesanan</h1>
 
@@ -63,9 +78,9 @@
                         <small id="transactionId">ID Transaksi: {{ $orderId }}</small>
                     </div>
 
-                    @if ($statusRaw === 'selesai')
+                    @if ($statusPesanan === 'Selesai')
                         <span class="status-badge badge-done" id="statusBadge">Selesai</span>
-                    @elseif ($statusRaw === 'ditolak')
+                    @elseif ($statusPesanan === 'Dibatalkan')
                         <span class="status-badge badge-rejected" id="statusBadge">Ditolak</span>
                     @else
                         <span class="status-badge badge-waiting" id="statusBadge">Menunggu Verifikasi</span>
@@ -115,13 +130,20 @@
                         </div>
                     </div>
 
-                    <div class="payment-proof-thumb">
-                        <img src="{{ $proofPath }}" alt="Bukti Pembayaran" id="proofImg">
-                    </div>
+                    @if ($proofPath)
+                        <div class="payment-proof-thumb">
+                            <img src="{{ $proofPath }}" alt="Bukti Pembayaran" id="proofImg">
+                        </div>
 
-                    <button type="button" class="btn-proof" onclick="openProofModal()">
-                        Lihat Bukti <i class="fa fa-check"></i>
-                    </button>
+                        <button type="button" class="btn-proof" onclick="openProofModal()">
+                            Lihat Bukti <i class="fa fa-check"></i>
+                        </button>
+                    @else
+                        <div class="payment-field">
+                            <span class="field-label">Bukti Pembayaran</span>
+                            <strong>Belum ada bukti</strong>
+                        </div>
+                    @endif
                 </div>
             </section>
 
@@ -137,8 +159,11 @@
                         <p>{{ $productDesc }}</p>
                         <p>Nama Produk: {{ $productTitle }}</p>
                         <p>Penjual: {{ $sellerName }}</p>
-                        <p>Harga Pembayaran: {{ $payTotal }}</p>
+                        <p>Harga Produk: {{ $hargaProduk }}</p>
                         <p>Email Penerima Akun: {{ $buyerEmail }}</p>
+                        @if ($detailAkun)
+                            <p>Data Login Akun: {{ $detailAkun }}</p>
+                        @endif
                     </div>
 
                     <div class="product-imgs">
@@ -149,13 +174,13 @@
             </section>
 
             <div class="order-footer">
-                @if ($statusRaw === 'selesai')
+                @if ($statusPesanan === 'Selesai')
                     <p class="footer-note" id="footerNote">
-                        Data akun telah dikirim secara manual lewat email oleh Admin.
+                        Pembayaran sudah divalidasi. Data akun dikirim manual lewat email oleh Admin.
                     </p>
-                @elseif ($statusRaw === 'ditolak')
+                @elseif ($statusPesanan === 'Dibatalkan')
                     <p class="footer-note" id="footerNote">
-                        Pesanan telah ditolak oleh Admin.
+                        Pesanan telah ditolak atau dibatalkan.
                     </p>
                 @else
                     <p class="footer-note" id="footerNote">
@@ -178,7 +203,7 @@
     </div>
 
     <div class="confirm-modal-overlay" id="confirmOverlay" onclick="closeConfirmModal()">
-        <form method="POST" action="{{ url('/admin/pesanan/' . ($order->id_pesanan ?? $order->id) . '/status') }}"
+        <form method="POST" action="{{ url('/admin/pesanan/' . $order->id_pesanan . '/status') }}"
               class="confirm-modal-card" onclick="event.stopPropagation()">
             @csrf
             <input type="hidden" name="status" id="decisionInput" value="selesai">
@@ -191,12 +216,14 @@
         </form>
     </div>
 
-    <div class="proof-modal-overlay" id="proofOverlay" onclick="closeProofModal()">
-        <div class="proof-modal-box" onclick="event.stopPropagation()">
-            <button type="button" class="proof-modal-close" onclick="closeProofModal()"><i class="fa fa-times"></i></button>
-            <img src="{{ $proofPath }}" alt="Bukti Pembayaran" class="proof-modal-img" id="proofModalImg">
+    @if ($proofPath)
+        <div class="proof-modal-overlay" id="proofOverlay" onclick="closeProofModal()">
+            <div class="proof-modal-box" onclick="event.stopPropagation()">
+                <button type="button" class="proof-modal-close" onclick="closeProofModal()"><i class="fa fa-times"></i></button>
+                <img src="{{ $proofPath }}" alt="Bukti Pembayaran" class="proof-modal-img" id="proofModalImg">
+            </div>
         </div>
-    </div>
+    @endif
 
     <script>
         function openConfirmModal(decision) {
@@ -209,12 +236,12 @@
 
             if (decision === 'selesai') {
                 titleEl.textContent = 'Konfirmasi Pengiriman';
-                textEl.textContent = 'Kirim akun ke pembeli sekarang?';
+                textEl.textContent = 'Pembayaran valid. Tandai selesai dan kirim akun ke pembeli?';
                 okBtn.textContent = 'Oke';
                 okBtn.classList.remove('reject-mode');
             } else {
                 titleEl.textContent = 'Konfirmasi Penolakan';
-                textEl.textContent = 'Tolak pesanan ini?';
+                textEl.textContent = 'Tolak pesanan ini? Produk akan tersedia kembali.';
                 okBtn.textContent = 'Tolak';
                 okBtn.classList.add('reject-mode');
             }
@@ -227,11 +254,11 @@
         }
 
         function openProofModal() {
-            document.getElementById('proofOverlay').classList.add('active');
+            document.getElementById('proofOverlay')?.classList.add('active');
         }
 
         function closeProofModal() {
-            document.getElementById('proofOverlay').classList.remove('active');
+            document.getElementById('proofOverlay')?.classList.remove('active');
         }
 
         document.addEventListener('keydown', e => {
