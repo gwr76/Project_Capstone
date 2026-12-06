@@ -114,7 +114,7 @@ class AdminController extends Controller {
     // =========================================================
 
 
-    
+
 public function publicAdminDashboard() {
     // 1. Menghitung calon penjual yang belum divalidasi
     $dataPenjual = User::where('role', 'calon_penjual')->count();
@@ -140,12 +140,23 @@ public function publicAdminDashboard() {
         'Menunggu Pembayaran'
     )->count();
 
-    // 6. Menghitung seluruh notifikasi yang membutuhkan tindakan admin
+    // 6. Menghitung pembeli yang berhasil login dan
+    // menunggu Admin melakukan transfer kepada penjual
+    $pesananMenungguTransfer = Pesanan::where(
+        'status_pesanan',
+        'Selesai'
+    )
+        ->where('status_login', 'Berhasil')
+        ->where('status_pencairan', 'Menunggu Transfer')
+        ->count();
+
+    // 7. Menghitung seluruh notifikasi yang membutuhkan tindakan Admin
     $notifCount = $dataPenjual
         + $dataProdukBelumRilis
-        + $pesananPending;
+        + $pesananPending
+        + $pesananMenungguTransfer;
 
-    // 7. Mengirimkan data ke halaman dashboard
+    // 8. Mengirimkan data ke halaman dashboard
     return view('dashboard_admin.admin_dasboard', compact(
         'dataPenjual',
         'dataProdukBelumRilis',
@@ -157,27 +168,55 @@ public function publicAdminDashboard() {
 
 
 
-    public function publicAdminProduk() {
-        // Mengambil semua produk beserta kategori dan data penjual
-        $produkList = Produk::with(['kategori', 'penjual'])->get();
 
-        // Menghitung produk yang menunggu validasi
-        $pendingCount = Produk::where(
+
+public function publicAdminProduk()
+{
+    // 1. Mengambil seluruh data produk
+    $produkList = Produk::with(['kategori', 'penjual'])->get();
+
+    // 2. Menghitung produk yang menunggu validasi
+    $pendingCount = Produk::where(
         'status',
         'Menunggu Validasi'
-        )->count();
+    )->count();
 
-// Menghitung total notifikasi admin
-$notifCount = User::where('role', 'calon_penjual')->count()
-    + $pendingCount
-    + Pesanan::where('status_pesanan', 'Menunggu Pembayaran')->count();
+    // 3. Menghitung calon penjual yang belum divalidasi
+    $dataPenjual = User::where(
+        'role',
+        'calon_penjual'
+    )->count();
 
-        return view('dashboard_admin.admin_produk', compact(
+    // 4. Menghitung pesanan yang menunggu pembayaran
+    $pesananPending = Pesanan::where(
+        'status_pesanan',
+        'Menunggu Pembayaran'
+    )->count();
+
+    // 5. Menghitung pembeli yang berhasil login
+    // dan menunggu Admin melakukan transfer
+    $pesananMenungguTransfer = Pesanan::where(
+        'status_pesanan',
+        'Selesai'
+    )
+        ->where('status_login', 'Berhasil')
+        ->where('status_pencairan', 'Menunggu Transfer')
+        ->count();
+
+    // 6. Menghitung notifikasi Admin
+    $notifCount = $dataPenjual
+        + $pendingCount
+        + $pesananPending
+        + $pesananMenungguTransfer;
+
+    // 7. Mengirimkan data ke halaman Kelola Produk
+    return view('dashboard_admin.admin_produk', compact(
         'produkList',
         'pendingCount',
         'notifCount'
-        ));
-    }
+    ));
+}
+
 
     public function publicAdminApproveProduk($id) {
         $produk         = Produk::where('id_akungame', $id)->firstOrFail();
@@ -195,22 +234,58 @@ $notifCount = User::where('role', 'calon_penjual')->count()
         return redirect('/admin/produk')->with('success', 'Produk berhasil ditolak.');
     }
 
-    public function publicAdminUser() {
-        $users             = User::orderByDesc('id_user')->get();
-        $penjuals          = Penjual::with('user')->orderByDesc('id_penjual')->get();
-        $calonPenjualUsers = User::where('role', 'calon_penjual')->orderByDesc('id_user')->get();
 
-        $notifCount = $calonPenjualUsers->count()
-        + Produk::where('status', 'Menunggu Validasi')->count()
-        + Pesanan::where('status_pesanan', 'Menunggu Pembayaran')->count();
+public function publicAdminUser()
+{
+    // 1. Mengambil seluruh data pengguna
+    $users = User::orderByDesc('id_user')->get();
 
-        return view('dashboard_admin.admin_user', compact(
+    // 2. Mengambil seluruh data penjual
+    $penjuals = Penjual::with('user')
+        ->orderByDesc('id_penjual')
+        ->get();
+
+    // 3. Mengambil calon penjual
+    $calonPenjualUsers = User::where('role', 'calon_penjual')
+        ->orderByDesc('id_user')
+        ->get();
+
+    // 4. Menghitung produk yang menunggu validasi
+    $produkPending = Produk::where(
+        'status',
+        'Menunggu Validasi'
+    )->count();
+
+    // 5. Menghitung pesanan yang menunggu pembayaran
+    $pesananPending = Pesanan::where(
+        'status_pesanan',
+        'Menunggu Pembayaran'
+    )->count();
+
+    // 6. Menghitung pesanan yang menunggu transfer Admin
+    $pesananMenungguTransfer = Pesanan::where(
+        'status_pesanan',
+        'Selesai'
+    )
+        ->where('status_login', 'Berhasil')
+        ->where('status_pencairan', 'Menunggu Transfer')
+        ->count();
+
+    // 7. Menghitung seluruh notifikasi Admin
+    $notifCount = $calonPenjualUsers->count()
+        + $produkPending
+        + $pesananPending
+        + $pesananMenungguTransfer;
+
+    // 8. Mengirimkan data ke halaman Kelola Akun
+    return view('dashboard_admin.admin_user', compact(
         'users',
         'penjuals',
         'calonPenjualUsers',
         'notifCount'
-        ));
-    }
+    ));
+}
+
 
     // public function publicAdminSetujuiPenjual($id) {
     //     // Bisa menerima id_penjual (dari tb_penjual) maupun id_user (jika calon_penjual di tb_user)
@@ -257,6 +332,7 @@ $notifCount = User::where('role', 'calon_penjual')->count()
         return redirect('/admin/user')->with('success', 'Akun pengguna berhasil dihapus.');
     }
 
+
 public function publicAdminPesanan() {
     // 1. Mengambil seluruh data pesanan
     $orders = Pesanan::with([
@@ -285,17 +361,28 @@ public function publicAdminPesanan() {
         'Menunggu Pembayaran'
     )->count();
 
-    // 5. Menghitung total notifikasi admin
+    // 5. Menghitung pesanan yang menunggu transfer kepada penjual
+    $pesananMenungguTransfer = Pesanan::where(
+        'status_pesanan',
+        'Selesai'
+    )
+        ->where('status_login', 'Berhasil')
+        ->where('status_pencairan', 'Menunggu Transfer')
+        ->count();
+
+    // 6. Menghitung total notifikasi admin
     $notifCount = $calonPenjualPending
         + $produkPending
-        + $pesananPending;
+        + $pesananPending
+        + $pesananMenungguTransfer;
 
-    // 6. Mengirimkan data pesanan dan notifikasi ke halaman Blade
+    // 7. Mengirimkan data pesanan dan notifikasi ke halaman Blade
     return view('dashboard_admin.admin_pesanan', compact(
         'orders',
         'notifCount'
     ));
 }
+
 
     public function publicAdminDetailPesanan($id) {
         $order = Pesanan::with(['pembeli', 'produk.kategori', 'produk.penjual', 'transaksi'])
@@ -515,12 +602,23 @@ public function publicAdminIzinkanLoginUlang($id)
 
         $produkTerjual = $produkTerjualQuery->count();
 
-        // 11. Menghitung notifikasi yang masih menunggu tindakan admin
-        $notifCount = User::where('role', 'calon_penjual')->count()
-        + Produk::where('status', 'Menunggu Validasi')->count()
-        + Pesanan::where('status_pesanan', 'Menunggu Pembayaran')->count();
+// 11. Menghitung pesanan yang menunggu transfer Admin
+$pesananMenungguTransfer = Pesanan::where(
+    'status_pesanan',
+    'Selesai'
+)
+    ->where('status_login', 'Berhasil')
+    ->where('status_pencairan', 'Menunggu Transfer')
+    ->count();
 
-        // 12. Mengirimkan data ke halaman laporan
+// 12. Menghitung seluruh notifikasi Admin
+$notifCount = User::where('role', 'calon_penjual')->count()
+    + Produk::where('status', 'Menunggu Validasi')->count()
+    + Pesanan::where('status_pesanan', 'Menunggu Pembayaran')->count()
+    + $pesananMenungguTransfer;
+
+
+        // 13. Mengirimkan data ke halaman laporan
         return view('dashboard_admin.admin_laporan', compact(
         'tanggalFilter',
         'totalPendapatan',
@@ -619,13 +717,17 @@ $pesananMenungguTransfer = Pesanan::with([
         ->orderByDesc('updated_at')
         ->get();
 
-    // 9. Total notifikasi
-    $totalNotif = $calonPenjual->count()
-        + $produkPending->count()
-        + $pesananBaru->count()
-        + $laporanLoginGagal->count()
-        + $pesananMenungguTransfer->count()
-        + $pesananSudahDiterima->count();
+// 9. Total notifikasi yang masih membutuhkan tindakan Admin
+$totalNotif = User::where('role', 'calon_penjual')->count()
+    + Produk::where('status', 'Menunggu Validasi')->count()
+    + Pesanan::where('status_pesanan', 'Menunggu Pembayaran')->count()
+    + Pesanan::where('status_pesanan', 'Diproses')
+        ->where('status_login', 'Gagal')
+        ->count()
+    + Pesanan::where('status_pesanan', 'Selesai')
+        ->where('status_login', 'Berhasil')
+        ->where('status_pencairan', 'Menunggu Transfer')
+        ->count();
 
     return view('dashboard_admin.admin_notifikasi', compact(
         'calonPenjual',

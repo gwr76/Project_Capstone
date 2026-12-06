@@ -27,14 +27,33 @@ Route::post('/auth/logout', [AuthController::class, 'logout'])->name('auth.logou
 // ========================================
 // LUPA PASSWORD
 // ========================================
+// ========================================
+// RESET PASSWORD NEXAKUN DENGAN OTP
+// ========================================
 
 Route::get('/lupa-password', function () {
-    return view('auth.verifikasi-reset-password');
-})->name('password.request');
+    return view('auth.verifikasi-riset-password');
+})->name('otp.password.request');
 
-Route::get('/simpan-password-baru', function () {
-    return view('auth.simpan-password-baru');
-})->name('password.reset');
+Route::post('/lupa-password/kirim-otp', [
+    AuthController::class,
+    'kirimOtpResetPassword'
+])->name('otp.password.send');
+
+Route::post('/lupa-password/verifikasi-otp', [
+    AuthController::class,
+    'verifikasiOtpResetPassword'
+])->name('otp.password.verify');
+
+Route::get('/simpan-password-baru', [
+    AuthController::class,
+    'formSimpanPasswordBaru'
+])->name('otp.password.reset');
+
+Route::post('/simpan-password-baru', [
+    AuthController::class,
+    'simpanPasswordBaru'
+])->name('otp.password.update');
 
 // ========================================
 // PEMBELI

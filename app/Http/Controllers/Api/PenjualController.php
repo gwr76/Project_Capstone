@@ -245,6 +245,13 @@ class PenjualController extends Controller
             ->orderByDesc('id_pesanan')
             ->get();
     }
+    // Menghitung notifikasi penjual yang masih membutuhkan tindakan
+private function getPenjualNotifCount($produkIds): int
+{
+    return $this->getPesananTerkait($produkIds)
+        ->where('status_pencairan', 'Sudah Transfer')
+        ->count();
+}
 
     // =====================================================
     // DASHBOARD & HALAMAN PENJUAL
@@ -371,59 +378,147 @@ class PenjualController extends Controller
     }
 
     
+
 public function publicNotifikasiPenjual()
 {
     [$user, $penjual, $produkList] = $this->resolvePenjualContext();
 
-    $produkList = $produkList->sortByDesc(function ($p) {
-        $ts = $p->updated_at ? $p->updated_at->getTimestamp() : 0;
-        return ($ts * 100000) + (int) ($p->id_akungame ?? 0);
-    })->values();
+    $produkIds = $produkList
+        ->pluck('id_akungame')
+        ->filter()
+        ->values();
 
-    $produkIds = $produkList->pluck('id_akungame')->filter()->values();
     $allPesanan = $this->getPesananTerkait($produkIds);
 
-    $pesananBaru = $allPesanan
-        ->filter(fn ($ord) => $ord->status_pesanan === 'Menunggu Pembayaran')
-        ->values();
+    // Satu tempat untuk menampung seluruh jenis notifikasi
+    $semuaNotifikasi = collect();
 
-    $produkMenunggu = $produkList
-        ->filter(fn ($p) => $this->isProdukPending($p->status ?? null))
-        ->values();
+    // =========================================
+    // 1. PESANAN BARU
+    // =========================================
+    foreach ($allPesanan->where('status_pesanan', 'Menunggu Pembayaran') as $order) {
+        $pembeli = \App\Models\User::where('id_user', $order->id_pembeli)->first();
+        $produk = $produkList->firstWhere('id_akungame', $order->id_akungame);
 
-    $produkReviewed = $produkList->filter(function ($p) {
-        return $this->isProdukAktif($p->status ?? null)
-            || $this->isProdukDitolak($p->status ?? null);
-    })->take(10)->values();
+        $namaPembeli = $pembeli->nama ?? $pembeli->name ?? ('User #' . $order->id_pembeli);
+        $namaProduk = $produk->nama_produk ?? $produk->judul ?? ('Akun Game #' . $order->id_akungame);
 
-    $pesananSelesai = $allPesanan
-        ->filter(fn ($ord) => $ord->status_pesanan === 'Selesai')
-        ->take(5)
-        ->values();
+        $semuaNotifikasi->push([
+            'jenis' => 'pesanan_baru',
+            'waktu_sort' => $order->created_at ? $order->created_at->timestamp : 0,
+            'waktu' => $order->created_at
+                ? $order->created_at->format('d M Y · H:i') . ' WIB'
+                : 'Baru saja',
+            'id_pesanan' => $order->id_pesanan,
+            'kode_trx' => 'TRX' . str_pad($order->id_pesanan, 3, '0', STR_PAD_LEFT),
+            'nama_pembeli' => $namaPembeli,
+            'nama_produk' => $namaProduk,
+            'nominal' => 'Rp ' . number_format((float) ($order->total_harga ?? $order->total ?? $order->harga ?? 0), 0, ',', '.'),
+        ]);
+    }
 
-    // Notifikasi pencairan: sudah ditransfer atau sudah diterima penjual
-    $pesananPencairan = $allPesanan
-        ->filter(fn ($ord) => in_array(
-            $ord->status_pencairan,
+    // =========================================
+    // 2. PRODUK LOLOS VALIDASI / DITOLAK
+    // =========================================
+    $produkReviewed = $produkList->filter(function ($produk) {
+        return $this->isProdukAktif($produk->status ?? null)
+            || $this->isProdukDitolak($produk->status ?? null);
+    });
+
+    foreach ($produkReviewed as $produk) {
+        $isApproved = $this->isProdukAktif($produk->status ?? null);
+
+        $semuaNotifikasi->push([
+            'jenis' => $isApproved ? 'produk_disetujui' : 'produk_ditolak',
+            'waktu_sort' => $produk->updated_at ? $produk->updated_at->timestamp : 0,
+            'waktu' => $produk->updated_at
+                ? $produk->updated_at->format('d M Y · H:i') . ' WIB'
+                : 'Baru saja',
+            'nama_produk' => $produk->nama_produk ?? $produk->judul ?? ('Akun Game #' . $produk->id_akungame),
+        ]);
+    }
+
+    // =========================================
+    // 3. PRODUK MENUNGGU VALIDASI
+    // =========================================
+    $produkMenunggu = $produkList->filter(function ($produk) {
+        return $this->isProdukPending($produk->status ?? null);
+    });
+
+    foreach ($produkMenunggu as $produk) {
+        $semuaNotifikasi->push([
+            'jenis' => 'produk_menunggu',
+            'waktu_sort' => $produk->updated_at ? $produk->updated_at->timestamp : 0,
+            'waktu' => $produk->updated_at
+                ? $produk->updated_at->format('d M Y · H:i') . ' WIB'
+                : 'Menunggu',
+            'nama_produk' => $produk->nama_produk ?? $produk->judul ?? ('Akun Game #' . $produk->id_akungame),
+        ]);
+    }
+
+    // =========================================
+    // 4. PESANAN SELESAI
+    // =========================================
+    foreach ($allPesanan->where('status_pesanan', 'Selesai')->take(5) as $order) {
+        $kodeTrx = 'TRX' . str_pad($order->id_pesanan, 3, '0', STR_PAD_LEFT);
+
+        $semuaNotifikasi->push([
+            'jenis' => 'pesanan_selesai',
+            'waktu_sort' => $order->updated_at ? $order->updated_at->timestamp : 0,
+            'waktu' => $order->updated_at
+                ? $order->updated_at->format('d M Y · H:i') . ' WIB'
+                : '-',
+            'kode_trx' => $kodeTrx,
+            'nominal' => 'Rp ' . number_format((float) ($order->total_harga ?? $order->total ?? $order->harga ?? 0), 0, ',', '.'),
+        ]);
+    }
+
+    // =========================================
+    // 5. NOTIFIKASI PENCAIRAN DANA
+    // =========================================
+    $pesananPencairan = $allPesanan->filter(function ($order) {
+        return in_array(
+            $order->status_pencairan,
             ['Sudah Transfer', 'Sudah Diterima'],
             true
-        ))
+        );
+    });
+
+    foreach ($pesananPencairan as $order) {
+        $produk = $produkList->firstWhere('id_akungame', $order->id_akungame);
+
+        $semuaNotifikasi->push([
+            'jenis' => $order->status_pencairan === 'Sudah Transfer'
+                ? 'dana_ditransfer'
+                : 'dana_diterima',
+            'waktu_sort' => $order->updated_at ? $order->updated_at->timestamp : 0,
+            'waktu' => $order->updated_at
+                ? $order->updated_at->format('d M Y · H:i') . ' WIB'
+                : '-',
+            'id_pesanan' => $order->id_pesanan,
+            'nama_produk' => $produk->nama_produk ?? $produk->judul ?? 'Akun Game',
+        ]);
+    }
+
+    // =========================================
+    // URUTKAN SEMUA NOTIFIKASI TERBARU
+    // =========================================
+    $semuaNotifikasi = $semuaNotifikasi
+        ->sortByDesc('waktu_sort')
         ->values();
 
-    $notifCount = $pesananBaru->count()
-        + $produkMenunggu->count()
-        + $produkReviewed->count()
-        + $pesananPencairan->count();
+    // Titik merah muncul jika ada notifikasi
+// Hitung notifikasi yang masih membutuhkan tindakan penjual
+$notifCount = $semuaNotifikasi
+    ->where('jenis', 'dana_ditransfer')
+    ->count();
 
     return view('penjual.notifikasi_penjual', compact(
-        'pesananBaru',
-        'produkMenunggu',
-        'produkReviewed',
-        'pesananSelesai',
-        'pesananPencairan',
+        'semuaNotifikasi',
         'notifCount'
     ));
 }
+
 
 
 public function publicPenjualSudahMenerima($id)

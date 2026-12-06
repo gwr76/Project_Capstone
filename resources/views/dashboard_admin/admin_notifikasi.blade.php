@@ -20,26 +20,102 @@
 </head>
 
 <body>
+
     @php
-        $laporanLoginGagal = $laporanLoginGagal ?? collect();
-        $calonPenjual = $calonPenjual ?? collect();
-        $produkPending = $produkPending ?? collect();
-        $pesananBaru = $pesananBaru ?? collect();
-        $pesananSelesai = $pesananSelesai ?? collect();
-        $penjualTerverifikasi = $penjualTerverifikasi ?? collect();
+    $laporanLoginGagal = $laporanLoginGagal ?? collect();
+    $calonPenjual = $calonPenjual ?? collect();
+    $produkPending = $produkPending ?? collect();
+    $pesananBaru = $pesananBaru ?? collect();
+    $pesananSelesai = $pesananSelesai ?? collect();
+    $penjualTerverifikasi = $penjualTerverifikasi ?? collect();
+    $pesananMenungguTransfer = $pesananMenungguTransfer ?? collect();
+    $pesananSudahDiterima = $pesananSudahDiterima ?? collect();
 
-            $pesananMenungguTransfer = $pesananMenungguTransfer ?? collect();
-$pesananSudahDiterima = $pesananSudahDiterima ?? collect();
+    // Gabungkan seluruh notifikasi menjadi satu koleksi
+    $semuaNotifikasi = collect();
 
-$totalNotif = $totalNotif ?? (
+    foreach ($calonPenjual as $item) {
+    $semuaNotifikasi->push((object)[
+    'jenis' => 'calon_penjual',
+    'data' => $item,
+    'waktu' => $item->created_at,
+    ]);
+    }
+
+    foreach ($produkPending as $item) {
+    $semuaNotifikasi->push((object)[
+    'jenis' => 'produk',
+    'data' => $item,
+    'waktu' => $item->created_at,
+    ]);
+    }
+
+    foreach ($pesananBaru as $item) {
+    $semuaNotifikasi->push((object)[
+    'jenis' => 'pesanan_baru',
+    'data' => $item,
+    'waktu' => $item->created_at,
+    ]);
+    }
+
+    foreach ($laporanLoginGagal as $item) {
+    $semuaNotifikasi->push((object)[
+    'jenis' => 'login_gagal',
+    'data' => $item,
+    'waktu' => $item->updated_at,
+    ]);
+    }
+
+    foreach ($pesananSelesai as $item) {
+    $semuaNotifikasi->push((object)[
+    'jenis' => 'pesanan_selesai',
+    'data' => $item,
+    'waktu' => $item->updated_at,
+    ]);
+    }
+
+    foreach ($penjualTerverifikasi as $item) {
+    $semuaNotifikasi->push((object)[
+    'jenis' => 'penjual_terverifikasi',
+    'data' => $item,
+    'waktu' => $item->updated_at,
+    ]);
+    }
+
+    foreach ($pesananMenungguTransfer as $item) {
+    $semuaNotifikasi->push((object)[
+    'jenis' => 'menunggu_transfer',
+    'data' => $item,
+    'waktu' => $item->updated_at,
+    ]);
+    }
+
+    foreach ($pesananSudahDiterima as $item) {
+    $semuaNotifikasi->push((object)[
+    'jenis' => 'sudah_diterima',
+    'data' => $item,
+    'waktu' => $item->updated_at,
+    ]);
+    }
+
+    // Urutkan notifikasi dari waktu terbaru ke terlama
+    $semuaNotifikasi = $semuaNotifikasi
+    ->sortByDesc(function ($item) {
+    return $item->waktu
+    ? $item->waktu->timestamp
+    : 0;
+    })
+    ->values();
+
+    $totalNotif = $totalNotif ?? (
     $calonPenjual->count()
     + $produkPending->count()
     + $pesananBaru->count()
     + $laporanLoginGagal->count()
-    + $pesananMenungguTransfer->count()
-    + $pesananSudahDiterima->count()
-);
+    + $pesananMenungguTransfer->where('status_pencairan', 'Menunggu Transfer')->count()
+    );
     @endphp
+
 
     <div class="admin-layout">
 
@@ -53,9 +129,10 @@ $totalNotif = $totalNotif ?? (
 
             <a href="/admin/notifikasi" class="notification-button" aria-label="Notifikasi">
                 <i class="fa-solid fa-bell"></i>
-                @if ($totalNotif > 0)
-                    <span class="notification-count" id="notifBadge">{{ $totalNotif }}</span>
-                @endif
+
+@if ($totalNotif > 0)
+    <span class="notification-dot" id="notifDot"></span>
+@endif
             </a>
         </header>
 
@@ -134,326 +211,309 @@ $totalNotif = $totalNotif ?? (
                     </div>
                 </div>
 
-                <!-- NOTIFICATION LIST -->
-                <div class="notif-list">
 
-                    {{-- 1. PENGAJUAN VALIDASI PENJUAL BARU (UNREAD) --}}
-                    @foreach ($calonPenjual as $calon)
-                        @php
-                            $namaCalon = $calon->nama ?? $calon->name ?? ('User #' . $calon->id_user);
-                            $waktuCalon = $calon->created_at ? $calon->created_at->diffForHumans() : 'Baru saja';
-                        @endphp
-                        <a href="/admin/user?tab=validasi" class="notif-item unread">
-                            <div class="notif-icon validation">
-                                <i class="fa-solid fa-id-card"></i>
-                            </div>
-                            <div class="notif-content">
-                                <div class="notif-title">
-                                    <span>Permohonan Validasi Toko Baru</span>
-                                    <span class="unread-dot"></span>
-                                </div>
-                                <p class="notif-text">
-                                    Akun <strong>{{ $namaCalon }}</strong> ({{ $calon->email ?? '-' }}) mengajukan pendaftaran menjadi penjual dan menunggu verifikasi admin.
-                                </p>
-                                <span class="notif-time">{{ $waktuCalon }}</span>
-                            </div>
-                        </a>
-                    @endforeach
+<!-- NOTIFICATION LIST -->
+<div class="notif-list">
 
-                    {{-- 2. PRODUK BARU MENUNGGU VALIDASI (UNREAD) --}}
-                    @foreach ($produkPending as $prod)
-                        @php
-                            $judulProd = $prod->nama_produk ?? $prod->judul ?? ('Akun Game #' . $prod->id_akungame);
-                            $penjualProd = $prod->penjual->nama ?? 'Penjual NEXAKUN';
-                            $gameProd = $prod->kategori->nama_game ?? 'Game';
-                            $waktuProd = $prod->created_at ? $prod->created_at->diffForHumans() : 'Baru saja';
-                        @endphp
-                        <a href="/admin/produk" class="notif-item unread">
-                            <div class="notif-icon validation">
-                                <i class="fa-solid fa-gamepad"></i>
-                            </div>
-                            <div class="notif-content">
-                                <div class="notif-title">
-                                    <span>Validasi Produk Baru ({{ $gameProd }})</span>
-                                    <span class="unread-dot"></span>
-                                </div>
-                                <p class="notif-text">
-                                    Penjual <strong>{{ $penjualProd }}</strong> mengunggah produk <strong>{{ $judulProd }}</strong> untuk ditinjau sebelum rilis.
-                                </p>
-                                <span class="notif-time">{{ $waktuProd }}</span>
-                            </div>
-                        </a>
-                    @endforeach
+    @forelse ($semuaNotifikasi as $notif)
 
-                    {{-- 3. PESANAN BARU MENUNGGU VERIFIKASI (UNREAD) --}}
-                    @foreach ($pesananBaru as $order)
-                        @php
-                            $kodeTrx = 'TRX' . str_pad($order->id_pesanan, 3, '0', STR_PAD_LEFT);
-                            $pembeli = \App\Models\User::where('id_user', $order->id_pembeli)->first();
-                            $produkOrder = \App\Models\Produk::where('id_akungame', $order->id_akungame)->first();
-                            $namaPembeli = $pembeli->nama ?? $pembeli->name ?? ('User #' . $order->id_pembeli);
-                            $namaProduk = $produkOrder->nama_produk ?? $produkOrder->judul ?? ('Akun Game #' . $order->id_akungame);
-                            $nominal = 'Rp ' . number_format((float) $order->total_harga, 0, ',', '.');
-                            $waktuOrder = $order->created_at ? $order->created_at->diffForHumans() : 'Baru saja';
-                        @endphp
-                        <a href="{{ url('/admin/pesanan/' . $order->id_pesanan) }}" class="notif-item unread">
-                            <div class="notif-icon order">
-                                <i class="fa-solid fa-cart-shopping"></i>
-                            </div>
-                            <div class="notif-content">
-                                <div class="notif-title">
-                                    <span>Pembayaran Pesanan Masuk ({{ $kodeTrx }})</span>
-                                    <span class="unread-dot"></span>
-                                </div>
-                                <p class="notif-text">
-                                    Pembeli <strong>{{ $namaPembeli }}</strong> memesan <strong>{{ $namaProduk }}</strong> senilai <strong>{{ $nominal }}</strong>. Segera verifikasi pesanan.
-                                </p>
-                                <span class="notif-time">{{ $waktuOrder }}</span>
-                            </div>
-                        </a>
-                    @endforeach
+        @php
+            $item = $notif->data;
+        @endphp
 
-{{-- 4. LAPORAN LOGIN AKUN GAGAL (UNREAD) --}}
-@foreach ($laporanLoginGagal as $laporan)
-    @php
-        $kodeLaporan = 'TRX' . str_pad($laporan->id_pesanan, 3, '0', STR_PAD_LEFT);
+        {{-- 1. PENGAJUAN VALIDASI PENJUAL --}}
+        @if ($notif->jenis === 'calon_penjual')
 
-        $namaPembeliLaporan = $laporan->pembeli->nama
-            ?? ('User #' . $laporan->id_pembeli);
+            @php
+                $namaCalon = $item->nama ?? $item->name ?? ('User #' . $item->id_user);
+                $waktu = $item->created_at ? $item->created_at->diffForHumans() : 'Baru saja';
+            @endphp
 
-        $namaProdukLaporan = $laporan->produk->nama_produk
-            ?? ('Akun Game #' . $laporan->id_akungame);
-
-        $waktuLaporan = $laporan->updated_at
-            ? $laporan->updated_at->diffForHumans()
-            : 'Baru saja';
-    @endphp
-
-    <a href="{{ url('/admin/pesanan/' . $laporan->id_pesanan) }}"
-        class="notif-item unread">
-
-        <div class="notif-icon validation">
-            <i class="fa-solid fa-triangle-exclamation"></i>
-        </div>
-
-        <div class="notif-content">
-            <div class="notif-title">
-                <span>Laporan Login Akun Gagal ({{ $kodeLaporan }})</span>
-                <span class="unread-dot"></span>
-            </div>
-
-            <p class="notif-text">
-                Pembeli <strong>{{ $namaPembeliLaporan }}</strong>
-                melaporkan gagal login pada akun
-                <strong>{{ $namaProdukLaporan }}</strong>.
-                Segera periksa dan tindak lanjuti laporan ini.
-            </p>
-
-            <span class="notif-time">{{ $waktuLaporan }}</span>
-        </div>
-    </a>
-@endforeach
-
-
-                    {{-- 4. RIWAYAT PESANAN SELESAI (SUDAH DIBACA) --}}
-                    @foreach ($pesananSelesai as $doneOrder)
-                        @php
-                            $kodeDone = 'TRX' . str_pad($doneOrder->id_pesanan, 3, '0', STR_PAD_LEFT);
-                            $produkDone = \App\Models\Produk::where('id_akungame', $doneOrder->id_akungame)->first();
-                            $namaProdukDone = $produkDone->nama_produk ?? $produkDone->judul ?? ('Akun Game #' . $doneOrder->id_akungame);
-                            $waktuDone = $doneOrder->updated_at ? $doneOrder->updated_at->diffForHumans() : 'Selesai';
-                        @endphp
-                        <a href="{{ url('/admin/pesanan/' . $doneOrder->id_pesanan) }}" class="notif-item">
-                            <div class="notif-icon success">
-                                <i class="fa-solid fa-circle-check"></i>
-                            </div>
-                            <div class="notif-content">
-                                <div class="notif-title">
-                                    <span>Pembayaran Berhasil ({{ $kodeDone }})</span>
-                                </div>
-                                <p class="notif-text">
-    Pembayaran pesanan <strong>{{ $namaProdukDone }}</strong>
-    telah divalidasi. Pembeli sedang mencoba login ke akun.
-</p>
-                                <span class="notif-time">{{ $waktuDone }}</span>
-                            </div>
-                        </a>
-                    @endforeach
-
-                    {{-- 5. RIWAYAT PENJUAL TERVERIFIKASI (SUDAH DIBACA) --}}
-                    @foreach ($penjualTerverifikasi as $seller)
-                        @php
-                            $namaSeller = $seller->nama ?? $seller->name ?? ('User #' . $seller->id_user);
-                            $waktuSeller = $seller->updated_at ? $seller->updated_at->diffForHumans() : 'Terverifikasi';
-                        @endphp
-                        <a href="/admin/user" class="notif-item">
-                            <div class="notif-icon success">
-                                <i class="fa-solid fa-user-check"></i>
-                            </div>
-                            <div class="notif-content">
-                                <div class="notif-title">
-                                    <span>Toko Terverifikasi ({{ $namaSeller }})</span>
-                                </div>
-                                <p class="notif-text">
-                                    Akun <strong>{{ $namaSeller }}</strong> telah resmi diverifikasi sebagai penjual di NEXAKUN.
-                                </p>
-                                <span class="notif-time">{{ $waktuSeller }}</span>
-                            </div>
-                        </a>
-                    @endforeach
-
-
-{{-- 6. PEMBELI BERHASIL LOGIN, MENUNGGU TRANSFER PENJUAL --}}
-@foreach ($pesananMenungguTransfer as $transfer)
-    @php
-        $kodeTransfer = 'TRX' . str_pad($transfer->id_pesanan, 3, '0', STR_PAD_LEFT);
-
-        $namaProdukTransfer = $transfer->produk->nama_produk
-            ?? ('Akun Game #' . $transfer->id_akungame);
-
-        $idAkunTransfer = $transfer->id_akungame;
-
-        $dataPenjual = $transfer->dataPenjual;
-
-        $namaToko = $dataPenjual->nama_toko ?? 'Penjual NEXAKUN';
-        $metodePencairan = $dataPenjual->metode_pencairan ?? '-';
-        $nomorPencairan = $dataPenjual->no_ewallet ?? '-';
-        $namaPemilik = $dataPenjual->nama_ewallet ?? '-';
-
-        $waktuTransfer = $transfer->updated_at
-            ? $transfer->updated_at->diffForHumans()
-            : 'Baru saja';
-    @endphp
-
-    <div class="notif-item {{ $transfer->status_pencairan === 'Menunggu Transfer' ? 'unread' : '' }}">
-        <div class="notif-icon validation">
-            <i class="fa-solid fa-money-bill-transfer"></i>
-        </div>
-
-        <div class="notif-content">
-            <div class="notif-title">
-                <span>
-                    {{ $transfer->status_pencairan === 'Menunggu Transfer'
-                        ? 'Menunggu Transfer Dana'
-                        : 'Transfer Dana Sudah Dilakukan'
-                    }}
-                    ({{ $kodeTransfer }})
-                </span>
-
-                @if ($transfer->status_pencairan === 'Menunggu Transfer')
-                    <span class="unread-dot"></span>
-                @endif
-            </div>
-
-            <p class="notif-text">
-                Pembeli berhasil login ke akun
-                <strong>{{ $namaProdukTransfer }}</strong>.
-                Admin perlu melakukan transfer dana kepada penjual.
-            </p>
-
-            <p class="notif-text">
-                <strong>ID Akun:</strong> {{ $idAkunTransfer }}<br>
-                <strong>Nama Toko:</strong> {{ $namaToko }}<br>
-                <strong>Metode Pencairan:</strong> {{ $metodePencairan }}<br>
-                <strong>Nomor Rekening/E-Wallet:</strong> {{ $nomorPencairan }}<br>
-                <strong>Nama Pemilik:</strong> {{ $namaPemilik }}
-            </p>
-
-            <span class="notif-time">{{ $waktuTransfer }}</span>
-
-            <div style="margin-top: 12px;">
-                @if ($transfer->status_pencairan === 'Menunggu Transfer')
-                    <form
-                        action="{{ url('/admin/pesanan/' . $transfer->id_pesanan . '/sudah-transfer') }}"
-                        method="POST"
-                        onsubmit="return confirm('Apakah Anda yakin sudah melakukan transfer dana kepada penjual?');"
-                    >
-                        @csrf
-
-                        <button
-                            type="submit"
-                            style="padding: 9px 16px; background: #16a34a; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;"
-                        >
-                            <i class="fa-solid fa-check"></i>
-                            Sudah Transfer
-                        </button>
-                    </form>
-                @elseif ($transfer->status_pencairan === 'Sudah Transfer')
-                    <p style="color: #16a34a; font-weight: 600;">
-                        <i class="fa-solid fa-check-circle"></i>
-                        Transfer sudah dilakukan. Menunggu konfirmasi penerimaan dari penjual.
-                    </p>
-                @endif
-            </div>
-        </div>
-    </div>
-@endforeach
-
-
-
-{{-- 7. PENJUAL SUDAH MENERIMA DANA --}}
-@foreach ($pesananSudahDiterima as $diterima)
-    @php
-        $kodeDiterima = 'TRX' . str_pad($diterima->id_pesanan, 3, '0', STR_PAD_LEFT);
-
-        $namaProdukDiterima = $diterima->produk->nama_produk
-            ?? ('Akun Game #' . $diterima->id_akungame);
-
-        $waktuDiterima = $diterima->updated_at
-            ? $diterima->updated_at->diffForHumans()
-            : 'Baru saja';
-    @endphp
-
-    <a href="{{ url('/admin/pesanan/' . $diterima->id_pesanan) }}"
-        class="notif-item">
-        <div class="notif-icon success">
-            <i class="fa-solid fa-circle-check"></i>
-        </div>
-
-        <div class="notif-content">
-            <div class="notif-title">
-                <span>Penjual Telah Menerima Dana ({{ $kodeDiterima }})</span>
-            </div>
-
-            <p class="notif-text">
-                Penjual telah mengonfirmasi penerimaan dana
-                untuk akun <strong>{{ $namaProdukDiterima }}</strong>
-                dengan ID akun <strong>{{ $diterima->id_akungame }}</strong>.
-            </p>
-
-            <span class="notif-time">{{ $waktuDiterima }}</span>
-        </div>
-    </a>
-@endforeach
-
-                    {{-- JIKA SEMUA KOSONG --}}
-                  @if (
-    $calonPenjual->isEmpty() &&
-    $produkPending->isEmpty() &&
-    $pesananBaru->isEmpty() &&
-    $laporanLoginGagal->isEmpty() &&
- $pesananSelesai->isEmpty() &&
-$penjualTerverifikasi->isEmpty() &&
-$pesananMenungguTransfer->isEmpty() &&
-$pesananSudahDiterima->isEmpty()
-)
-                        <div class="notif-item">
-                            <div class="notif-icon success">
-                                <i class="fa-solid fa-bell-slash"></i>
-                            </div>
-                            <div class="notif-content">
-                                <div class="notif-title">
-                                    <span>Belum Ada Notifikasi</span>
-                                </div>
-                                <p class="notif-text">
-    Semua pengajuan penjual, validasi produk, pembayaran,
-    dan laporan kendala akun telah tertangani.
-</p>
-                            </div>
-                        </div>
-                    @endif
-
+            <a href="/admin/user?tab=validasi" class="notif-item unread">
+                <div class="notif-icon validation">
+                    <i class="fa-solid fa-id-card"></i>
                 </div>
+                <div class="notif-content">
+                    <div class="notif-title">
+                        <span>Permohonan Validasi Toko Baru</span>
+                        <span class="unread-dot"></span>
+                    </div>
+                    <p class="notif-text">
+                        Akun <strong>{{ $namaCalon }}</strong>
+                        ({{ $item->email ?? '-' }}) mengajukan pendaftaran menjadi penjual
+                        dan menunggu verifikasi admin.
+                    </p>
+                    <span class="notif-time">{{ $waktu }}</span>
+                </div>
+            </a>
+
+        {{-- 2. PRODUK MENUNGGU VALIDASI --}}
+        @elseif ($notif->jenis === 'produk')
+
+            @php
+                $judulProd = $item->nama_produk ?? $item->judul ?? ('Akun Game #' . $item->id_akungame);
+                $penjualProd = $item->penjual->nama ?? 'Penjual NEXAKUN';
+                $gameProd = $item->kategori->nama_game ?? 'Game';
+                $waktu = $item->created_at ? $item->created_at->diffForHumans() : 'Baru saja';
+            @endphp
+
+            <a href="/admin/produk" class="notif-item unread">
+                <div class="notif-icon validation">
+                    <i class="fa-solid fa-gamepad"></i>
+                </div>
+                <div class="notif-content">
+                    <div class="notif-title">
+                        <span>Validasi Produk Baru ({{ $gameProd }})</span>
+                        <span class="unread-dot"></span>
+                    </div>
+                    <p class="notif-text">
+                        Penjual <strong>{{ $penjualProd }}</strong>
+                        mengunggah produk <strong>{{ $judulProd }}</strong>
+                        untuk ditinjau sebelum rilis.
+                    </p>
+                    <span class="notif-time">{{ $waktu }}</span>
+                </div>
+            </a>
+
+        {{-- 3. PESANAN BARU --}}
+        @elseif ($notif->jenis === 'pesanan_baru')
+
+            @php
+                $kodeTrx = 'TRX' . str_pad($item->id_pesanan, 3, '0', STR_PAD_LEFT);
+                $pembeli = \App\Models\User::where('id_user', $item->id_pembeli)->first();
+                $produkOrder = \App\Models\Produk::where('id_akungame', $item->id_akungame)->first();
+
+                $namaPembeli = $pembeli->nama ?? $pembeli->name ?? ('User #' . $item->id_pembeli);
+                $namaProduk = $produkOrder->nama_produk ?? $produkOrder->judul ?? ('Akun Game #' . $item->id_akungame);
+                $nominal = 'Rp ' . number_format((float) $item->total_harga, 0, ',', '.');
+                $waktu = $item->created_at ? $item->created_at->diffForHumans() : 'Baru saja';
+            @endphp
+
+            <a href="{{ url('/admin/pesanan/' . $item->id_pesanan) }}" class="notif-item unread">
+                <div class="notif-icon order">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                </div>
+                <div class="notif-content">
+                    <div class="notif-title">
+                        <span>Pembayaran Pesanan Masuk ({{ $kodeTrx }})</span>
+                        <span class="unread-dot"></span>
+                    </div>
+                    <p class="notif-text">
+                        Pembeli <strong>{{ $namaPembeli }}</strong>
+                        memesan <strong>{{ $namaProduk }}</strong>
+                        senilai <strong>{{ $nominal }}</strong>.
+                        Segera verifikasi pesanan.
+                    </p>
+                    <span class="notif-time">{{ $waktu }}</span>
+                </div>
+            </a>
+
+        {{-- 4. LAPORAN LOGIN GAGAL --}}
+        @elseif ($notif->jenis === 'login_gagal')
+
+            @php
+                $kodeLaporan = 'TRX' . str_pad($item->id_pesanan, 3, '0', STR_PAD_LEFT);
+                $namaPembeli = $item->pembeli->nama ?? ('User #' . $item->id_pembeli);
+                $namaProduk = $item->produk->nama_produk ?? ('Akun Game #' . $item->id_akungame);
+                $waktu = $item->updated_at ? $item->updated_at->diffForHumans() : 'Baru saja';
+            @endphp
+
+            <a href="{{ url('/admin/pesanan/' . $item->id_pesanan) }}" class="notif-item unread">
+                <div class="notif-icon validation">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div class="notif-content">
+                    <div class="notif-title">
+                        <span>Laporan Login Akun Gagal ({{ $kodeLaporan }})</span>
+                        <span class="unread-dot"></span>
+                    </div>
+                    <p class="notif-text">
+                        Pembeli <strong>{{ $namaPembeli }}</strong>
+                        melaporkan gagal login pada akun <strong>{{ $namaProduk }}</strong>.
+                        Segera periksa dan tindak lanjuti laporan ini.
+                    </p>
+                    <span class="notif-time">{{ $waktu }}</span>
+                </div>
+            </a>
+
+        {{-- 5. PESANAN SELESAI --}}
+        @elseif ($notif->jenis === 'pesanan_selesai')
+
+            @php
+                $kodeDone = 'TRX' . str_pad($item->id_pesanan, 3, '0', STR_PAD_LEFT);
+                $produkDone = \App\Models\Produk::where('id_akungame', $item->id_akungame)->first();
+                $namaProduk = $produkDone->nama_produk ?? $produkDone->judul ?? ('Akun Game #' . $item->id_akungame);
+                $waktu = $item->updated_at ? $item->updated_at->diffForHumans() : 'Selesai';
+            @endphp
+
+            <a href="{{ url('/admin/pesanan/' . $item->id_pesanan) }}" class="notif-item">
+                <div class="notif-icon success">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div class="notif-content">
+                    <div class="notif-title">
+                        <span>Pembayaran Berhasil ({{ $kodeDone }})</span>
+                    </div>
+                    <p class="notif-text">
+                        Pembayaran pesanan <strong>{{ $namaProduk }}</strong>
+                        telah divalidasi. Pembeli sedang mencoba login ke akun.
+                    </p>
+                    <span class="notif-time">{{ $waktu }}</span>
+                </div>
+            </a>
+
+        {{-- 6. PENJUAL TERVERIFIKASI --}}
+        @elseif ($notif->jenis === 'penjual_terverifikasi')
+
+            @php
+                $namaSeller = $item->nama ?? $item->name ?? ('User #' . $item->id_user);
+                $waktu = $item->updated_at ? $item->updated_at->diffForHumans() : 'Terverifikasi';
+            @endphp
+
+            <a href="/admin/user" class="notif-item">
+                <div class="notif-icon success">
+                    <i class="fa-solid fa-user-check"></i>
+                </div>
+                <div class="notif-content">
+                    <div class="notif-title">
+                        <span>Toko Terverifikasi ({{ $namaSeller }})</span>
+                    </div>
+                    <p class="notif-text">
+                        Akun <strong>{{ $namaSeller }}</strong>
+                        telah resmi diverifikasi sebagai penjual di NEXAKUN.
+                    </p>
+                    <span class="notif-time">{{ $waktu }}</span>
+                </div>
+            </a>
+
+        {{-- 7. MENUNGGU ATAU SUDAH TRANSFER --}}
+        @elseif ($notif->jenis === 'menunggu_transfer')
+
+            @php
+                $kodeTransfer = 'TRX' . str_pad($item->id_pesanan, 3, '0', STR_PAD_LEFT);
+                $namaProduk = $item->produk->nama_produk ?? ('Akun Game #' . $item->id_akungame);
+                $dataPenjual = $item->dataPenjual;
+
+                $namaToko = $dataPenjual->nama_toko ?? 'Penjual NEXAKUN';
+                $metodePencairan = $dataPenjual->metode_pencairan ?? '-';
+                $nomorPencairan = $dataPenjual->no_ewallet ?? '-';
+                $namaPemilik = $dataPenjual->nama_ewallet ?? '-';
+
+                $waktu = $item->updated_at ? $item->updated_at->diffForHumans() : 'Baru saja';
+            @endphp
+
+            <div class="notif-item {{ $item->status_pencairan === 'Menunggu Transfer' ? 'unread' : '' }}">
+                <div class="notif-icon validation">
+                    <i class="fa-solid fa-money-bill-transfer"></i>
+                </div>
+
+                <div class="notif-content">
+                    <div class="notif-title">
+                        <span>
+                            {{ $item->status_pencairan === 'Menunggu Transfer'
+                                ? 'Menunggu Transfer Dana'
+                                : 'Transfer Dana Sudah Dilakukan'
+                            }}
+                            ({{ $kodeTransfer }})
+                        </span>
+
+                        @if ($item->status_pencairan === 'Menunggu Transfer')
+                            <span class="unread-dot"></span>
+                        @endif
+                    </div>
+
+                    <p class="notif-text">
+                        Pembeli berhasil login ke akun <strong>{{ $namaProduk }}</strong>.
+                        Admin perlu melakukan transfer dana kepada penjual.
+                    </p>
+
+                    <p class="notif-text">
+                        <strong>ID Akun:</strong> {{ $item->id_akungame }}<br>
+                        <strong>Nama Toko:</strong> {{ $namaToko }}<br>
+                        <strong>Metode Pencairan:</strong> {{ $metodePencairan }}<br>
+                        <strong>Nomor Rekening/E-Wallet:</strong> {{ $nomorPencairan }}<br>
+                        <strong>Nama Pemilik:</strong> {{ $namaPemilik }}
+                    </p>
+
+                    <span class="notif-time">{{ $waktu }}</span>
+
+                    <div style="margin-top: 12px;">
+                        @if ($item->status_pencairan === 'Menunggu Transfer')
+                            <form
+                                action="{{ url('/admin/pesanan/' . $item->id_pesanan . '/sudah-transfer') }}"
+                                method="POST"
+                                onsubmit="return confirm('Apakah Anda yakin sudah melakukan transfer dana kepada penjual?');"
+                            >
+                                @csrf
+
+                                <button
+                                    type="submit"
+                                    style="padding: 9px 16px; background: #16a34a; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;"
+                                >
+                                    <i class="fa-solid fa-check"></i>
+                                    Sudah Transfer
+                                </button>
+                            </form>
+
+                        @elseif ($item->status_pencairan === 'Sudah Transfer')
+                            <p style="color: #16a34a; font-weight: 600;">
+                                <i class="fa-solid fa-check-circle"></i>
+                                Transfer sudah dilakukan. Menunggu konfirmasi penerimaan dari penjual.
+                            </p>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+        {{-- 8. PENJUAL SUDAH MENERIMA DANA --}}
+        @elseif ($notif->jenis === 'sudah_diterima')
+
+            @php
+                $kodeDiterima = 'TRX' . str_pad($item->id_pesanan, 3, '0', STR_PAD_LEFT);
+                $namaProduk = $item->produk->nama_produk ?? ('Akun Game #' . $item->id_akungame);
+                $waktu = $item->updated_at ? $item->updated_at->diffForHumans() : 'Baru saja';
+            @endphp
+
+            <a href="{{ url('/admin/pesanan/' . $item->id_pesanan) }}" class="notif-item">
+                <div class="notif-icon success">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div class="notif-content">
+                    <div class="notif-title">
+                        <span>Penjual Telah Menerima Dana ({{ $kodeDiterima }})</span>
+                    </div>
+                    <p class="notif-text">
+                        Penjual telah mengonfirmasi penerimaan dana
+                        untuk akun <strong>{{ $namaProduk }}</strong>
+                        dengan ID akun <strong>{{ $item->id_akungame }}</strong>.
+                    </p>
+                    <span class="notif-time">{{ $waktu }}</span>
+                </div>
+            </a>
+
+        @endif
+
+    @empty
+
+        <div class="notif-item">
+            <div class="notif-icon success">
+                <i class="fa-solid fa-bell-slash"></i>
+            </div>
+            <div class="notif-content">
+                <div class="notif-title">
+                    <span>Belum Ada Notifikasi</span>
+                </div>
+                <p class="notif-text">
+                    Semua pengajuan penjual, validasi produk, pembayaran,
+                    dan laporan kendala akun telah tertangani.
+                </p>
+            </div>
+        </div>
+
+    @endforelse
+
+</div>
+
 
             </section>
 
@@ -463,21 +523,28 @@ $pesananSudahDiterima->isEmpty()
 
 
     <!-- JAVASCRIPT -->
-    <script>
-        function markAllAsRead() {
-            const unreadItems = document.querySelectorAll(".notif-item.unread");
-            unreadItems.forEach(item => {
-                item.classList.remove("unread");
-                const dot = item.querySelector(".unread-dot");
-                if (dot) dot.remove();
-            });
+<script>
+    function markAllAsRead() {
+        // Hilangkan tanda notifikasi belum dibaca
+        const unreadItems = document.querySelectorAll(".notif-item.unread");
 
-            const badge = document.getElementById("notifBadge");
-            if (badge) {
-                badge.style.display = "none";
+        unreadItems.forEach(item => {
+            item.classList.remove("unread");
+
+            const dot = item.querySelector(".unread-dot");
+            if (dot) {
+                dot.remove();
             }
+        });
+
+        // Hilangkan titik merah pada lonceng
+        const notifDot = document.getElementById("notifDot");
+
+        if (notifDot) {
+            notifDot.remove();
         }
-    </script>
+    }
+</script>
 
 
     <!-- FOOTER -->
