@@ -114,55 +114,109 @@ class AdminController extends Controller {
     // =========================================================
 
 
-    public function publicAdminDashboard() {
-        // 1. Menghitung calon penjual yang belum divalidasi
-        $dataPenjual = User::where('role', 'calon_penjual')->count();
 
-        // 2. Menghitung produk yang menunggu validasi admin
-        $dataProdukBelumRilis = Produk::where(
+public function publicAdminDashboard() {
+    // 1. Menghitung calon penjual yang belum divalidasi
+    $dataPenjual = User::where('role', 'calon_penjual')->count();
+
+    // 2. Menghitung produk yang menunggu validasi
+    $dataProdukBelumRilis = Produk::where(
         'status',
         'Menunggu Validasi'
-        )->count();
+    )->count();
 
-        // 3. Menghitung seluruh akun pengguna
-        $totalPengguna = User::count();
+    // 3. Menghitung seluruh pengguna
+    $totalPengguna = User::count();
 
-        // 4. Menghitung produk yang sudah disetujui dan tersedia
-        $totalProdukAktif = Produk::where(
+    // 4. Menghitung produk yang tersedia
+    $totalProdukAktif = Produk::where(
         'status',
         'Tersedia'
-        )->count();
+    )->count();
 
-        // 5. Mengirimkan data ke halaman dashboard
-        return view('dashboard_admin.admin_dasboard', compact(
+    // 5. Menghitung pesanan yang menunggu pembayaran
+    $pesananPending = Pesanan::where(
+        'status_pesanan',
+        'Menunggu Pembayaran'
+    )->count();
+
+    // 6. Menghitung pembeli yang berhasil login dan
+    // menunggu Admin melakukan transfer kepada penjual
+    $pesananMenungguTransfer = Pesanan::where(
+        'status_pesanan',
+        'Selesai'
+    )
+        ->where('status_login', 'Berhasil')
+        ->where('status_pencairan', 'Menunggu Transfer')
+        ->count();
+
+    // 7. Menghitung seluruh notifikasi yang membutuhkan tindakan Admin
+    $notifCount = $dataPenjual
+        + $dataProdukBelumRilis
+        + $pesananPending
+        + $pesananMenungguTransfer;
+
+    // 8. Mengirimkan data ke halaman dashboard
+    return view('dashboard_admin.admin_dasboard', compact(
         'dataPenjual',
         'dataProdukBelumRilis',
         'totalPengguna',
-        'totalProdukAktif'
-        ));
-    }
+        'totalProdukAktif',
+        'notifCount'
+    ));
+}
 
 
-    public function publicAdminProduk() {
-        // Mengambil semua produk beserta kategori dan data penjual
-        $produkList = Produk::with(['kategori', 'penjual'])->get();
 
-        // Menghitung produk yang menunggu validasi
-        $pendingCount = Produk::where(
+
+
+public function publicAdminProduk()
+{
+    // 1. Mengambil seluruh data produk
+    $produkList = Produk::with(['kategori', 'penjual'])->get();
+
+    // 2. Menghitung produk yang menunggu validasi
+    $pendingCount = Produk::where(
         'status',
         'Menunggu Validasi'
-        )->count();
+    )->count();
 
-        // Menghitung total notifikasi admin
-        $notifCount = User::where('role', 'calon_penjual')->count()
-        + $pendingCount;
+    // 3. Menghitung calon penjual yang belum divalidasi
+    $dataPenjual = User::where(
+        'role',
+        'calon_penjual'
+    )->count();
 
-        return view('dashboard_admin.admin_produk', compact(
+    // 4. Menghitung pesanan yang menunggu pembayaran
+    $pesananPending = Pesanan::where(
+        'status_pesanan',
+        'Menunggu Pembayaran'
+    )->count();
+
+    // 5. Menghitung pembeli yang berhasil login
+    // dan menunggu Admin melakukan transfer
+    $pesananMenungguTransfer = Pesanan::where(
+        'status_pesanan',
+        'Selesai'
+    )
+        ->where('status_login', 'Berhasil')
+        ->where('status_pencairan', 'Menunggu Transfer')
+        ->count();
+
+    // 6. Menghitung notifikasi Admin
+    $notifCount = $dataPenjual
+        + $pendingCount
+        + $pesananPending
+        + $pesananMenungguTransfer;
+
+    // 7. Mengirimkan data ke halaman Kelola Produk
+    return view('dashboard_admin.admin_produk', compact(
         'produkList',
         'pendingCount',
         'notifCount'
-        ));
-    }
+    ));
+}
+
 
     public function publicAdminApproveProduk($id) {
         $produk         = Produk::where('id_akungame', $id)->firstOrFail();
@@ -180,22 +234,58 @@ class AdminController extends Controller {
         return redirect('/admin/produk')->with('success', 'Produk berhasil ditolak.');
     }
 
-    public function publicAdminUser() {
-        $users             = User::orderByDesc('id_user')->get();
-        $penjuals          = Penjual::with('user')->orderByDesc('id_penjual')->get();
-        $calonPenjualUsers = User::where('role', 'calon_penjual')->orderByDesc('id_user')->get();
 
-        $notifCount = $calonPenjualUsers->count()
-        + Produk::where('status', 'Menunggu Validasi')->count()
-        + Pesanan::where('status_pesanan', 'Menunggu Pembayaran')->count();
+public function publicAdminUser()
+{
+    // 1. Mengambil seluruh data pengguna
+    $users = User::orderByDesc('id_user')->get();
 
-        return view('dashboard_admin.admin_user', compact(
+    // 2. Mengambil seluruh data penjual
+    $penjuals = Penjual::with('user')
+        ->orderByDesc('id_penjual')
+        ->get();
+
+    // 3. Mengambil calon penjual
+    $calonPenjualUsers = User::where('role', 'calon_penjual')
+        ->orderByDesc('id_user')
+        ->get();
+
+    // 4. Menghitung produk yang menunggu validasi
+    $produkPending = Produk::where(
+        'status',
+        'Menunggu Validasi'
+    )->count();
+
+    // 5. Menghitung pesanan yang menunggu pembayaran
+    $pesananPending = Pesanan::where(
+        'status_pesanan',
+        'Menunggu Pembayaran'
+    )->count();
+
+    // 6. Menghitung pesanan yang menunggu transfer Admin
+    $pesananMenungguTransfer = Pesanan::where(
+        'status_pesanan',
+        'Selesai'
+    )
+        ->where('status_login', 'Berhasil')
+        ->where('status_pencairan', 'Menunggu Transfer')
+        ->count();
+
+    // 7. Menghitung seluruh notifikasi Admin
+    $notifCount = $calonPenjualUsers->count()
+        + $produkPending
+        + $pesananPending
+        + $pesananMenungguTransfer;
+
+    // 8. Mengirimkan data ke halaman Kelola Akun
+    return view('dashboard_admin.admin_user', compact(
         'users',
         'penjuals',
         'calonPenjualUsers',
         'notifCount'
-        ));
-    }
+    ));
+}
+
 
     // public function publicAdminSetujuiPenjual($id) {
     //     // Bisa menerima id_penjual (dari tb_penjual) maupun id_user (jika calon_penjual di tb_user)
@@ -242,13 +332,57 @@ class AdminController extends Controller {
         return redirect('/admin/user')->with('success', 'Akun pengguna berhasil dihapus.');
     }
 
-    public function publicAdminPesanan() {
-        $orders = Pesanan::with(['pembeli', 'produk.kategori', 'transaksi'])
+
+public function publicAdminPesanan() {
+    // 1. Mengambil seluruh data pesanan
+    $orders = Pesanan::with([
+        'pembeli',
+        'produk.kategori',
+        'transaksi'
+    ])
         ->orderByDesc('id_pesanan')
         ->get();
 
-        return view('dashboard_admin.admin_pesanan', compact('orders'));
-    }
+    // 2. Menghitung calon penjual yang belum divalidasi
+    $calonPenjualPending = User::where(
+        'role',
+        'calon_penjual'
+    )->count();
+
+    // 3. Menghitung produk yang menunggu validasi
+    $produkPending = Produk::where(
+        'status',
+        'Menunggu Validasi'
+    )->count();
+
+    // 4. Menghitung pesanan yang menunggu pembayaran
+    $pesananPending = Pesanan::where(
+        'status_pesanan',
+        'Menunggu Pembayaran'
+    )->count();
+
+    // 5. Menghitung pesanan yang menunggu transfer kepada penjual
+    $pesananMenungguTransfer = Pesanan::where(
+        'status_pesanan',
+        'Selesai'
+    )
+        ->where('status_login', 'Berhasil')
+        ->where('status_pencairan', 'Menunggu Transfer')
+        ->count();
+
+    // 6. Menghitung total notifikasi admin
+    $notifCount = $calonPenjualPending
+        + $produkPending
+        + $pesananPending
+        + $pesananMenungguTransfer;
+
+    // 7. Mengirimkan data pesanan dan notifikasi ke halaman Blade
+    return view('dashboard_admin.admin_pesanan', compact(
+        'orders',
+        'notifCount'
+    ));
+}
+
 
     public function publicAdminDetailPesanan($id) {
         $order = Pesanan::with(['pembeli', 'produk.kategori', 'produk.penjual', 'transaksi'])
@@ -261,41 +395,153 @@ class AdminController extends Controller {
 
         return view('dashboard_admin.admin_detailpesanan', compact('order', 'toko'));
     }
-    public function publicAdminUpdateStatusPesanan(Request $request, $id) {
-        $request->validate([
-            'status' => 'required|in:selesai,ditolak',
-        ]);
+    
+public function publicAdminUpdateStatusPesanan(Request $request, $id)
+{
+    $request->validate([
+        'status' => 'required|in:validasi,ditolak',
+    ]);
 
-        $order = Pesanan::findOrFail($id);
+    $hasil = DB::transaction(function () use ($request, $id) {
 
-        if ($request->status === 'selesai') {
-            $order->status_pesanan = 'Selesai';
-            $order->save();
+        // Kunci pesanan agar tidak diproses bersamaan
+        $order = Pesanan::where('id_pesanan', $id)
+            ->lockForUpdate()
+            ->firstOrFail();
 
-            if ($order->transaksi) {
-                $order->transaksi->status_transaksi = 'Berhasil';
-                $order->transaksi->save();
-            }
-
-            if ($order->id_akungame) {
-                Produk::where('id_akungame', $order->id_akungame)->update(['status' => 'Terjual']);
-            }
-        } else {
-            $order->status_pesanan = 'Dibatalkan';
-            $order->save();
-
-            if ($order->transaksi) {
-                $order->transaksi->status_transaksi = 'Gagal';
-                $order->transaksi->save();
-            }
-
-            if ($order->id_akungame) {
-                Produk::where('id_akungame', $order->id_akungame)->update(['status' => 'Tersedia']);
-            }
+        // Pesanan hanya boleh diproses jika masih menunggu pembayaran
+        if ($order->status_pesanan !== 'Menunggu Pembayaran') {
+            return 'status_tidak_valid';
         }
 
-        return redirect('/admin/pesanan')->with('success', 'Status pesanan berhasil diperbarui.');
+        // Ambil transaksi yang terkait dengan pesanan
+        $transaksi = Transaksi::where('id_pesanan', $id)
+            ->lockForUpdate()
+            ->first();
+
+        // Pastikan transaksi dan bukti pembayaran tersedia
+        if (!$transaksi || !$transaksi->bukti_pembayaran) {
+            return 'bukti_tidak_ada';
+        }
+
+        if ($transaksi->status_transaksi !== 'Menunggu Validasi') {
+            return 'transaksi_tidak_valid';
+        }
+
+        if ($request->status === 'validasi') {
+
+            // Pembayaran sudah divalidasi admin
+            $transaksi->status_transaksi = 'Berhasil';
+            $transaksi->save();
+
+            // Pesanan masuk tahap pengiriman akun
+            $order->status_pesanan = 'Diproses';
+            $order->save();
+
+            // Produk tetap Dipesan sampai pembeli mengonfirmasi login
+            return 'berhasil_validasi';
+        }
+
+        // Jika pembayaran ditolak
+        $transaksi->status_transaksi = 'Gagal';
+        $transaksi->save();
+
+        $order->status_pesanan = 'Dibatalkan';
+        $order->save();
+
+        // Produk dikembalikan ke katalog
+        Produk::where('id_akungame', $order->id_akungame)
+            ->where('status', 'Dipesan')
+            ->update([
+                'status' => 'Tersedia',
+            ]);
+
+        return 'berhasil_ditolak';
+    });
+
+    if ($hasil === 'status_tidak_valid') {
+        return back()->with(
+            'error',
+            'Pesanan ini sudah tidak berada dalam status menunggu pembayaran.'
+        );
     }
+
+    if ($hasil === 'bukti_tidak_ada') {
+        return back()->with(
+            'error',
+            'Transaksi atau bukti pembayaran tidak ditemukan.'
+        );
+    }
+
+    if ($hasil === 'transaksi_tidak_valid') {
+        return back()->with(
+            'error',
+            'Transaksi ini sudah pernah diproses.'
+        );
+    }
+
+    if ($hasil === 'berhasil_validasi') {
+        return redirect('/admin/pesanan')
+            ->with(
+                'success',
+                'Pembayaran berhasil divalidasi. Pesanan masuk tahap pengiriman akun.'
+            );
+    }
+
+    if ($hasil === 'berhasil_ditolak') {
+        return redirect('/admin/pesanan')
+            ->with(
+                'success',
+                'Pembayaran ditolak dan produk dikembalikan ke katalog.'
+            );
+    }
+
+    return back()->with('error', 'Gagal memproses pesanan.');
+}
+public function publicAdminIzinkanLoginUlang($id)
+{
+    $hasil = DB::transaction(function () use ($id) {
+
+        $order = Pesanan::where('id_pesanan', $id)
+            ->lockForUpdate()
+            ->first();
+
+        if (!$order) {
+            return 'pesanan_tidak_ditemukan';
+        }
+
+        // Pesanan harus masih dalam tahap Diproses
+        if ($order->status_pesanan !== 'Diproses') {
+            return 'status_pesanan_tidak_valid';
+        }
+
+        // Hanya laporan login gagal yang boleh dibuka kembali
+        if ($order->status_login !== 'Gagal') {
+            return 'status_login_tidak_valid';
+        }
+
+        // Izinkan pembeli mencoba login kembali
+        $order->status_login = 'Menunggu';
+        $order->save();
+
+        return 'berhasil';
+    });
+
+    if ($hasil === 'pesanan_tidak_ditemukan') {
+        return back()->with('error', 'Pesanan tidak ditemukan.');
+    }
+
+    if ($hasil === 'status_pesanan_tidak_valid') {
+        return back()->with('error', 'Pesanan tidak berada dalam status Diproses.');
+    }
+
+    if ($hasil === 'status_login_tidak_valid') {
+        return back()->with('error', 'Pesanan tidak memiliki laporan login gagal.');
+    }
+
+    return redirect('/admin/pesanan/' . $id)
+        ->with('success', 'Pembeli sekarang diizinkan mencoba login kembali.');
+}
     public function publicAdminHapusPesanan($id) {
         $order = Pesanan::findOrFail($id);
         $order->delete();
@@ -356,12 +602,23 @@ class AdminController extends Controller {
 
         $produkTerjual = $produkTerjualQuery->count();
 
-        // 11. Menghitung notifikasi yang masih menunggu tindakan admin
-        $notifCount = User::where('role', 'calon_penjual')->count()
-        + Produk::where('status', 'Menunggu Validasi')->count()
-        + Pesanan::where('status_pesanan', 'Menunggu Pembayaran')->count();
+// 11. Menghitung pesanan yang menunggu transfer Admin
+$pesananMenungguTransfer = Pesanan::where(
+    'status_pesanan',
+    'Selesai'
+)
+    ->where('status_login', 'Berhasil')
+    ->where('status_pencairan', 'Menunggu Transfer')
+    ->count();
 
-        // 12. Mengirimkan data ke halaman laporan
+// 12. Menghitung seluruh notifikasi Admin
+$notifCount = User::where('role', 'calon_penjual')->count()
+    + Produk::where('status', 'Menunggu Validasi')->count()
+    + Pesanan::where('status_pesanan', 'Menunggu Pembayaran')->count()
+    + $pesananMenungguTransfer;
+
+
+        // 13. Mengirimkan data ke halaman laporan
         return view('dashboard_admin.admin_laporan', compact(
         'tanggalFilter',
         'totalPendapatan',
@@ -375,41 +632,204 @@ class AdminController extends Controller {
         ));
     }
 
-    public function publicAdminNotifikasi() {
-        // 1. Belum dibaca / Menunggu tindakan admin
-        $calonPenjual = User::where('role', 'calon_penjual')
+
+
+public function publicAdminNotifikasi()
+{
+    // 1. Pengajuan calon penjual
+    $calonPenjual = User::where('role', 'calon_penjual')
         ->orderByDesc('id_user')
         ->get();
 
-        $produkPending = Produk::with(['kategori', 'penjual'])
+    // 2. Produk yang menunggu validasi
+    $produkPending = Produk::with(['kategori', 'penjual'])
         ->where('status', 'Menunggu Validasi')
         ->orderByDesc('id_akungame')
         ->get();
 
-        $pesananBaru = Pesanan::where('status_pesanan', 'Menunggu Pembayaran')
+    // 3. Pesanan yang menunggu validasi pembayaran
+    $pesananBaru = Pesanan::with('pembeli')
+        ->where('status_pesanan', 'Menunggu Pembayaran')
         ->orderByDesc('id_pesanan')
         ->get();
 
-        // 2. Riwayat aktivitas yang sudah selesai diproses (read)
-        $pesananSelesai = Pesanan::where('status_pesanan', 'Diproses')
+    // 4. Laporan pembeli yang gagal login
+    $laporanLoginGagal = Pesanan::with(['pembeli', 'produk'])
+        ->where('status_pesanan', 'Diproses')
+        ->where('status_login', 'Gagal')
+        ->orderByDesc('updated_at')
+        ->get();
+
+    // 5. Pesanan yang masih menunggu konfirmasi login pembeli
+    $pesananSelesai = Pesanan::where('status_pesanan', 'Diproses')
+        ->where(function ($query) {
+            $query->whereNull('status_login')
+                ->orWhere('status_login', 'Menunggu');
+        })
         ->orderByDesc('id_pesanan')
         ->take(3)
         ->get();
 
-        $penjualTerverifikasi = User::where('role', 'penjual')
+    // 6. Penjual yang sudah terverifikasi
+    $penjualTerverifikasi = User::where('role', 'penjual')
         ->orderByDesc('id_user')
         ->take(3)
         ->get();
 
-        $totalNotif = $calonPenjual->count() + $produkPending->count() + $pesananBaru->count();
+    // 7. Pesanan yang menunggu transfer dana kepada penjual
+$pesananMenungguTransfer = Pesanan::with([
+    'pembeli',
+    'produk'
+])
+    ->where('status_pesanan', 'Selesai')
+    ->where('status_login', 'Berhasil')
+    ->whereIn('status_pencairan', [
+        'Menunggu Transfer',
+        'Sudah Transfer'
+    ])
+    ->orderByDesc('updated_at')
+    ->get();
 
-        return view('dashboard_admin.admin_notifikasi', compact(
+    // Ambil data rekening/e-wallet penjual berdasarkan produk
+    $idUserPenjual = $pesananMenungguTransfer
+        ->pluck('produk.id_penjual')
+        ->filter()
+        ->unique()
+        ->values();
+
+    $dataPencairanPenjual = Penjual::whereIn('id_user', $idUserPenjual)
+        ->get()
+        ->keyBy('id_user');
+
+    // Pasangkan data pencairan dengan setiap pesanan
+    foreach ($pesananMenungguTransfer as $pesanan) {
+        $idPenjual = $pesanan->produk->id_penjual ?? null;
+
+        $pesanan->dataPenjual = $dataPencairanPenjual->get($idPenjual);
+    }
+
+    // 8. Pesanan yang sudah dikonfirmasi diterima oleh penjual
+    $pesananSudahDiterima = Pesanan::with([
+        'pembeli',
+        'produk'
+    ])
+        ->where('status_pencairan', 'Sudah Diterima')
+        ->orderByDesc('updated_at')
+        ->get();
+
+// 9. Total notifikasi yang masih membutuhkan tindakan Admin
+$totalNotif = User::where('role', 'calon_penjual')->count()
+    + Produk::where('status', 'Menunggu Validasi')->count()
+    + Pesanan::where('status_pesanan', 'Menunggu Pembayaran')->count()
+    + Pesanan::where('status_pesanan', 'Diproses')
+        ->where('status_login', 'Gagal')
+        ->count()
+    + Pesanan::where('status_pesanan', 'Selesai')
+        ->where('status_login', 'Berhasil')
+        ->where('status_pencairan', 'Menunggu Transfer')
+        ->count();
+
+    return view('dashboard_admin.admin_notifikasi', compact(
         'calonPenjual',
         'produkPending',
         'pesananBaru',
+        'laporanLoginGagal',
         'pesananSelesai',
         'penjualTerverifikasi',
+        'pesananMenungguTransfer',
+        'pesananSudahDiterima',
         'totalNotif'
-        ));
+    ));
+}
+
+
+public function publicAdminSudahTransfer($id)
+{
+    $hasil = DB::transaction(function () use ($id) {
+
+        // Kunci pesanan agar tidak terjadi proses transfer ganda
+        $order = Pesanan::where('id_pesanan', $id)
+            ->lockForUpdate()
+            ->first();
+
+        if (!$order) {
+            return 'pesanan_tidak_ditemukan';
+        }
+
+        // Pastikan pembeli sudah berhasil login
+        if (
+            $order->status_pesanan !== 'Selesai' ||
+            $order->status_login !== 'Berhasil'
+        ) {
+            return 'login_belum_berhasil';
+        }
+
+        // Pastikan pencairan memang sedang menunggu transfer
+        if ($order->status_pencairan !== 'Menunggu Transfer') {
+            return 'status_pencairan_tidak_valid';
+        }
+
+        // Ambil data produk
+        $produk = Produk::where('id_akungame', $order->id_akungame)
+            ->lockForUpdate()
+            ->first();
+
+        if (!$produk) {
+            return 'produk_tidak_ditemukan';
+        }
+
+        // Ambil data rekening/e-wallet penjual
+        // id_penjual pada produk berisi id_user
+        $penjual = Penjual::where('id_user', $produk->id_penjual)
+            ->first();
+
+        if (!$penjual) {
+            return 'data_penjual_tidak_ditemukan';
+        }
+
+        // Pastikan informasi pencairan sudah lengkap
+        if (
+            empty($penjual->metode_pencairan) ||
+            empty($penjual->no_ewallet) ||
+            empty($penjual->nama_ewallet)
+        ) {
+            return 'data_pencairan_tidak_lengkap';
+        }
+
+        // Admin menyatakan transfer manual sudah dilakukan
+        $order->status_pencairan = 'Sudah Transfer';
+        $order->save();
+
+        return 'berhasil';
+    });
+
+    if ($hasil === 'pesanan_tidak_ditemukan') {
+        return back()->with('error', 'Pesanan tidak ditemukan.');
     }
+
+    if ($hasil === 'login_belum_berhasil') {
+        return back()->with('error', 'Pembeli belum berhasil login. Dana belum dapat dicairkan.');
+    }
+
+    if ($hasil === 'status_pencairan_tidak_valid') {
+        return back()->with('error', 'Pesanan sudah diproses atau belum memasuki tahap transfer.');
+    }
+
+    if ($hasil === 'produk_tidak_ditemukan') {
+        return back()->with('error', 'Data produk tidak ditemukan.');
+    }
+
+    if ($hasil === 'data_penjual_tidak_ditemukan') {
+        return back()->with('error', 'Data penjual tidak ditemukan.');
+    }
+
+    if ($hasil === 'data_pencairan_tidak_lengkap') {
+        return back()->with('error', 'Data rekening atau e-wallet penjual belum lengkap.');
+    }
+
+    return redirect('/admin/notifikasi')
+        ->with('success', 'Status transfer berhasil diperbarui. Penjual akan menerima notifikasi.');
+}
+
+
 }

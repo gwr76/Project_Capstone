@@ -19,24 +19,67 @@
     <!-- NAVBAR -->
     <header class="navbar">
 
-        <a href="pembeli.html" class="brand">
+        <a href="/pembeli/dashboard" class="brand">
             <img src="{{ asset('images/v341_395.png') }}" alt="NEXAKUN" />
         </a>
 
         <nav class="nav-links">
-            <a href="/index" class="active">Home</a>
+            <a href="/pembeli/dashboard" class="active">Home</a>
             <a href="#games">Games</a>
             <a href="/about">About</a>
             <a href="/contact">Contact</a>
         </nav>
 
-        <div class="nav-actions">
+<div class="nav-actions" style="position:relative;">
 
-            <button class="icon-button" id="notificationButton" aria-label="Notifikasi">
-                <svg viewBox="0 0 24 24">
-                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
-                </svg>
-            </button>
+
+<button type="button"
+    class="icon-button"
+    id="notificationButton"
+    aria-label="Notifikasi"
+    onclick="toggleNotifMenu(event)"
+    style="position:relative;">
+
+    <svg viewBox="0 0 24 24">
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
+    </svg>
+
+    <span id="notificationDot"
+        style="display:none; position:absolute; top:5px; right:5px;
+        width:9px; height:9px; background:#FF383C;
+        border:2px solid white; border-radius:50%;">
+    </span>
+</button>
+
+<!-- POPUP NOTIFIKASI -->
+<div class="notif-dropdown" id="notifDropdown"
+    role="region" aria-label="Notifikasi">
+
+    <div class="notif-header">
+        <svg class="notif-header-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+            <path d="M10 21h4"></path>
+        </svg>
+        <h3>Notifikasi</h3>
+    </div>
+
+    <div class="notif-list" id="notifList"
+        style="max-height:320px; overflow-y:auto;
+        overflow-x:hidden; scrollbar-width:thin;">
+
+        <div class="notif-item">
+            <p>Memuat notifikasi...</p>
+        </div>
+    </div>
+
+    <div class="notif-divider"></div>
+
+    <button type="button" class="notif-logout-btn"
+        onclick="logout(true)">
+        <span>Keluar</span>
+    </button>
+</div>
+
 
             <button class="icon-button" id="profileButton" aria-label="Profil">
                 <svg viewBox="0 0 24 24">
@@ -52,7 +95,6 @@
                 <a href="/penjual/daftar">Daftar Jadi Penjual</a>
                 <button id="logoutButton">Keluar</button>
             </div>
-
         </div>
     </header>
 
@@ -179,16 +221,28 @@
         const profileButton = document.getElementById("profileButton");
         const profileMenu = document.getElementById("profileMenu");
 
-        profileButton.addEventListener("click", function (event) {
-            event.stopPropagation();
-            profileMenu.classList.toggle("show");
-        });
+profileButton.addEventListener("click", function (event) {
+    event.stopPropagation();
 
-        document.addEventListener("click", function (event) {
-            if (!event.target.closest(".nav-actions")) {
-                profileMenu.classList.remove("show");
-            }
-        });
+    const notif = document.getElementById("notifDropdown");
+
+    if (notif) {
+        notif.classList.remove("show");
+    }
+
+    profileMenu.classList.toggle("show");
+});
+
+document.addEventListener("click", function (event) {
+    if (!event.target.closest(".nav-actions")) {
+        profileMenu.classList.remove("show");
+
+        const notif = document.getElementById("notifDropdown");
+        if (notif) {
+            notif.classList.remove("show");
+        }
+    }
+});
 
         // LOGOUT
         // LOGOUT
@@ -198,12 +252,163 @@ document.getElementById("logoutButton").addEventListener("click", async function
 
 });
 
-        // NOTIFIKASI LONCENG
-        document.getElementById("notificationButton").addEventListener("click", function () {
-            alert("Belum ada notifikasi baru.");
-        });
 
-        // PENCARIAN GAME
+
+// ======================================
+// NOTIFIKASI PEMBELI
+// Sama dengan halaman Pesanan Saya
+// ======================================
+
+function kunciNotifikasiDibaca() {
+    const user = ambilUser() || {};
+    const idUser = user.id_user || user.id || 'umum';
+
+    return 'nexakun_notif_dibaca_' + idUser;
+}
+
+function ambilNotifikasiDibaca() {
+    try {
+        return JSON.parse(
+            localStorage.getItem(kunciNotifikasiDibaca()) || '[]'
+        );
+    } catch (error) {
+        return [];
+    }
+}
+
+function simpanNotifikasiDibaca(data) {
+    localStorage.setItem(
+        kunciNotifikasiDibaca(),
+        JSON.stringify(data)
+    );
+}
+
+function kunciNotifikasi(item) {
+    return [
+        item.id_pesanan,
+        item.status_pesanan,
+        item.status_login,
+        new Date(item.tanggal).getTime()
+    ].join('-');
+}
+function esc(teks) {
+    const d = document.createElement('div');
+    d.textContent = teks ?? '';
+    return d.innerHTML;
+}
+
+async function muatNotifikasi(tandaiDibaca = false) {
+    const list = document.getElementById('notifList');
+    const dot = document.getElementById('notificationDot');
+
+    if (!list || !dot) return;
+
+    try {
+        const res = await apiAuth('/pesanan/notifikasi');
+        const hasil = await res.json();
+
+        if (!res.ok) {
+            list.innerHTML = `
+                <div class="notif-item">
+                    <p>Notifikasi tidak dapat dimuat.</p>
+                </div>`;
+            return;
+        }
+
+        const data = hasil.data || [];
+        const sudahDibaca = ambilNotifikasiDibaca();
+
+        if (data.length === 0) {
+            list.innerHTML = `
+                <div class="notif-item">
+                    <p>Belum ada notifikasi.</p>
+                </div>`;
+            dot.style.display = 'none';
+            return;
+        }
+
+        const belumDibaca = data.filter(item =>
+            !sudahDibaca.includes(kunciNotifikasi(item))
+        );
+
+        dot.style.display =
+            belumDibaca.length > 0 ? 'block' : 'none';
+
+        list.innerHTML = data.map(item => {
+            const kunci = kunciNotifikasi(item);
+            const belumBaca = !sudahDibaca.includes(kunci);
+
+            return `
+                <a href="/pembeli/pesanan"
+                    class="notif-item"
+                    style="
+                        display:block;
+                        text-decoration:none;
+                        color:inherit;
+                        padding:12px;
+                        border-bottom:1px solid rgba(255,255,255,.08);
+                        ${belumBaca ? 'background:rgba(47,171,38,.10);' : ''}
+                    ">
+
+                    <strong style="display:block; color:#FFFFFF;">
+                        ${esc(item.judul)}
+                        ${belumBaca
+                            ? '<span style="color:#FF383C;"> ●</span>'
+                            : ''}
+                    </strong>
+
+                    <p style="font-size:12px; margin-top:5px;">
+                        ${esc(item.pesan)}
+                    </p>
+
+                    <small style="font-size:11px; color:#999;">
+                        ${esc(item.kode)}
+                    </small>
+
+                </a>
+            `;
+        }).join('');
+
+        if (tandaiDibaca) {
+            simpanNotifikasiDibaca(
+                data.map(item => kunciNotifikasi(item))
+            );
+
+            dot.style.display = 'none';
+        }
+
+    } catch (error) {
+        list.innerHTML = `
+            <div class="notif-item">
+                <p>Gagal terhubung ke server.</p>
+            </div>`;
+    }
+}
+
+// Membuka dan menutup popup notifikasi.
+async function toggleNotifMenu(event) {
+    event.stopPropagation();
+
+    const notif = document.getElementById('notifDropdown');
+    const profile = document.getElementById('profileMenu');
+
+    if (profile) profile.classList.remove('show');
+
+    if (notif) {
+        notif.classList.toggle('show');
+
+        if (notif.classList.contains('show')) {
+            await muatNotifikasi(true);
+        }
+    }
+}
+
+// Muat notifikasi ketika Dashboard dibuka atau ditampilkan kembali.
+window.addEventListener('pageshow', function () {
+    if (typeof sudahLogin === 'function' && sudahLogin()) {
+        muatNotifikasi();
+    }
+});
         // PENCARIAN GAME
 document.getElementById("searchForm").addEventListener("submit", function (event) {
 

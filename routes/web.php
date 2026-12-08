@@ -25,6 +25,37 @@ Route::post('/auth/login', [AuthController::class, 'login'])->name('auth.login')
 Route::post('/auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
 
 // ========================================
+// LUPA PASSWORD
+// ========================================
+// ========================================
+// RESET PASSWORD NEXAKUN DENGAN OTP
+// ========================================
+
+Route::get('/lupa-password', function () {
+    return view('auth.verifikasi-riset-password');
+})->name('otp.password.request');
+
+Route::post('/lupa-password/kirim-otp', [
+    AuthController::class,
+    'kirimOtpResetPassword'
+])->name('otp.password.send');
+
+Route::post('/lupa-password/verifikasi-otp', [
+    AuthController::class,
+    'verifikasiOtpResetPassword'
+])->name('otp.password.verify');
+
+Route::get('/simpan-password-baru', [
+    AuthController::class,
+    'formSimpanPasswordBaru'
+])->name('otp.password.reset');
+
+Route::post('/simpan-password-baru', [
+    AuthController::class,
+    'simpanPasswordBaru'
+])->name('otp.password.update');
+
+// ========================================
 // PEMBELI
 // ========================================
 Route::get('/pembeli/profil', function () {
@@ -83,6 +114,9 @@ Route::prefix('penjual')
     Route::get('/notifikasi_penjual', [PenjualController::class, 'publicNotifikasiPenjual'])
     ->name('notifikasi');
 
+    Route::post('/pesanan/{id}/sudah-menerima', [PenjualController::class, 'publicPenjualSudahMenerima'])
+->name('pesanan.sudah-menerima');
+
     // Profil toko
     Route::get('/profile_penjual', [PenjualController::class, 'publicProfilePenjual'])
     ->name('profile');
@@ -111,10 +145,12 @@ Route::prefix('admin')
     Route::get('/pesanan', [AdminController::class, 'publicAdminPesanan']);
     Route::get('/pesanan/{id}', [AdminController::class, 'publicAdminDetailPesanan']);
     Route::post('/pesanan/{id}/status', [AdminController::class, 'publicAdminUpdateStatusPesanan']);
+    Route::post('/pesanan/{id}/izinkan-login-ulang', [AdminController::class, 'publicAdminIzinkanLoginUlang']);
     Route::delete('/pesanan/{id}', [AdminController::class, 'publicAdminHapusPesanan']);
 
     Route::get('/laporan', [AdminController::class, 'publicAdminLaporan']);
     Route::get('/notifikasi', [AdminController::class, 'publicAdminNotifikasi']);
+    Route::post('/pesanan/{id}/sudah-transfer', [AdminController::class, 'publicAdminSudahTransfer']);
 });
 
 // ========================================

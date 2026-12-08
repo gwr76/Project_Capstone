@@ -62,8 +62,12 @@
         <div class="modal-body">
 
             @if (session('success'))
-                <p class="footer-note">{{ session('success') }}</p>
-            @endif
+    <p class="footer-note">{{ session('success') }}</p>
+@endif
+
+@if (session('error'))
+    <p class="footer-note">{{ session('error') }}</p>
+@endif
 
             <div class="order-header">
                 <h1 class="order-title"><span class="text-blue">Detail</span> Pesanan</h1>
@@ -78,13 +82,15 @@
                         <small id="transactionId">ID Transaksi: {{ $orderId }}</small>
                     </div>
 
-                    @if ($statusPesanan === 'Selesai')
-                        <span class="status-badge badge-done" id="statusBadge">Selesai</span>
-                    @elseif ($statusPesanan === 'Dibatalkan')
-                        <span class="status-badge badge-rejected" id="statusBadge">Ditolak</span>
-                    @else
-                        <span class="status-badge badge-waiting" id="statusBadge">Menunggu Verifikasi</span>
-                    @endif
+@if ($statusPesanan === 'Selesai')
+    <span class="status-badge badge-done">Selesai</span>
+@elseif ($statusPesanan === 'Dibatalkan')
+    <span class="status-badge badge-rejected">Ditolak</span>
+@elseif ($statusPesanan === 'Diproses')
+    <span class="status-badge badge-waiting">Menunggu Pengiriman Akun</span>
+@else
+    <span class="status-badge badge-waiting">Menunggu Verifikasi</span>
+@endif
                 </div>
             </div>
 
@@ -172,31 +178,119 @@
                     </div>
                 </div>
             </section>
+            {{-- STATUS LOGIN PEMBELI --}}
+            @if ($statusPesanan === 'Diproses' || $statusPesanan === 'Selesai')
+                <section class="detail-section">
+                    <h2 class="section-heading">
+                        <span class="sec-icon">
+                            <i class="fa fa-user-check"></i>
+                        </span>
+                        Status Login Pembeli
+                    </h2>
 
-            <div class="order-footer">
-                @if ($statusPesanan === 'Selesai')
-                    <p class="footer-note" id="footerNote">
-                        Pembayaran sudah divalidasi. Data akun dikirim manual lewat email oleh Admin.
-                    </p>
-                @elseif ($statusPesanan === 'Dibatalkan')
-                    <p class="footer-note" id="footerNote">
-                        Pesanan telah ditolak atau dibatalkan.
-                    </p>
-                @else
-                    <p class="footer-note" id="footerNote">
-                        Pastikan semua informasi dan dokumen sudah diperiksa sebelum mengambil keputusan.
-                    </p>
+                    <div class="payment-box">
 
-                    <div class="action-row" id="actionButtons">
-                        <button type="button" class="btn-send" onclick="openConfirmModal('selesai')">
-                            <i class="fa fa-check"></i> Kirim Akun
-                        </button>
-                        <button type="button" class="btn-reject" onclick="openConfirmModal('ditolak')">
-                            <i class="fa fa-times"></i> Tolak
-                        </button>
+                        @if ($order->status_login === 'Gagal')
+
+                            <div>
+                                <strong style="color: #dc2626;">
+                                    <i class="fa fa-circle-exclamation"></i>
+                                    Pembeli Melaporkan Login Gagal
+                                </strong>
+
+                                <p>
+                                    Pembeli mengalami kendala ketika mencoba
+                                    masuk ke akun game.
+                                </p>
+
+                                <form method="POST"
+                                    action="{{ url('/admin/pesanan/' . $order->id_pesanan . '/izinkan-login-ulang') }}"
+                                    style="margin-top: 15px;">
+
+                                    @csrf
+
+                                    <button type="submit" class="btn-send">
+                                        <i class="fa fa-rotate-right"></i>
+                                        Izinkan Login Ulang
+                                    </button>
+
+                                </form>
+                            </div>
+
+                        @elseif ($order->status_login === 'Berhasil')
+
+                            <strong style="color: #16a34a;">
+                                <i class="fa fa-circle-check"></i>
+                                Pembeli Berhasil Login
+                            </strong>
+
+                        @else
+
+                            <strong>
+                                <i class="fa fa-clock"></i>
+                                Menunggu Konfirmasi Login Pembeli
+                            </strong>
+
+                        @endif
+
                     </div>
-                @endif
-            </div>
+                </section>
+            @endif
+            <div class="order-footer">
+
+    @if ($statusPesanan === 'Selesai')
+
+        <p class="footer-note">
+            Pembeli telah mengonfirmasi bahwa akun berhasil digunakan.
+            Pesanan telah selesai.
+        </p>
+
+    @elseif ($statusPesanan === 'Dibatalkan')
+
+        <p class="footer-note">
+            Pesanan telah ditolak atau dibatalkan.
+        </p>
+
+    @elseif ($statusPesanan === 'Diproses')
+
+        @if ($order->status_login === 'Gagal')
+            <p class="footer-note">
+                Pembeli melaporkan bahwa login akun gagal.
+                Silakan tindak lanjuti kendala sebelum mengizinkan
+                percobaan login kembali.
+            </p>
+        @else
+            <p class="footer-note">
+                Pembayaran sudah divalidasi.
+                Pembeli sedang mencoba login ke akun.
+            </p>
+        @endif
+
+    @else
+
+        <p class="footer-note">
+            Pastikan semua informasi dan bukti pembayaran sudah diperiksa.
+        </p>
+
+        <div class="action-row" id="actionButtons">
+
+            <button type="button" class="btn-send"
+                onclick="openConfirmModal('validasi')">
+                <i class="fa fa-check"></i>
+                Validasi Pembayaran
+            </button>
+
+            <button type="button" class="btn-reject"
+                onclick="openConfirmModal('ditolak')">
+                <i class="fa fa-times"></i>
+                Tolak
+            </button>
+
+        </div>
+
+    @endif
+
+</div>
 
         </div>
 
@@ -234,17 +328,17 @@
 
             decisionInput.value = decision;
 
-            if (decision === 'selesai') {
-                titleEl.textContent = 'Konfirmasi Pengiriman';
-                textEl.textContent = 'Pembayaran valid. Tandai selesai dan kirim akun ke pembeli?';
-                okBtn.textContent = 'Oke';
-                okBtn.classList.remove('reject-mode');
-            } else {
-                titleEl.textContent = 'Konfirmasi Penolakan';
-                textEl.textContent = 'Tolak pesanan ini? Produk akan tersedia kembali.';
-                okBtn.textContent = 'Tolak';
-                okBtn.classList.add('reject-mode');
-            }
+if (decision === 'validasi') {
+    titleEl.textContent = 'Konfirmasi Validasi Pembayaran';
+    textEl.textContent = 'Apakah bukti pembayaran sudah benar dan ingin memvalidasi pembayaran ini?';
+    okBtn.textContent = 'Validasi';
+    okBtn.classList.remove('reject-mode');
+} else {
+    titleEl.textContent = 'Konfirmasi Penolakan';
+    textEl.textContent = 'Tolak pembayaran ini? Produk akan tersedia kembali di katalog.';
+    okBtn.textContent = 'Tolak';
+    okBtn.classList.add('reject-mode');
+}
 
             document.getElementById('confirmOverlay').classList.add('active');
         }

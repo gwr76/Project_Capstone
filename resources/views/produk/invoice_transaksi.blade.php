@@ -29,7 +29,7 @@
 @endphp
 
     <header class="invoice-navbar">
-        <a href="/index" class="invoice-brand">
+        <a href="/pembeli/dashboard" class="invoice-brand">
             <img src="{{ asset('images/v341_395.png') }}" alt="NEXAKUN">
         </a>
     </header>

@@ -17,7 +17,7 @@
 
     <!-- Navbar -->
     <header class="reg-navbar">
-        <a href="/index">
+        <a href="/pembeli/dashboard">
             <img src="{{ asset('images/v341_395.png') }}" alt="NEXAKUN" class="nav-logo">
         </a>
         <div class="nav-steps">
@@ -104,7 +104,7 @@
                     </div>
 
                     <div class="form-actions">
-                        <a href="/index" class="btn-back"><i class="fa fa-arrow-left"></i> Kembali</a>
+                        <a href="/pembeli/dashboard" class="btn-back"><i class="fa fa-arrow-left"></i> Kembali</a>
                         <button type="button" class="btn-next" onclick="nextStep(1)">
                             Lanjut <i class="fa fa-arrow-right"></i>
                         </button>
