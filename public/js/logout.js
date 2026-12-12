@@ -1,6 +1,3 @@
-// Dipakai di halaman admin & penjual (yang tidak memuat auth.js).
-// Mengubah semua tombol ".logout-link" menjadi logout sungguhan:
-// matikan session + token di server, bersihkan localStorage, lalu ke /index.
 document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll(".logout-link").forEach(function (link) {
         link.addEventListener("click", async function (event) {

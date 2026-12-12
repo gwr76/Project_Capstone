@@ -1,6 +1,3 @@
-// ===============================
-// ELEMENT REGISTER
-// ===============================
 const registerOverlay = document.getElementById("registerOverlay");
 const openRegister = document.getElementById("openRegister");
 const closeRegister = document.getElementById("closeRegister");
@@ -19,9 +16,6 @@ const openRegisterFromLogin = document.getElementById("openRegisterFromLogin");
 
 const registerLoginOverlay = document.getElementById("loginOverlay");
 
-// ===============================
-// BUKA DAN TUTUP REGISTER
-// ===============================
 function showRegister() {
     if (registerOverlay) {
         registerOverlay.classList.add("active");
@@ -56,9 +50,6 @@ if (registerOverlay) {
     });
 }
 
-// ===============================
-// TAMPILKAN PASSWORD
-// ===============================
 if (toggleRegisterPassword && registerPassword) {
     toggleRegisterPassword.addEventListener("click", function () {
         if (registerPassword.type === "password") {
@@ -71,9 +62,6 @@ if (toggleRegisterPassword && registerPassword) {
     });
 }
 
-// ===============================
-// PINDAH REGISTER KE LOGIN
-// ===============================
 if (loginFromRegister) {
     loginFromRegister.addEventListener("click", function (event) {
         event.preventDefault();
@@ -87,9 +75,6 @@ if (loginFromRegister) {
     });
 }
 
-// ===============================
-// PINDAH LOGIN KE REGISTER
-// ===============================
 if (openRegisterFromLogin) {
     openRegisterFromLogin.addEventListener("click", function (event) {
         event.preventDefault();
@@ -103,9 +88,6 @@ if (openRegisterFromLogin) {
     });
 }
 
-// ===============================
-// PROSES REGISTER (terhubung ke API)
-// ===============================
 if (registerForm) {
     registerForm.addEventListener("submit", async function (event) {
         event.preventDefault();
@@ -136,12 +118,10 @@ if (registerForm) {
             const { ok, data } = await apiPost("/register", { email, password });
 
             if (!ok) {
-                alert(pesanError(data)); // contoh: "The email has already been taken."
+                alert(pesanError(data));
                 return;
             }
 
-            // Register tidak otomatis login: user diarahkan login manual.
-            // Token dari response sengaja tidak disimpan.
             localStorage.setItem("emailBaruDaftar", email);
             registerForm.reset();
             hideRegister();
@@ -159,19 +139,15 @@ if (registerForm) {
     });
 }
 
-// ===============================
-// SETELAH REGISTER: KE HALAMAN INDEX + BUKA LOGIN
-// ===============================
 function bukaLoginSetelahRegister() {
     if (successOverlay) successOverlay.classList.remove("active");
 
-    // isi email otomatis di form login supaya user tinggal masukkan password
     const emailBaru = localStorage.getItem("emailBaruDaftar");
     const inputEmailLogin = document.querySelector(".email-input");
     if (emailBaru && inputEmailLogin) inputEmailLogin.value = emailBaru;
     localStorage.removeItem("emailBaruDaftar");
 
-    showLogin(); // fungsi dari login.js
+    showLogin();
     document.querySelector(".password-input")?.focus();
 }
 
@@ -179,9 +155,6 @@ if (continueDashboard) {
     continueDashboard.addEventListener("click", bukaLoginSetelahRegister);
 }
 
-// ===============================
-// TOMBOL ESCAPE
-// ===============================
 document.addEventListener("keydown", function (event) {
     if (event.key === "Escape") {
         hideRegister();

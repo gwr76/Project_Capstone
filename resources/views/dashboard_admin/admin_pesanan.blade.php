@@ -15,7 +15,6 @@
 
         <div class="admin-layout">
 
-            <!-- ── HEADER ── -->
             <header class="admin-header">
                 <a href="/admin/dashboard" class="brand">
                     <img src="{{ asset('images/v341_395.png') }}" alt="NEXAKUN">
@@ -35,31 +34,26 @@
             <aside class="admin-sidebar">
                 <nav class="sidebar-menu">
 
-                    <!-- DASHBOARD -->
                     <a href="/admin/dashboard" class="menu-link">
                         <i class="fa-solid fa-house"></i>
                         <span>Dashboard</span>
                     </a>
 
-                    <!-- KELOLA PRODUK -->
                     <a href="/admin/produk" class="menu-link">
                         <i class="fa-solid fa-gamepad"></i>
                         <span>Kelola Produk</span>
                     </a>
 
-                    <!-- KELOLA AKUN -->
                     <a href="/admin/user" class="menu-link">
                         <i class="fa-solid fa-users"></i>
                         <span>Kelola Akun</span>
                     </a>
 
-                    <!-- LAPORAN -->
                     <a href="/admin/laporan" class="menu-link">
                         <i class="fa-solid fa-chart-column"></i>
                         <span>Laporan</span>
                     </a>
 
-                    <!-- PESANAN (ACTIVE) -->
                     <a href="/admin/pesanan" class="menu-link active">
                         <i class="fa-solid fa-receipt"></i>
                         <span>Pesanan</span>
@@ -67,18 +61,14 @@
 
                 </nav>
 
-                <!-- LOGOUT -->
                 <a href="/index" class="logout-link sidebar-logout">
                     <i class="fa-solid fa-right-from-bracket"></i>
                     <span>Keluar</span>
                 </a>
             </aside>
 
-
-            <!-- ── MAIN ── -->
             <main class="admin-main">
 
-                <!-- Page heading -->
                 <div class="page-heading">
                     <div>
                         <h1 class="page-title">Kelola <span>Pesanan</span>
@@ -87,7 +77,6 @@
                     </div>
                 </div>
 
-                <!-- Filter + Search -->
                 <div class="toolbar">
                     <div class="search-box">
                         <i class="fa fa-search"></i>
@@ -102,7 +91,6 @@
                     </div>
                 </div>
 
-                <!-- Order Table -->
                 <div class="table-card">
                     <table class="orders-table" id="ordersTable">
                         <thead>
@@ -195,15 +183,12 @@
                     </table>
                 </div>
 
-                <!-- FOOTER -->
                 <footer id="contact">
                     © 2026 NEXAKUN. Platform jual beli akun game.
                 </footer>
 
             </main>
         </div>
-
-        <!-- MODAL KONFIRMASI HAPUS PESANAN -->
         <div class="delete-modal-overlay" id="deleteModalOverlay" onclick="closeDeleteModal()">
             <form method="POST" id="deleteOrderForm" action="" class="delete-modal-card" onclick="event.stopPropagation()">
                 @csrf

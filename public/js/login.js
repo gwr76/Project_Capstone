@@ -1,6 +1,3 @@
-// ===============================
-// ELEMENT LOGIN
-// ===============================
 const loginOverlay = document.getElementById("loginOverlay");
 const loginModal = document.getElementById("loginModal");
 
@@ -11,9 +8,6 @@ const backHome = document.getElementById("backHome");
 const loginForm = document.getElementById("loginForm");
 const forgotPassword = document.querySelector(".forgot-password-link");
 
-// ===============================
-// BUKA DAN TUTUP LOGIN
-// ===============================
 function showLogin() {
     if (loginOverlay) {
         loginOverlay.classList.add("active");
@@ -48,10 +42,6 @@ if (loginOverlay) {
     });
 }
 
-
-// ===============================
-// PROSES LOGIN (terhubung ke API)
-// ===============================
 if (loginForm) {
     loginForm.addEventListener("submit", async function (event) {
         event.preventDefault();
@@ -86,9 +76,6 @@ if (loginForm) {
     });
 }
 
-// ===============================
-// LUPA PASSWORD (PINDAH HALAMAN)
-// ===============================
 if (forgotPassword) {
     forgotPassword.addEventListener("click", function (event) {
         event.preventDefault();
@@ -96,9 +83,6 @@ if (forgotPassword) {
     });
 }
 
-// ===============================
-// TOMBOL ESCAPE
-// ===============================
 document.addEventListener("keydown", function (event) {
     if (event.key === "Escape") {
         hideLogin();

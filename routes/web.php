@@ -159,4 +159,12 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+Route::get('/verifikasi-riset-password', function () {
+    return view('verifikasi-riset-password');
+})->name('password.verify.notice');
+
+Route::get('/verifikasi-riset-password.html', function () {
+    return redirect('/verifikasi-riset-password');
+});
+
 require __DIR__ . '/auth.php';

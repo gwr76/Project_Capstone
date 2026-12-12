@@ -26,19 +26,6 @@ class AdminController extends Controller {
         ], 200);
     }
 
-    // public function publicAdminSetujuiPenjual($id) {
-    //     $penjual = Penjual::where('id_penjual', $id)->firstOrFail();
-
-    //     DB::transaction(function () use ($penjual) {
-    //         $penjual->status_pengajuan = 'Disetujui';
-    //         $penjual->save();
-
-    //         User::where('id_user', $penjual->id_user)->update(['role' => 'penjual']);
-    //     });
-
-    //     return redirect('/admin/user?tab=validasi')->with('success', 'Pengajuan penjual berhasil disetujui.');
-    // }
-
     public function publicAdminSetujuiPenjual($id) {
         $penjual = Penjual::where('id_penjual', $id)->firstOrFail();
 
@@ -197,44 +184,7 @@ class AdminController extends Controller {
         ));
     }
 
-    // public function publicAdminSetujuiPenjual($id) {
-    //     // Bisa menerima id_penjual (dari tb_penjual) maupun id_user (jika calon_penjual di tb_user)
-    //     $penjual = Penjual::where('id_penjual', $id)->first();
 
-    //     if ($penjual) {
-    //         $penjual->status_pengajuan = 'Disetujui';
-    //         $penjual->save();
-
-    //         if (!empty($penjual->id_user)) {
-    //             $user = User::where('id_user', $penjual->id_user)->first();
-    //             if ($user) {
-    //                 $user->role = 'penjual';
-    //                 $user->save();
-    //             }
-    //         }
-    //     } else {
-    //         $user       = User::where('id_user', $id)->firstOrFail();
-    //         $user->role = 'penjual';
-    //         $user->save();
-    //     }
-
-    //     return redirect('/admin/user?tab=validasi')->with('success', 'Pengajuan penjual berhasil disetujui.');
-    // }
-
-    // public function publicAdminRejectPenjual($id) {
-    //     $penjual = Penjual::where('id_penjual', $id)->first();
-
-    //     if ($penjual) {
-    //         $penjual->status_pengajuan = 'Ditolak';
-    //         $penjual->save();
-    //     } else {
-    //         $user       = User::where('id_user', $id)->firstOrFail();
-    //         $user->role = 'pembeli';
-    //         $user->save();
-    //     }
-
-    //     return redirect('/admin/user?tab=validasi')->with('success', 'Pengajuan penjual berhasil ditolak.');
-    // }
     public function publicAdminHapusUser($id) {
         $user = User::where('id_user', $id)->firstOrFail();
         $user->delete();

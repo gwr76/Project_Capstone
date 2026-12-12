@@ -1,135 +1,118 @@
 <!DOCTYPE html>
 <html lang="id">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}" />
-    <title>NEXAKUN - Notifikasi Admin</title>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="csrf-token" content="{{ csrf_token() }}" />
+        <title>NEXAKUN - Notifikasi Admin</title>
 
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css?family=Gurajada&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css?family=Funnel+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css?family=42dot+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css?family=Gurajada&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css?family=Funnel+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css?family=42dot+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
 
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+        <!-- CSS -->
+        <link rel="stylesheet" href="{{ asset('css/admin_notifikasi.css') }}" />
+    </head>
 
-    <!-- CSS -->
-    <link rel="stylesheet" href="{{ asset('css/admin_notifikasi.css') }}" />
-</head>
-
-<body>
-    @php
+    <body>
+        @php
         $calonPenjual = $calonPenjual ?? collect();
         $produkPending = $produkPending ?? collect();
         $pesananBaru = $pesananBaru ?? collect();
         $pesananSelesai = $pesananSelesai ?? collect();
         $penjualTerverifikasi = $penjualTerverifikasi ?? collect();
         $totalNotif = $totalNotif ?? ($calonPenjual->count() + $produkPending->count() + $pesananBaru->count());
-    @endphp
+        @endphp
 
-    <div class="admin-layout">
+        <div class="admin-layout">
 
-        <!-- ==========================================
-             HEADER
-             ========================================== -->
-        <header class="admin-header">
-            <a href="/admin/dashboard" class="brand">
-                <img src="{{ asset('images/v341_395.png') }}" alt="NEXAKUN">
-            </a>
+            <!-- HEADER -->
+            <header class="admin-header">
+                <a href="/admin/dashboard" class="brand">
+                    <img src="{{ asset('images/v341_395.png') }}" alt="NEXAKUN">
+                </a>
 
-            <a href="/admin/notifikasi" class="notification-button" aria-label="Notifikasi">
-                <i class="fa-solid fa-bell"></i>
-                @if ($totalNotif > 0)
+                <a href="/admin/notifikasi" class="notification-button" aria-label="Notifikasi">
+                    <i class="fa-solid fa-bell"></i>
+                    @if ($totalNotif > 0)
                     <span class="notification-count" id="notifBadge">{{ $totalNotif }}</span>
-                @endif
-            </a>
-        </header>
-
-
-        <!-- ==========================================
-             SIDEBAR
-             ========================================== -->
-        <aside class="admin-sidebar">
-            <nav class="sidebar-menu">
-                <!-- DASHBOARD -->
-                <a href="/admin/dashboard" class="menu-link">
-                    <i class="fa-solid fa-house"></i>
-                    <span>Dashboard</span>
+                    @endif
                 </a>
+            </header>
 
-                <!-- KELOLA PRODUK -->
-                <a href="/admin/produk" class="menu-link">
-                    <i class="fa-solid fa-gamepad"></i>
-                    <span>Kelola Produk</span>
+
+            <!-- SIDEBAR -->
+            <aside class="admin-sidebar">
+                <nav class="sidebar-menu">
+                    <!-- DASHBOARD -->
+                    <a href="/admin/dashboard" class="menu-link">
+                        <i class="fa-solid fa-house"></i>
+                        <span>Dashboard</span>
+                    </a>
+
+                    <a href="/admin/produk" class="menu-link">
+                        <i class="fa-solid fa-gamepad"></i>
+                        <span>Kelola Produk</span>
+                    </a>
+
+                    <a href="/admin/user" class="menu-link">
+                        <i class="fa-solid fa-users"></i>
+                        <span>Kelola Akun</span>
+                    </a>
+
+                    <a href="/admin/laporan" class="menu-link">
+                        <i class="fa-solid fa-chart-column"></i>
+                        <span>Laporan</span>
+                    </a>
+
+                    <a href="/admin/pesanan" class="menu-link">
+                        <i class="fa-solid fa-receipt"></i>
+                        <span>Pesanan</span>
+                    </a>
+                </nav>
+
+                <a href="/index" class="logout-link sidebar-logout">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Keluar</span>
                 </a>
+            </aside>
 
-                <!-- KELOLA AKUN -->
-                <a href="/admin/user" class="menu-link">
-                    <i class="fa-solid fa-users"></i>
-                    <span>Kelola Akun</span>
-                </a>
+            <main class="admin-content">
 
-                <!-- LAPORAN -->
-                <a href="/admin/laporan" class="menu-link">
-                    <i class="fa-solid fa-chart-column"></i>
-                    <span>Laporan</span>
-                </a>
-
-                <!-- PESANAN -->
-                <a href="/admin/pesanan" class="menu-link">
-                    <i class="fa-solid fa-receipt"></i>
-                    <span>Pesanan</span>
-                </a>
-            </nav>
-
-            <!-- LOGOUT -->
-            <a href="/index" class="logout-link sidebar-logout">
-                <i class="fa-solid fa-right-from-bracket"></i>
-                <span>Keluar</span>
-            </a>
-        </aside>
+                <!-- PAGE HEADING -->
+                <section class="page-heading">
+                    <h1>Notifikasi Sistem</h1>
+                    <p>
+                        Pantau pengajuan validasi penjual, verifikasi pembayaran transaksi pesanan baru, dan aktivitas penting marketplace NEXAKUN secara langsung.
+                    </p>
+                </section>
 
 
-        <!-- ==========================================
-             MAIN CONTENT
-             ========================================== -->
-        <main class="admin-content">
+                <!-- NOTIFICATION PANEL -->
+                <section class="notif-panel">
 
-            <!-- PAGE HEADING -->
-            <section class="page-heading">
-                <h1>Notifikasi Sistem</h1>
-                <p>
-                    Pantau pengajuan validasi penjual, verifikasi pembayaran transaksi pesanan baru, dan aktivitas penting marketplace NEXAKUN secara langsung.
-                </p>
-            </section>
+                    <div class="notif-toolbar">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <i class="fa-solid fa-bell" style="color: var(--blue); font-size: 18px;"></i>
+                            <span style="font-size: 14px; font-weight: 700; color: #ffffff;">Daftar Pemberitahuan</span>
+                        </div>
 
-
-            <!-- NOTIFICATION PANEL -->
-            <section class="notif-panel">
-
-                <div class="notif-toolbar">
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <i class="fa-solid fa-bell" style="color: var(--blue); font-size: 18px;"></i>
-                        <span style="font-size: 14px; font-weight: 700; color: #ffffff;">Daftar Pemberitahuan</span>
+                        <div class="notif-actions">
+                            <button type="button" class="btn-read-all" onclick="markAllAsRead()">
+                                <i class="fa-solid fa-check-double"></i> Tandai Semua Dibaca
+                            </button>
+                        </div>
                     </div>
 
-                    <div class="notif-actions">
-                        <button type="button" class="btn-read-all" onclick="markAllAsRead()">
-                            <i class="fa-solid fa-check-double"></i> Tandai Semua Dibaca
-                        </button>
-                    </div>
-                </div>
+                    <div class="notif-list">
 
-                <!-- NOTIFICATION LIST -->
-                <div class="notif-list">
-
-                    {{-- 1. PENGAJUAN VALIDASI PENJUAL BARU (UNREAD) --}}
-                    @foreach ($calonPenjual as $calon)
+                        {{-- 1. PENGAJUAN VALIDASI PENJUAL BARU (UNREAD) --}}
+                        @foreach ($calonPenjual as $calon)
                         @php
-                            $namaCalon = $calon->nama ?? $calon->name ?? ('User #' . $calon->id_user);
-                            $waktuCalon = $calon->created_at ? $calon->created_at->diffForHumans() : 'Baru saja';
+                        $namaCalon = $calon->nama ?? $calon->name ?? ('User #' . $calon->id_user);
+                        $waktuCalon = $calon->created_at ? $calon->created_at->diffForHumans() : 'Baru saja';
                         @endphp
                         <a href="/admin/user?tab=validasi" class="notif-item unread">
                             <div class="notif-icon validation">
@@ -146,15 +129,15 @@
                                 <span class="notif-time">{{ $waktuCalon }}</span>
                             </div>
                         </a>
-                    @endforeach
+                        @endforeach
 
-                    {{-- 2. PRODUK BARU MENUNGGU VALIDASI (UNREAD) --}}
-                    @foreach ($produkPending as $prod)
+                        {{-- 2. PRODUK BARU MENUNGGU VALIDASI (UNREAD) --}}
+                        @foreach ($produkPending as $prod)
                         @php
-                            $judulProd = $prod->nama_produk ?? $prod->judul ?? ('Akun Game #' . $prod->id_akungame);
-                            $penjualProd = $prod->penjual->nama ?? 'Penjual NEXAKUN';
-                            $gameProd = $prod->kategori->nama_game ?? 'Game';
-                            $waktuProd = $prod->created_at ? $prod->created_at->diffForHumans() : 'Baru saja';
+                        $judulProd = $prod->nama_produk ?? $prod->judul ?? ('Akun Game #' . $prod->id_akungame);
+                        $penjualProd = $prod->penjual->nama ?? 'Penjual NEXAKUN';
+                        $gameProd = $prod->kategori->nama_game ?? 'Game';
+                        $waktuProd = $prod->created_at ? $prod->created_at->diffForHumans() : 'Baru saja';
                         @endphp
                         <a href="/admin/produk" class="notif-item unread">
                             <div class="notif-icon validation">
@@ -171,18 +154,18 @@
                                 <span class="notif-time">{{ $waktuProd }}</span>
                             </div>
                         </a>
-                    @endforeach
+                        @endforeach
 
-                    {{-- 3. PESANAN BARU MENUNGGU VERIFIKASI (UNREAD) --}}
-                    @foreach ($pesananBaru as $order)
+                        {{-- 3. PESANAN BARU MENUNGGU VERIFIKASI (UNREAD) --}}
+                        @foreach ($pesananBaru as $order)
                         @php
-                            $kodeTrx = 'TRX' . str_pad($order->id_pesanan, 3, '0', STR_PAD_LEFT);
-                            $pembeli = \App\Models\User::where('id_user', $order->id_pembeli)->first();
-                            $produkOrder = \App\Models\Produk::where('id_akungame', $order->id_akungame)->first();
-                            $namaPembeli = $pembeli->nama ?? $pembeli->name ?? ('User #' . $order->id_pembeli);
-                            $namaProduk = $produkOrder->nama_produk ?? $produkOrder->judul ?? ('Akun Game #' . $order->id_akungame);
-                            $nominal = 'Rp ' . number_format((float) $order->total_harga, 0, ',', '.');
-                            $waktuOrder = $order->created_at ? $order->created_at->diffForHumans() : 'Baru saja';
+                        $kodeTrx = 'TRX' . str_pad($order->id_pesanan, 3, '0', STR_PAD_LEFT);
+                        $pembeli = \App\Models\User::where('id_user', $order->id_pembeli)->first();
+                        $produkOrder = \App\Models\Produk::where('id_akungame', $order->id_akungame)->first();
+                        $namaPembeli = $pembeli->nama ?? $pembeli->name ?? ('User #' . $order->id_pembeli);
+                        $namaProduk = $produkOrder->nama_produk ?? $produkOrder->judul ?? ('Akun Game #' . $order->id_akungame);
+                        $nominal = 'Rp ' . number_format((float) $order->total_harga, 0, ',', '.');
+                        $waktuOrder = $order->created_at ? $order->created_at->diffForHumans() : 'Baru saja';
                         @endphp
                         <a href="{{ url('/admin/pesanan/' . $order->id_pesanan) }}" class="notif-item unread">
                             <div class="notif-icon order">
@@ -199,15 +182,15 @@
                                 <span class="notif-time">{{ $waktuOrder }}</span>
                             </div>
                         </a>
-                    @endforeach
+                        @endforeach
 
-                    {{-- 4. RIWAYAT PESANAN SELESAI (SUDAH DIBACA) --}}
-                    @foreach ($pesananSelesai as $doneOrder)
+                        {{-- 4. RIWAYAT PESANAN SELESAI (SUDAH DIBACA) --}}
+                        @foreach ($pesananSelesai as $doneOrder)
                         @php
-                            $kodeDone = 'TRX' . str_pad($doneOrder->id_pesanan, 3, '0', STR_PAD_LEFT);
-                            $produkDone = \App\Models\Produk::where('id_akungame', $doneOrder->id_akungame)->first();
-                            $namaProdukDone = $produkDone->nama_produk ?? $produkDone->judul ?? ('Akun Game #' . $doneOrder->id_akungame);
-                            $waktuDone = $doneOrder->updated_at ? $doneOrder->updated_at->diffForHumans() : 'Selesai';
+                        $kodeDone = 'TRX' . str_pad($doneOrder->id_pesanan, 3, '0', STR_PAD_LEFT);
+                        $produkDone = \App\Models\Produk::where('id_akungame', $doneOrder->id_akungame)->first();
+                        $namaProdukDone = $produkDone->nama_produk ?? $produkDone->judul ?? ('Akun Game #' . $doneOrder->id_akungame);
+                        $waktuDone = $doneOrder->updated_at ? $doneOrder->updated_at->diffForHumans() : 'Selesai';
                         @endphp
                         <a href="{{ url('/admin/pesanan/' . $doneOrder->id_pesanan) }}" class="notif-item">
                             <div class="notif-icon success">
@@ -223,13 +206,13 @@
                                 <span class="notif-time">{{ $waktuDone }}</span>
                             </div>
                         </a>
-                    @endforeach
+                        @endforeach
 
-                    {{-- 5. RIWAYAT PENJUAL TERVERIFIKASI (SUDAH DIBACA) --}}
-                    @foreach ($penjualTerverifikasi as $seller)
+                        {{-- 5. RIWAYAT PENJUAL TERVERIFIKASI (SUDAH DIBACA) --}}
+                        @foreach ($penjualTerverifikasi as $seller)
                         @php
-                            $namaSeller = $seller->nama ?? $seller->name ?? ('User #' . $seller->id_user);
-                            $waktuSeller = $seller->updated_at ? $seller->updated_at->diffForHumans() : 'Terverifikasi';
+                        $namaSeller = $seller->nama ?? $seller->name ?? ('User #' . $seller->id_user);
+                        $waktuSeller = $seller->updated_at ? $seller->updated_at->diffForHumans() : 'Terverifikasi';
                         @endphp
                         <a href="/admin/user" class="notif-item">
                             <div class="notif-icon success">
@@ -245,16 +228,16 @@
                                 <span class="notif-time">{{ $waktuSeller }}</span>
                             </div>
                         </a>
-                    @endforeach
+                        @endforeach
 
-                    {{-- JIKA SEMUA KOSONG --}}
-                    @if (
+                        {{-- JIKA SEMUA KOSONG --}}
+                        @if (
                         $calonPenjual->isEmpty() &&
                         $produkPending->isEmpty() &&
                         $pesananBaru->isEmpty() &&
                         $pesananSelesai->isEmpty() &&
                         $penjualTerverifikasi->isEmpty()
-                    )
+                        )
                         <div class="notif-item">
                             <div class="notif-icon success">
                                 <i class="fa-solid fa-bell-slash"></i>
@@ -268,40 +251,38 @@
                                 </p>
                             </div>
                         </div>
-                    @endif
+                        @endif
 
-                </div>
+                    </div>
 
-            </section>
+                </section>
 
-        </main>
+            </main>
 
-    </div>
+        </div>
 
+        <!-- javascript -->
+        <script>
+            function markAllAsRead() {
+                const unreadItems = document.querySelectorAll(".notif-item.unread");
+                unreadItems.forEach(item => {
+                    item.classList.remove("unread");
+                    const dot = item.querySelector(".unread-dot");
+                    if (dot) dot.remove();
+                });
 
-    <!-- JAVASCRIPT -->
-    <script>
-        function markAllAsRead() {
-            const unreadItems = document.querySelectorAll(".notif-item.unread");
-            unreadItems.forEach(item => {
-                item.classList.remove("unread");
-                const dot = item.querySelector(".unread-dot");
-                if (dot) dot.remove();
-            });
-
-            const badge = document.getElementById("notifBadge");
-            if (badge) {
-                badge.style.display = "none";
+                const badge = document.getElementById("notifBadge");
+                if (badge) {
+                    badge.style.display = "none";
+                }
             }
-        }
-    </script>
+        </script>
 
 
-    <!-- FOOTER -->
-    <footer id="contact">
-        © 2026 NEXAKUN. Platform jual beli akun game.
-    </footer>
-    <script src="{{ asset('js/logout-link.js') }}"></script>
-</body>
+        <footer id="contact">
+            © 2026 NEXAKUN. Platform jual beli akun game.
+        </footer>
+        <script src="{{ asset('js/logout-link.js') }}"></script>
+    </body>
 
 </html>
