@@ -1,10 +1,4 @@
-// ===============================
-// HELPER AUTH (dipakai login.js & register.js)
-// Harus dimuat SEBELUM login.js dan register.js
-// ===============================
 const API_URL = "/api/v3";
-
-// Tujuan setelah login berdasarkan role (sesuai routes/web.php)
 const HALAMAN_ROLE = {
     admin: "/admin/dashboard",
     penjual: "/penjual/dashboard",
@@ -25,13 +19,11 @@ async function apiPost(path, body) {
     let data = {};
     try {
         data = await res.json();
-    } catch (e) {}
+    } catch (e) { }
 
     return { ok: res.ok, status: res.status, data };
 }
 
-// Login lewat route web (/auth/login): membuat session + token sekaligus.
-// Wajib kirim CSRF token dari <meta name="csrf-token"> di halaman.
 async function apiLogin(body) {
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content || "";
     const res = await fetch("/auth/login", {
@@ -47,9 +39,8 @@ async function apiLogin(body) {
     let data = {};
     try {
         data = await res.json();
-    } catch (e) {}
+    } catch (e) { }
 
-    // 419 = CSRF/session kedaluwarsa
     if (res.status === 419) {
         data = { message: "Sesi halaman kedaluwarsa. Muat ulang halaman lalu coba lagi." };
     }
@@ -79,7 +70,6 @@ function pindahKeHalamanRole(user) {
     window.location.href = HALAMAN_ROLE[role] || HALAMAN_ROLE.pembeli;
 }
 
-// Ambil pesan error pertama dari response Laravel (422 / 401)
 function pesanError(data) {
     if (data?.errors) {
         const first = Object.values(data.errors)[0];
@@ -88,7 +78,6 @@ function pesanError(data) {
     return data?.message || "Terjadi kesalahan, coba lagi.";
 }
 
-// Pakai ini untuk request ke endpoint yang butuh login
 async function apiAuth(path, options = {}) {
     const res = await fetch(API_URL + path, {
         ...options,
@@ -106,12 +95,7 @@ async function apiAuth(path, options = {}) {
     return res;
 }
 
-// ===============================
-// TAMPILAN SETELAH LOGIN
-// ===============================
 const LOGO_URL = "/images/v341_395.png";
-
-// Tujuan menu profil
 const HALAMAN_MENU = {
     profil: "/pembeli/profil",
     pesanan: "/pembeli/pesanan",
@@ -122,12 +106,10 @@ function sudahLogin() {
     return !!ambilToken() && !!ambilUser();
 }
 
-// Navbar user hanya untuk pembeli (calon_penjual masih diperlakukan sebagai pembeli)
 function adalahPembeli(user) {
     return !!user && ["pembeli", "calon_penjual"].includes(user.role);
 }
 
-// Tampilkan ikon notifikasi + profil kalau sudah login, tombol Login/Register kalau belum
 function segarkanNavbar() {
     const user = ambilUser();
     const login = sudahLogin() && adalahPembeli(user);
@@ -145,15 +127,12 @@ function segarkanNavbar() {
         email.title = user.email;
     }
 
-    // "Daftar Jadi Penjual" tampil untuk pembeli dan calon_penjual (untuk lihat status)
     const menuPenjual = document.getElementById("menuDaftarPenjual");
     if (menuPenjual) {
         menuPenjual.style.display = ["pembeli", "calon_penjual"].includes(user.role) ? "" : "none";
     }
 }
 
-// Sinkronkan role terbaru dari server (misal setelah admin menyetujui pengajuan).
-// Pastikan endpoint GET /api/v3/profil ada: php artisan route:list --path=profil
 async function sinkronUser() {
     if (!sudahLogin()) return;
     try {
@@ -164,10 +143,9 @@ async function sinkronUser() {
             localStorage.setItem("user", JSON.stringify(json.data));
             segarkanNavbar();
         }
-    } catch (e) {}
+    } catch (e) { }
 }
 
-// Pop up "SELAMAT DATANG DI [logo]"
 function tampilkanSambutan() {
     let toast = document.getElementById("welcomeToast");
 
@@ -193,13 +171,11 @@ function tampilkanSambutan() {
     toast._timer = setTimeout(() => toast.classList.remove("show"), 4500);
 }
 
-// Dipanggil setelah login / register berhasil
 function sesudahLogin() {
     const user = ambilUser();
     pindahKeHalamanRole(user);
 }
 
-// Logout: matikan session + token di server, lalu bersihkan localStorage.
 async function logout(redirect = false) {
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content || "";
     try {
@@ -211,7 +187,7 @@ async function logout(redirect = false) {
                 "X-CSRF-TOKEN": csrf,
             },
         });
-    } catch (e) {}
+    } catch (e) { }
 
     localStorage.removeItem("token");
     localStorage.removeItem("user");
@@ -229,7 +205,6 @@ document.addEventListener("DOMContentLoaded", () => {
     segarkanNavbar();
     sinkronUser();
 
-    // Dari halaman lain: /index?login=1 atau /index?register=1
     const param = new URLSearchParams(window.location.search);
     if (!sudahLogin()) {
         if (param.get("login") === "1" && typeof showLogin === "function") showLogin();
@@ -268,7 +243,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    // klik di luar menu = tutup
     document.addEventListener("click", (e) => {
         if (!e.target.closest(".nav-actions")) {
             menuProfil?.classList.remove("show");

@@ -394,6 +394,8 @@ body {
 
 .val-white { color: #faf6f6; font-weight: 600; }
 .val-green { color: #31db4b; font-weight: 600; }
+.val-yellow { color: #ffcb00; font-weight: 600; }
+
 
 .invoice-divider {
     height: 1px;

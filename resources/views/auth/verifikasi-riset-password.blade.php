@@ -25,8 +25,8 @@
     ================================== -->
     <main class="home-page" aria-hidden="true">
         <span class="hero-tagline">
-            Skin First.<br>
-            Skill Latter
+            Skin Dulu<br>
+            Skill Kemudian
         </span>
 
         <nav class="navbar">
@@ -69,15 +69,14 @@
         </div>
 
         <span class="website-description">
-            Look good, die stylish. Trade accounts,
-            items, and more at Nexakun.
+           Tampil keren, dengan penuh gaya. Perjual belikan akun, di NEXAKUN.
         </span>
 
         <span class="games-section-title">
             Pilih Game Favoritmu
         </span>
 
-        <div class="games-section-icon"></div>
+        <!-- <div class="games-section-icon"></div> -->
         <div class="game-card-one"></div>
         <div class="game-card-two"></div>
         <div class="game-card-three"></div>

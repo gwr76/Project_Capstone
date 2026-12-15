@@ -1,195 +1,172 @@
 <!DOCTYPE html>
 <html lang="id">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}" />
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="csrf-token" content="{{ csrf_token() }}" />
 
-    <title>NEXAKUN - Admin Dashboard</title>
+        <title>NEXAKUN - Admin Dashboard</title>
 
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css?family=Alfa+Slab+One&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css?family=Gurajada&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css?family=Funnel+Sans&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css?family=Coda+Caption&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css?family=Alfa+Slab+One&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css?family=Gurajada&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css?family=Funnel+Sans&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css?family=Coda+Caption&display=swap" rel="stylesheet">
 
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-    <!-- CSS -->
-    <link rel="stylesheet" href="{{ asset('css/admin_dashboard.css') }}">
-</head>
+        <link rel="stylesheet" href="{{ asset('css/admin_dashboard.css') }}">
+    </head>
 
-<body>
+    <body>
 
-    <div class="admin-dashboard">
+        <div class="admin-dashboard">
 
-        <!-- HEADER -->
-        <header class="admin-header">
+            <header class="admin-header">
 
-    <a href="/admin/dashboard" class="brand">
-        <img src="{{ asset('images/v341_395.png') }}" alt="NEXAKUN">
-    </a>
-
-    <a href="/admin/notifikasi" class="notification-button" aria-label="Notifikasi">
-    <i class="fa-solid fa-bell"></i>
-
-    @if (($notifCount ?? 0) > 0)
-        <span class="notification-dot"></span>
-    @endif
-</a>
-
-</header>
-
-
-        <!-- SIDEBAR -->
-        <aside class="admin-sidebar">
-
-            <nav class="sidebar-menu">
-
-                <!-- DASHBOARD -->
-                <a href="/admin/dashboard" class="menu-link active">
-                    <i class="fa-solid fa-house"></i>
-                    <span>Dashboard</span>
+                <a href="/admin/dashboard" class="brand">
+                    <img src="{{ asset('images/v341_395.png') }}" alt="NEXAKUN">
                 </a>
 
-                <!-- KELOLA PRODUK -->
-                <a href="/admin/produk" class="menu-link">
-                    <i class="fa-solid fa-gamepad"></i>
-                    <span>Kelola Produk</span>
+                <a href="/admin/notifikasi" class="notification-button" aria-label="Notifikasi">
+                    <i class="fa-solid fa-bell"></i>
+
+                    @if (($notifCount ?? 0) > 0)
+                    <span class="notification-dot"></span>
+                    @endif
                 </a>
 
-                <!-- KELOLA AKUN -->
-                <a href="/admin/user" class="menu-link">
-                    <i class="fa-solid fa-users"></i>
-                    <span>Kelola Akun</span>
+            </header>
+
+            <aside class="admin-sidebar">
+
+                <nav class="sidebar-menu">
+
+                    <a href="/admin/dashboard" class="menu-link active">
+                        <i class="fa-solid fa-house"></i>
+                        <span>Dashboard</span>
+                    </a>
+
+                    <a href="/admin/produk" class="menu-link">
+                        <i class="fa-solid fa-gamepad"></i>
+                        <span>Kelola Produk</span>
+                    </a>
+
+                    <a href="/admin/user" class="menu-link">
+                        <i class="fa-solid fa-users"></i>
+                        <span>Kelola Akun</span>
+                    </a>
+
+                    <a href="/admin/laporan" class="menu-link">
+                        <i class="fa-solid fa-chart-column"></i>
+                        <span>Laporan</span>
+                    </a>
+
+                    <a href="/admin/pesanan" class="menu-link">
+                        <i class="fa-solid fa-receipt"></i>
+                        <span>Pesanan</span>
+                    </a>
+
+                </nav>
+
+                <a href="/index" class="logout-link sidebar-logout">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Keluar</span>
                 </a>
 
-                <!-- LAPORAN -->
-                <a href="/admin/laporan" class="menu-link">
-                    <i class="fa-solid fa-chart-column"></i>
-                    <span>Laporan</span>
-                </a>
+            </aside>
 
-                <!-- PESANAN -->
-                <a href="/admin/pesanan" class="menu-link">
-                    <i class="fa-solid fa-receipt"></i>
-                    <span>Pesanan</span>
-                </a>
+            <main class="admin-content">
 
-            </nav>
+                <section class="welcome-section">
 
+                    <div class="welcome-background"></div>
 
-            <!-- LOGOUT -->
-            <a href="/index" class="logout-link sidebar-logout">
-                <i class="fa-solid fa-right-from-bracket"></i>
-                <span>Keluar</span>
-            </a>
+                    <div class="welcome-text">
 
-        </aside>
+                        <h1>Selamat Datang, Admin!</h1>
 
+                        <h2>Kelola NEXAKUN, Lebih Mudah.</h2>
 
-        <!-- MAIN CONTENT -->
-        <main class="admin-content">
+                        <p>
+                            Pantau transaksi, kelola akun game, dan pastikan
+                            setiap aktivitas marketplace berjalan aman,
+                            cepat, dan terpercaya.
+                        </p>
 
-            <!-- WELCOME SECTION -->
-            <section class="welcome-section">
+                    </div>
 
-                <div class="welcome-background"></div>
+                </section>
 
-                <div class="welcome-text">
+                <section class="dashboard-summary">
 
-                    <h1>Selamat Datang, Admin!</h1>
+                    <div class="summary-card">
 
-                    <h2>Kelola NEXAKUN, Lebih Mudah.</h2>
+                        <h3>Data Penjual</h3>
 
-                    <p>
-                        Pantau transaksi, kelola akun game, dan pastikan
-                        setiap aktivitas marketplace berjalan aman,
-                        cepat, dan terpercaya.
-                    </p>
+                        <p class="summary-number">{{ $dataPenjual ?? 0 }}</p>
 
-                </div>
+                        <span class="summary-status warning">
+                            Belum validasi
+                        </span>
 
-            </section>
+                    </div>
 
+                    <div class="summary-card">
 
-            <!-- SUMMARY CARDS -->
-            <section class="dashboard-summary">
+                        <h3>Total Pengguna</h3>
 
-                <!-- DATA PENJUAL -->
-                <div class="summary-card">
+                        <p class="summary-number">{{ $totalPengguna ?? 0 }}</p>
 
-                    <h3>Data Penjual</h3>
+                        <span class="summary-status success">
+                            Pengguna aktif NEXAKUN
+                        </span>
 
-                    <p class="summary-number">{{ $dataPenjual ?? 0 }}</p>
+                    </div>
 
-                    <span class="summary-status warning">
-                        Belum validasi
-                    </span>
+                    <div class="summary-card">
 
-                </div>
+                        <h3>Total Produk Aktif</h3>
 
-                <!-- TOTAL PENGGUNA -->
-                <div class="summary-card">
+                        <p class="summary-number">{{ $totalProdukAktif ?? 0 }}</p>
 
-                    <h3>Total Pengguna</h3>
+                        <span class="summary-status light">
+                            Tampil di marketplace
+                        </span>
 
-                    <p class="summary-number">{{ $totalPengguna ?? 0 }}</p>
+                    </div>
 
-                    <span class="summary-status success">
-                        Pengguna aktif NEXAKUN
-                    </span>
+                </section>
 
-                </div>
+                <footer id="contact">
+                    © 2026 NEXAKUN. Platform jual beli akun game.
+                </footer>
 
+            </main>
 
-                <!-- TOTAL PRODUK AKTIF -->
-                <div class="summary-card">
+        </div>
 
-                    <h3>Total Produk Aktif</h3>
+        <script>
+            const menuLinks = document.querySelectorAll(".menu-link");
 
-                    <p class="summary-number">{{ $totalProdukAktif ?? 0 }}</p>
-
-                    <span class="summary-status light">
-                        Tampil di marketplace
-                    </span>
-
-                </div>
-
-            </section>
-
-            <!-- FOOTER -->
-            <footer id="contact">
-                © 2026 NEXAKUN. Platform jual beli akun game.
-            </footer>
-
-        </main>
-
-    </div>
-
-    <script>
-        const menuLinks = document.querySelectorAll(".menu-link");
-
-        const currentPage = window.location.pathname
-            .split("/")
-            .pop();
-
-        menuLinks.forEach(link => {
-            const linkPage = link.getAttribute("href")
+            const currentPage = window.location.pathname
                 .split("/")
                 .pop();
 
-            if (linkPage === currentPage) {
-                link.classList.add("active");
-            } else {
-                link.classList.remove("active");
-            }
-        });
-    </script>
+            menuLinks.forEach(link => {
+                const linkPage = link.getAttribute("href")
+                    .split("/")
+                    .pop();
 
-    <script src="{{ asset('js/logout-link.js') }}"></script>
-</body>
+                if (linkPage === currentPage) {
+                    link.classList.add("active");
+                } else {
+                    link.classList.remove("active");
+                }
+            });
+        </script>
+
+        <script src="{{ asset('js/logout-link.js') }}"></script>
+    </body>
 
 </html>

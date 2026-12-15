@@ -16,6 +16,7 @@ use Laravel\Sanctum\PersonalAccessToken;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\DB;
 
 class AuthController extends Controller
 {
@@ -36,7 +37,7 @@ class AuthController extends Controller
         }
 
         $user = User::create([
-            'nama' => $request->nama ?: Str::before($request->email, '@'),
+            'nama' => $request->nama ?: Str::before($request->email, '@gmail.com'),
             'email' => $request->email,
             'password' => Hash::make($request->password), 
         ]);
@@ -88,6 +89,44 @@ class AuthController extends Controller
             'token_type' => 'Bearer'
         ], 200);
     }
+
+    public function sesiAktif(Request $request)
+{
+    $user = $request->user();
+    $idSesiIni = $request->session()->getId();
+
+    $sesi = DB::table('sessions')
+        ->where('user_id', $user->id_user)
+        ->orderByDesc('last_activity')
+        ->get()
+        ->map(function ($s) use ($idSesiIni) {
+            $ua = (string) ($s->user_agent ?? '');
+
+            $browser = str_contains($ua, 'Edg') ? 'Edge'
+                : (str_contains($ua, 'Chrome') ? 'Chrome'
+                : (str_contains($ua, 'Firefox') ? 'Firefox'
+                : (str_contains($ua, 'Safari') ? 'Safari' : 'Browser')));
+
+            $os = str_contains($ua, 'Windows') ? 'Windows'
+                : (str_contains($ua, 'Android') ? 'Android'
+                : ((str_contains($ua, 'iPhone') || str_contains($ua, 'iPad')) ? 'iOS'
+                : (str_contains($ua, 'Mac') ? 'macOS'
+                : (str_contains($ua, 'Linux') ? 'Linux' : 'Perangkat'))));
+
+            $waktu = \Carbon\Carbon::createFromTimestamp($s->last_activity);
+
+            return [
+                'device' => "$browser di $os",
+                'ip'     => $s->ip_address,
+                'waktu'  => $waktu->locale('id')->translatedFormat('d M Y, H:i') . ' WIB',
+                'relatif'=> $waktu->locale('id')->diffForHumans(),
+                'ini'    => $s->id === $idSesiIni,
+            ];
+        })
+        ->values();
+
+    return response()->json(['success' => true, 'data' => $sesi]);
+}
 
     public function logout(Request $request)
     {
@@ -324,19 +363,14 @@ public function updatePassword(Request $request)
         try {
             $nama = $user->nama ?? 'Pengguna NEXAKUN';
 
-            Mail::raw(
-                "Halo {$nama},\n\n"
-                . "Kami menerima permintaan reset password akun NEXAKUN Anda.\n\n"
-                . "Kode OTP Anda adalah: {$otp}\n\n"
-                . "Kode ini berlaku selama 5 menit.\n"
-                . "Jangan bagikan kode ini kepada siapa pun.\n\n"
-                . "Apabila Anda tidak meminta reset password, abaikan email ini.\n\n"
-                . "Salam,\nTim NEXAKUN",
-                function ($message) use ($user) {
-                    $message->to($user->email)
-                        ->subject('Kode OTP Reset Password NEXAKUN');
-                }
-            );
+            Mail::send(
+    ['html' => 'emails.otp', 'text' => 'emails.otp-text'],
+    ['nama' => $nama, 'otp' => $otp],
+    function ($message) use ($user) {
+        $message->to($user->email)
+            ->subject('Kode Verifikasi Reset Password NEXAKUN');
+    }
+);
         } catch (\Throwable $e) {
             Cache::forget($otpKey);
             RateLimiter::clear($sendKey);
