@@ -15,6 +15,7 @@ const openTerms = document.getElementById("openTerms");
 const closeTerms = document.getElementById("closeTerms");
 const termsCloseBtn = document.getElementById("termsCloseBtn");
 const termsAgreeBtn = document.getElementById("termsAgreeBtn");
+const gmailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/i;
 
 function showRegister() {
     if (registerOverlay) {
@@ -102,6 +103,11 @@ if (registerForm) {
             return;
         }
 
+        if (!gmailRegex.test(email)) {
+            alert("Email harus menggunakan format lengkap @gmail.com (contoh: nama@gmail.com).");
+            return;
+        }
+
         if (password.length < 6) {
             alert("Password minimal harus 6 karakter.");
             return;
@@ -142,13 +148,23 @@ if (registerForm) {
 function bukaLoginSetelahRegister() {
     if (successOverlay) successOverlay.classList.remove("active");
 
-    const emailBaru = localStorage.getItem("emailBaruDaftar");
-    const inputEmailLogin = document.querySelector(".email-input");
-    if (emailBaru && inputEmailLogin) inputEmailLogin.value = emailBaru;
     localStorage.removeItem("emailBaruDaftar");
 
+    const inputEmailLogin = document.querySelector(".email-input");
+    const inputPasswordLogin = document.querySelector(".password-input");
+
+    if (inputEmailLogin) {
+        inputEmailLogin.value = "";
+        inputEmailLogin.setAttribute("autocomplete", "off");
+    }
+
+    if (inputPasswordLogin) {
+        inputPasswordLogin.value = "";
+        inputPasswordLogin.setAttribute("autocomplete", "new-password");
+    }
+
     showLogin();
-    document.querySelector(".password-input")?.focus();
+    inputEmailLogin?.focus();
 }
 
 if (continueDashboard) {
