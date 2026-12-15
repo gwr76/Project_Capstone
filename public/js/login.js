@@ -1,10 +1,8 @@
 const loginOverlay = document.getElementById("loginOverlay");
 const loginModal = document.getElementById("loginModal");
-
 const openLogin = document.getElementById("openLogin");
 const closeLogin = document.getElementById("closeLogin");
 const backHome = document.getElementById("backHome");
-
 const loginForm = document.getElementById("loginForm");
 const forgotPassword = document.querySelector(".forgot-password-link");
 
@@ -76,10 +74,11 @@ if (loginForm) {
     });
 }
 
+// LUPA PASSWORD
 if (forgotPassword) {
     forgotPassword.addEventListener("click", function (event) {
         event.preventDefault();
-        window.location.href = "./verifikasi-riset-password.html";
+        window.location.href = "/lupa-password";
     });
 }
 

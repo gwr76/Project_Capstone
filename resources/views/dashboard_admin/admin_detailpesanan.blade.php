@@ -17,35 +17,35 @@
 
     <body>
         @php
-        $produk = $order->produk;
+        $produk    = $order->produk;
         $transaksi = $order->transaksi;
 
         // Kode & status
-        $orderId = 'TRX-' . str_pad($order->id_pesanan, 4, '0', STR_PAD_LEFT);
+        $orderId       = 'TRX-' . str_pad($order->id_pesanan, 4, '0', STR_PAD_LEFT);
         $statusPesanan = $order->status_pesanan;
 
         // Pembeli
-        $buyerName = $order->nama_pengirim ?: ($order->pembeli->nama ?? '-');
+        $buyerName  = $order->nama_pengirim ?: ($order->pembeli->nama ?? '-');
         $buyerEmail = $order->email_penerima ?: ($order->pembeli->email ?? '-');
         $buyerPhone = $order->pembeli->no_telp ?? '-';
 
         // Pembayaran (harga + biaya layanan 10.000 + kode unik 120)
-        $payMethod = 'QRIS Instant';
-        $totalAngka = (float) $order->total_harga + 10000 + 120;
-        $payTotal = 'Rp ' . number_format($totalAngka, 0, ',', '.');
+        $payMethod   = 'QRIS Instant';
+        $totalAngka  = (float) $order->total_harga + 10000 + 120;
+        $payTotal    = 'Rp ' . number_format($totalAngka, 0, ',', '.');
         $hargaProduk = 'Rp ' . number_format((float) $order->total_harga, 0, ',', '.');
 
-        $bukti = $transaksi->bukti_pembayaran ?? null;
+        $bukti     = $transaksi->bukti_pembayaran ?? null;
         $proofPath = $bukti ? asset($bukti) : null;
 
         // Produk
         $productTitle = $produk->nama_produk ?? 'Produk sudah tidak tersedia';
-        $productDesc = $produk->deskripsi ?? '-';
-        $detailAkun = $produk->detail_akun ?? null;
-        $gameLabel = $produk->kategori->nama_game ?? 'Game';
-        $sellerName = ($toko->nama_toko ?? null) ?: ($produk->penjual->nama ?? '-');
-        $img1 = !empty($produk->gambar) ? asset('storage/' . $produk->gambar) : asset('images/v1_994.png');
-        $img2 = !empty($produk->gambar_2) ? asset('storage/' . $produk->gambar_2) : asset('images/v1_1005.png');
+        $productDesc  = $produk->deskripsi ?? '-';
+        $detailAkun   = $produk->detail_akun ?? null;
+        $gameLabel    = $produk->kategori->nama_game ?? 'Game';
+        $sellerName   = ($toko->nama_toko ?? null) ?: ($produk->penjual->nama ?? '-');
+        $img1         = !empty($produk->gambar) ? asset('storage/' . $produk->gambar) : asset('images/v1_994.png');
+        $img2         = !empty($produk->gambar_2) ? asset('storage/' . $produk->gambar_2) : asset('images/v1_1005.png');
         @endphp
 
         <div class="page-overlay"></div>
@@ -65,6 +65,10 @@
                 <p class="footer-note">{{ session('success') }}</p>
                 @endif
 
+                @if (session('error'))
+                <p class="footer-note">{{ session('error') }}</p>
+                @endif
+
                 <div class="order-header">
                     <h1 class="order-title">
                         <span class="text-blue">Detail</span>
@@ -82,11 +86,13 @@
                         </div>
 
                         @if ($statusPesanan === 'Selesai')
-                        <span class="status-badge badge-done" id="statusBadge">Selesai</span>
+                        <span class="status-badge badge-done">Selesai</span>
                         @elseif ($statusPesanan === 'Dibatalkan')
-                        <span class="status-badge badge-rejected" id="statusBadge">Ditolak</span>
+                        <span class="status-badge badge-rejected">Ditolak</span>
+                        @elseif ($statusPesanan === 'Diproses')
+                        <span class="status-badge badge-waiting">Menunggu Pengiriman Akun</span>
                         @else
-                        <span class="status-badge badge-waiting" id="statusBadge">Menunggu Verifikasi</span>
+                        <span class="status-badge badge-waiting">Menunggu Verifikasi</span>
                         @endif
                     </div>
                 </div>
@@ -185,7 +191,7 @@
                 <div class="order-footer">
                     @if ($statusPesanan === 'Selesai')
                     <p class="footer-note" id="footerNote">
-                        Pembayaran sudah divalidasi. Data akun dikirim oleh Admin.
+                        Pembayaran sudah divalidasi. Data akun dikirim manual lewat email oleh Admin.
                     </p>
                     @elseif ($statusPesanan === 'Dibatalkan')
                     <p class="footer-note" id="footerNote">
@@ -197,14 +203,23 @@
                     </p>
 
                     <div class="action-row" id="actionButtons">
-                        <button type="button" class="btn-send" onclick="openConfirmModal('selesai')">
-                            <i class="fa fa-check"></i> Kirim Akun
+
+                        <button type="button" class="btn-send"
+                            onclick="openConfirmModal('validasi')">
+                            <i class="fa fa-check"></i>
+                            Validasi Pembayaran
                         </button>
-                        <button type="button" class="btn-reject" onclick="openConfirmModal('ditolak')">
-                            <i class="fa fa-times"></i> Tolak
+
+                        <button type="button" class="btn-reject"
+                            onclick="openConfirmModal('ditolak')">
+                            <i class="fa fa-times"></i>
+                            Tolak
                         </button>
+
                     </div>
+
                     @endif
+
                 </div>
 
             </div>
@@ -238,21 +253,21 @@
 
         <script>
             function openConfirmModal(decision) {
-                const titleEl = document.getElementById('confirmTitle');
-                const textEl = document.getElementById('confirmText');
-                const okBtn = document.getElementById('confirmOkBtn');
+                const titleEl       = document.getElementById('confirmTitle');
+                const textEl        = document.getElementById('confirmText');
+                const okBtn         = document.getElementById('confirmOkBtn');
                 const decisionInput = document.getElementById('decisionInput');
 
                 decisionInput.value = decision;
 
-                if (decision === 'selesai') {
-                    titleEl.textContent = 'Konfirmasi Pengiriman';
-                    textEl.textContent = 'Pembayaran valid. Tandai selesai dan kirim akun ke pembeli?';
-                    okBtn.textContent = 'Oke';
+                if (decision === 'validasi') {
+                    titleEl.textContent = 'Konfirmasi Validasi Pembayaran';
+                    textEl.textContent = 'Apakah bukti pembayaran sudah benar dan ingin memvalidasi pembayaran ini?';
+                    okBtn.textContent = 'Validasi';
                     okBtn.classList.remove('reject-mode');
                 } else {
                     titleEl.textContent = 'Konfirmasi Penolakan';
-                    textEl.textContent = 'Tolak pesanan ini? Produk akan tersedia kembali.';
+                    textEl.textContent = 'Tolak pembayaran ini? Produk akan tersedia kembali di katalog.';
                     okBtn.textContent = 'Tolak';
                     okBtn.classList.add('reject-mode');
                 }

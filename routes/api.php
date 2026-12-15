@@ -67,6 +67,8 @@ Route::prefix('v3')->group(function () {
 
     Route::get('/admin/validasi-produk', [AdminController::class, 'daftarProdukPending']);
     Route::put('/admin/validasi-produk/{id}', [AdminController::class, 'validasiProduk']);
-        
+    
+    Route::get('/pesanan/notifikasi', [PesananController::class, 'notifikasiPembeli']);
+Route::put('/pesanan/{id}/konfirmasi-login', [PesananController::class, 'konfirmasiLogin']);
     });
 });

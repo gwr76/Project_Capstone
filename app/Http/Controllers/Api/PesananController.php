@@ -80,8 +80,9 @@ class PesananController extends Controller
             return [
                 'id_pesanan' => $p->id_pesanan,
                 'kode' => 'TRX-' . str_pad($p->id_pesanan, 4, '0', STR_PAD_LEFT),
-                'status_pesanan' => $p->status_pesanan,
-                'total_harga' => (float) $p->total_harga,
+'status_pesanan' => $p->status_pesanan,
+'status_login' => $p->status_login,
+'total_harga' => (float) $p->total_harga,
                 'tanggal' => $p->created_at,
                 'game' => $p->produk?->kategori?->nama_game,
                 'judul' => $p->produk ? Str::limit(Str::before($p->produk->deskripsi, "\n"), 90) : 'Produk sudah tidak tersedia',
@@ -95,33 +96,204 @@ class PesananController extends Controller
             'data' => $data
         ], 200);
     }
+// Notifikasi pembeli berdasarkan status pesanan
+
+public function notifikasiPembeli()
+{
+    $user = auth()->user();
+
+    if (!in_array($user->role, ['pembeli', 'calon_penjual'], true)) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Akses ditolak!'
+        ], 403);
+    }
+
+    $pesanan = Pesanan::where('id_pembeli', $user->id_user)
+        ->whereIn('status_pesanan', ['Diproses', 'Selesai'])
+        ->orderByDesc('updated_at')
+        ->get();
+
+    $data = $pesanan->map(function ($p) {
+        if ($p->status_login === 'Gagal') {
+            $judul = 'Masalah Login Akun';
+            $pesan = 'Login akun dilaporkan gagal. Silakan hubungi admin melalui halaman Contact.';
+        } elseif ($p->status_pesanan === 'Selesai') {
+            $judul = 'Pesanan Selesai';
+            $pesan = 'Anda telah mengonfirmasi bahwa akun game berhasil digunakan.';
+        } else {
+            $judul = 'Pembayaran Berhasil';
+            $pesan = 'Pembayaran Anda telah divalidasi. Silakan lihat data akun dan coba login.';
+        }
+
+        return [
+            'id_pesanan' => $p->id_pesanan,
+            'kode' => 'TRX-' . str_pad($p->id_pesanan, 4, '0', STR_PAD_LEFT),
+            'judul' => $judul,
+            'pesan' => $pesan,
+            'status_pesanan' => $p->status_pesanan,
+            'status_login' => $p->status_login,
+            'tanggal' => $p->updated_at,
+            'url' => '/pembeli/pesanan',
+        ];
+    });
+
+    return response()->json([
+        'success' => true,
+        'data' => $data
+    ], 200);
+}
+
+
+// Pembeli mengonfirmasi apakah berhasil login ke akun game
+
+
+public function konfirmasiLogin(Request $request, $id)
+{
+    $request->validate([
+        'status_login' => 'required|in:Berhasil,Gagal',
+    ]);
+
+    $user = auth()->user();
+
+    if (!in_array($user->role, ['pembeli', 'calon_penjual'], true)) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Akses ditolak!'
+        ], 403);
+    }
+
+    try {
+        $hasil = DB::transaction(function () use ($id, $request, $user) {
+
+            $pesanan = Pesanan::where('id_pesanan', $id)
+                ->lockForUpdate()
+                ->first();
+
+            if (!$pesanan || (int) $pesanan->id_pembeli !== (int) $user->id_user) {
+                return [
+                    'error' => 'Pesanan tidak ditemukan!',
+                    'code' => 404
+                ];
+            }
+
+            if ($pesanan->status_pesanan !== 'Diproses') {
+                return [
+                    'error' => 'Pesanan tidak sedang menunggu konfirmasi login.',
+                    'code' => 400
+                ];
+            }
+
+            if (in_array($pesanan->status_login, ['Berhasil', 'Gagal'], true)) {
+                return [
+                    'error' => 'Hasil login sudah dikirim. Silakan tunggu tindak lanjut admin.',
+                    'code' => 400
+                ];
+            }
+
+            $produk = Produk::where('id_akungame', $pesanan->id_akungame)
+                ->lockForUpdate()
+                ->first();
+
+            if (!$produk) {
+                return [
+                    'error' => 'Data produk tidak ditemukan.',
+                    'code' => 404
+                ];
+            }
+
+            if ($request->status_login === 'Berhasil') {
+
+                // Pembeli berhasil login
+                $pesanan->status_login = 'Berhasil';
+                $pesanan->status_pesanan = 'Selesai';
+
+                // Pesanan siap masuk proses pencairan dana penjual
+                $pesanan->status_pencairan = 'Menunggu Transfer';
+
+                $pesanan->save();
+
+                // Produk sudah resmi terjual
+                $produk->status = 'Terjual';
+                $produk->save();
+
+                return [
+                    'success' => true,
+                    'message' => 'Konfirmasi berhasil. Pesanan selesai dan menunggu transfer dana kepada penjual.'
+                ];
+            }
+
+            // Login gagal: belum boleh dilakukan pencairan dana
+            $pesanan->status_login = 'Gagal';
+            $pesanan->save();
+
+            return [
+                'success' => true,
+                'message' => 'Laporan kegagalan login berhasil dikirim. Silakan hubungi admin.'
+            ];
+        });
+
+        if (isset($hasil['error'])) {
+            return response()->json([
+                'success' => false,
+                'message' => $hasil['error']
+            ], $hasil['code']);
+        }
+
+        return response()->json($hasil, 200);
+
+    } catch (\Throwable $e) {
+        report($e);
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Terjadi kesalahan saat memproses konfirmasi login.'
+        ], 500);
+    }
+}
+
 
     // Data login akun game. Hanya untuk pembeli pemilik pesanan, dan hanya
     // setelah pembayaran divalidasi admin (status Selesai).
-    public function akun($id)
-    {
-        $user = auth()->user();
-        $pesanan = Pesanan::with('produk')->find($id);
+// Data login akun game.
+// Pembeli bisa melihat akun setelah pembayaran divalidasi admin.
+public function akun($id)
+{
+    $user = auth()->user();
 
-        if (!$pesanan || (int) $pesanan->id_pembeli !== (int) $user->id_user) {
-            return response()->json(['success' => false, 'message' => 'Pesanan tidak ditemukan!'], 404);
-        }
+    $pesanan = Pesanan::with('produk')->find($id);
 
-        if ($pesanan->status_pesanan !== 'Selesai') {
-            return response()->json([
-                'success' => false,
-                'message' => 'Data akun baru tersedia setelah pembayaran divalidasi admin.'
-            ], 403);
-        }
-
+    if (!$pesanan || (int) $pesanan->id_pembeli !== (int) $user->id_user) {
         return response()->json([
-            'success' => true,
-            'data' => [
-                'id_pesanan' => $pesanan->id_pesanan,
-                'detail_akun' => $pesanan->produk?->getAttribute('detail_akun'),
-            ]
-        ], 200);
+            'success' => false,
+            'message' => 'Pesanan tidak ditemukan!'
+        ], 404);
     }
+
+    if (!in_array($pesanan->status_pesanan, ['Diproses', 'Selesai'], true)) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Data akun belum tersedia. Pembayaran harus divalidasi admin terlebih dahulu.'
+        ], 403);
+    }
+
+    if (!$pesanan->produk) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Data produk akun tidak ditemukan.'
+        ], 404);
+    }
+
+    return response()->json([
+        'success' => true,
+        'data' => [
+            'id_pesanan' => $pesanan->id_pesanan,
+            'detail_akun' => $pesanan->produk->detail_akun,
+            'email_akun' => $pesanan->produk->email_akun,
+            'password_akun' => $pesanan->produk->password_akun,
+        ]
+    ], 200);
+}
 
       public function bayar(\Illuminate\Http\Request $request, $id)
     {

@@ -21,14 +21,14 @@
 
     <body>
         @php
-        $namaToko = old('nama_toko', $penjual->nama_toko ?? '');
-        $namaPemilik = old('nama_pemilik', $user->nama ?? '');
-        $emailUser = old('email', $user->email ?? '');
-        $noHpUser = old('no_telp', $user->no_telp ?? '');
+        $namaToko      = old('nama_toko', $penjual->nama_toko ?? '');
+        $namaPemilik   = old('nama_pemilik', $user->nama ?? '');
+        $emailUser     = old('email', $user->email ?? '');
+        $noHpUser      = old('no_telp', $user->no_telp ?? '');
         $deskripsiToko = old('deskripsi', $penjual->deskripsi ?? '');
-        $usernameSlug = '@' . ($user->username ?? '');
-        $joinedLabel = ($penjual?->created_at ?? $user?->created_at)?->translatedFormat('F Y') ?? '-';
-        $statusVerif = $penjual->status_pengajuan ?? '-';
+        $usernameSlug  = '@' . ($user->username ?? '');
+        $joinedLabel   = ($penjual?->created_at ?? $user?->created_at)?->translatedFormat('F Y') ?? '-';
+        $statusVerif   = $penjual->status_pengajuan ?? '-';
         @endphp
 
         <div class="penjual-dashboard">
@@ -150,7 +150,7 @@
                             <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px; flex-wrap: wrap;">
                                 <h2 style="font-size: 22px; font-weight: 700; color: #FFFFFF;" id="displayStoreName">{{ $namaToko }}</h2>
                                 <span class="badge-verified" style="font-size: 12px; padding: 2px 10px;">
-                                    {{ $statusVerif === 'Disetujui' ? 'Terverifikasi' : $statusVerif }} <i class="fa-solid fa-circle-check"></i>
+                                    {{ $statusVerif === 'Disetujui' ? 'Terverifikasi' : $statusVerif }} <i class = "fa-solid fa-circle-check"></i>
                                 </span>
                             </div>
                             <p style="color: var(--text-muted); font-size: 13px;">

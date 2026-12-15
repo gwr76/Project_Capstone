@@ -150,13 +150,13 @@
             const menuLinks = document.querySelectorAll(".menu-link");
 
             const currentPage = window.location.pathname
-            .split("/")
-            .pop();
+                .split("/")
+                .pop();
 
             menuLinks.forEach(link => {
                 const linkPage = link.getAttribute("href")
-                .split("/")
-                .pop();
+                    .split("/")
+                    .pop();
 
                 if (linkPage === currentPage) {
                     link.classList.add("active");

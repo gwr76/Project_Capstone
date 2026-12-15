@@ -2,19 +2,19 @@ const registerOverlay = document.getElementById("registerOverlay");
 const openRegister = document.getElementById("openRegister");
 const closeRegister = document.getElementById("closeRegister");
 const backHomeRegister = document.getElementById("backHomeRegister");
-
 const registerForm = document.getElementById("registerForm");
 const registerPassword = document.getElementById("registerPassword");
-
 const toggleRegisterPassword = document.getElementById("toggleRegisterPassword");
-
 const successOverlay = document.getElementById("successOverlay");
 const continueDashboard = document.getElementById("continueDashboard");
-
 const loginFromRegister = document.getElementById("loginFromRegister");
 const openRegisterFromLogin = document.getElementById("openRegisterFromLogin");
-
 const registerLoginOverlay = document.getElementById("loginOverlay");
+const termsOverlay = document.getElementById("termsOverlay");
+const openTerms = document.getElementById("openTerms");
+const closeTerms = document.getElementById("closeTerms");
+const termsCloseBtn = document.getElementById("termsCloseBtn");
+const termsAgreeBtn = document.getElementById("termsAgreeBtn");
 
 function showRegister() {
     if (registerOverlay) {
@@ -164,3 +164,43 @@ document.addEventListener("keydown", function (event) {
         }
     }
 });
+
+// POP UP SYARAT & KETENTUAN
+function showTerms() {
+    if (!termsOverlay) return;
+    termsOverlay.classList.add("active");
+    termsOverlay.setAttribute("aria-hidden", "false");
+    termsOverlay.querySelector(".terms-body")?.scrollTo(0, 0);
+}
+
+function hideTerms() {
+    if (!termsOverlay) return;
+    termsOverlay.classList.remove("active");
+    termsOverlay.setAttribute("aria-hidden", "true");
+}
+
+if (openTerms) {
+    openTerms.addEventListener("click", function (event) {
+        // Cegah link mencentang checkbox atau pindah halaman
+        event.preventDefault();
+        event.stopPropagation();
+        showTerms();
+    });
+}
+
+if (closeTerms) closeTerms.addEventListener("click", hideTerms);
+if (termsCloseBtn) termsCloseBtn.addEventListener("click", hideTerms);
+
+if (termsAgreeBtn) {
+    termsAgreeBtn.addEventListener("click", function () {
+        const agree = document.getElementById("agreeTerms");
+        if (agree) agree.checked = true;
+        hideTerms();
+    });
+}
+
+if (termsOverlay) {
+    termsOverlay.addEventListener("click", function (event) {
+        if (event.target === termsOverlay) hideTerms();
+    });
+}

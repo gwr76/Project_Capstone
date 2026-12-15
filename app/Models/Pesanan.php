@@ -9,12 +9,14 @@ class Pesanan extends Model
     protected $table = 'tb_pesanan';
     protected $primaryKey = 'id_pesanan';
 
-    protected $fillable = [
-        'id_pembeli',
-        'id_akungame',
-        'total_harga',
-        'status_pesanan'
-    ];
+protected $fillable = [
+    'id_pembeli',
+    'id_akungame',
+    'total_harga',
+    'status_pesanan',
+    'status_login',
+    'status_pencairan'
+];
 
     public function pembeli()
     {

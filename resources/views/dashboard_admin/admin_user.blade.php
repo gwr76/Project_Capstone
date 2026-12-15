@@ -27,8 +27,8 @@
 
     <body>
         @php
-        $users = $users ?? collect();
-        $penjuals = $penjuals ?? collect();
+        $users      = $users ?? collect();
+        $penjuals   = $penjuals ?? collect();
         $notifCount = $notifCount ?? 0;
         @endphp
 
@@ -151,11 +151,11 @@
                             <tbody>
                                 @forelse ($users as $index => $u)
                                 @php
-                                $uPk = $u->id_user ?? $u->id;
-                                $uName = $u->nama ?? $u->name ?? ('User #' . $uPk);
-                                $uEmail = $u->email ?? '-';
-                                $uPhone = $u->no_telp ?? '-';
-                                $uRoleRaw = strtolower($u->role ?? 'pembeli');
+                                $uPk         = $u->id_user ?? $u->id;
+                                $uName       = $u->nama ?? $u->name ?? ('User #' . $uPk);
+                                $uEmail      = $u->email ?? '-';
+                                $uPhone      = $u->no_telp ?? '-';
+                                $uRoleRaw    = strtolower($u->role ?? 'pembeli');
                                 $uRoleFilter = $uRoleRaw === 'penjual' ? 'penjual' : ($uRoleRaw === 'admin' ? 'admin' : 'pembeli');
                                 @endphp
                                 <tr data-role="{{ $uRoleFilter }}" data-status="aktif">
@@ -265,13 +265,13 @@
                                 @foreach ($penjuals as $p)
                                 @php
                                 $valNo++;
-                                $pPk = $p->id_penjual;
-                                $owner = $p->user;
-                                $tokoNama = $p->nama_toko ?? ('Toko #' . $pPk);
-                                $pemilikNama = $owner->nama ?? '-';
+                                $pPk          = $p->id_penjual;
+                                $owner        = $p->user;
+                                $tokoNama     = $p->nama_toko ?? ('Toko #' . $pPk);
+                                $pemilikNama  = $owner->nama ?? '-';
                                 $pemilikEmail = $owner->email ?? '-';
-                                $pemilikHp = $p->no_telp_wa ?? ($owner->no_telp ?? '-');
-                                $statusRaw = strtolower($p->status_pengajuan ?? 'menunggu');
+                                $pemilikHp    = $p->no_telp_wa ?? ($owner->no_telp ?? '-');
+                                $statusRaw    = strtolower($p->status_pengajuan ?? 'menunggu');
 
                                 if (in_array($statusRaw, ['disetujui', 'diterima', 'approved'])) {
                                 $vStatus = 'disetujui';
@@ -393,22 +393,22 @@
         <!--JAVASCRIPT -->
         <script>
             // Tab elements
-            const tabButtons = document.querySelectorAll(".tab-button");
-            const panelSemua = document.getElementById("panelSemua");
+            const tabButtons    = document.querySelectorAll(".tab-button");
+            const panelSemua    = document.getElementById("panelSemua");
             const panelValidasi = document.getElementById("panelValidasi");
 
-            const userSearch = document.getElementById("userSearch");
-            const roleButtons = document.querySelectorAll("#rolePillGroup .pill-btn");
-            const userRows = [...document.querySelectorAll("#userTable tbody tr[data-role]")];
+            const userSearch       = document.getElementById("userSearch");
+            const roleButtons      = document.querySelectorAll("#rolePillGroup .pill-btn");
+            const userRows         = [...document.querySelectorAll("#userTable tbody tr[data-role]")];
             const userEmptyMessage = document.getElementById("userEmptyMessage");
-            const userInfo = document.getElementById("userInfo");
+            const userInfo         = document.getElementById("userInfo");
             let activeRole = "semua";
 
-            const validationSearch = document.getElementById("validationSearch");
-            const vstatusButtons = document.querySelectorAll("#statusPillGroup .pill-btn");
-            const validationRows = [...document.querySelectorAll("#validationTable tbody tr[data-vstatus]")];
+            const validationSearch       = document.getElementById("validationSearch");
+            const vstatusButtons         = document.querySelectorAll("#statusPillGroup .pill-btn");
+            const validationRows         = [...document.querySelectorAll("#validationTable tbody tr[data-vstatus]")];
             const validationEmptyMessage = document.getElementById("validationEmptyMessage");
-            const validationInfo = document.getElementById("validationInfo");
+            const validationInfo         = document.getElementById("validationInfo");
             let activeVStatus = "semua";
 
             function switchTab(targetTab) {
@@ -439,8 +439,8 @@
 
                 userRows.forEach(row => {
                     const matchSearch = row.textContent.toLowerCase().includes(keyword);
-                    const matchRole = activeRole === "semua" || row.dataset.role === activeRole;
-                    const show = matchSearch && matchRole;
+                    const matchRole   = activeRole === "semua" || row.dataset.role === activeRole;
+                    const show        = matchSearch && matchRole;
                     row.hidden = !show;
                     if (show) count++;
                 });
@@ -469,7 +469,7 @@
                 validationRows.forEach(row => {
                     const matchSearch = row.textContent.toLowerCase().includes(keyword);
                     const matchStatus = activeVStatus === "semua" || row.dataset.vstatus === activeVStatus;
-                    const show = matchSearch && matchStatus;
+                    const show        = matchSearch && matchStatus;
                     row.hidden = !show;
                     if (show) count++;
                 });
@@ -497,8 +497,8 @@
             }
 
             const docModalOverlay = document.getElementById("docModalOverlay");
-            const modalTitle = document.getElementById("modalTitle");
-            const modalImages = document.getElementById("modalImages");
+            const modalTitle      = document.getElementById("modalTitle");
+            const modalImages     = document.getElementById("modalImages");
             const modalDetailList = document.getElementById("modalDetailList");
 
             function renderDetail(rows) {
@@ -537,22 +537,22 @@
                 modalTitle.textContent = `Dokumen: ${d.toko}`;
 
                 renderImages([
-                ["KTP", d.ktp],
-                ["Selfie KTP", d.selfie],
-                ["Kartu Keluarga", d.kk],
+                    ["KTP", d.ktp],
+                    ["Selfie KTP", d.selfie],
+                    ["Kartu Keluarga", d.kk],
                 ]);
 
                 renderDetail([
-                ["Nama Toko", d.toko],
-                ["Pemilik", d.pemilik],
-                ["Email", d.email],
-                ["NIK", d.nik],
-                ["Kategori Game", d.kategori],
-                ["WhatsApp", d.wa],
-                ["Pencairan", d.pencairan],
-                ["Deskripsi", d.deskripsi],
-                ["Status", d.status],
-                ["Waktu Pengajuan", d.waktu],
+                    ["Nama Toko", d.toko],
+                    ["Pemilik", d.pemilik],
+                    ["Email", d.email],
+                    ["NIK", d.nik],
+                    ["Kategori Game", d.kategori],
+                    ["WhatsApp", d.wa],
+                    ["Pencairan", d.pencairan],
+                    ["Deskripsi", d.deskripsi],
+                    ["Status", d.status],
+                    ["Waktu Pengajuan", d.waktu],
                 ]);
 
                 docModalOverlay.classList.add("active");
@@ -563,10 +563,10 @@
                 modalTitle.textContent = "Detail Pengguna";
                 renderImages([]);
                 renderDetail([
-                ["Nama", d.nama],
-                ["Email", d.email],
-                ["No Telepon", d.telp],
-                ["Role", d.role],
+                    ["Nama", d.nama],
+                    ["Email", d.email],
+                    ["No Telepon", d.telp],
+                    ["Role", d.role],
                 ]);
                 docModalOverlay.classList.add("active");
             }

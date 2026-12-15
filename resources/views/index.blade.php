@@ -76,10 +76,10 @@
       </a>
 
       <nav class="nav-links">
-        <a href="/index" class="active">Home</a>
-        <a href="#games">Games</a>
-        <a href="/about">About</a>
-        <a href="/contact">Contact</a>
+        <a href="/index" class="active">Beranda</a>
+        <a href="#games">Game</a>
+        <a href="/about">Tentang Kami</a>
+        <a href="/contact">Kontak</a>
       </nav>
 
       <div class="auth-nav-buttons">
@@ -335,9 +335,111 @@
 
             <label class="register-terms-container">
               <input type="checkbox" id="agreeTerms" required />
-              <span> Saya menyetujui Syarat & Ketentuan NEXAKUN </span>
+              <span>
+                Saya menyetujui
+                <a href="#" id="openTerms" class="terms-link">Syarat &amp; Ketentuan</a>
+                NEXAKUN
+              </span>
             </label>
 
+            <!-- POP UP SYARAT & KETENTUAN -->
+            <div class="terms-overlay" id="termsOverlay" aria-hidden="true">
+              <div class="terms-modal" role="dialog" aria-modal="true" aria-labelledby="termsTitle">
+                <div class="terms-header">
+                  <h2 id="termsTitle">Syarat &amp; Ketentuan NEXAKUN</h2>
+                  <button type="button" class="terms-close" id="closeTerms" aria-label="Tutup">&times;</button>
+                </div>
+
+                <div class="terms-body">
+                  <p class="terms-intro">
+                    Selamat datang di NEXAKUN, platform marketplace berbasis web yang menyediakan
+                    layanan jual beli akun game. Dengan melakukan registrasi dan menggunakan layanan
+                    NEXAKUN, Anda dianggap telah membaca, memahami, dan menyetujui seluruh syarat
+                    dan ketentuan berikut.
+                  </p>
+
+                  <h3>1. Ketentuan Umum</h3>
+                  <ol>
+                    <li>Pengguna wajib memberikan informasi yang benar, lengkap, dan sesuai dengan identitas saat melakukan registrasi.</li>
+                    <li>Setiap pengguna bertanggung jawab atas keamanan akun dan informasi login miliknya.</li>
+                    <li>Pengguna dilarang menggunakan NEXAKUN untuk kegiatan yang melanggar hukum.</li>
+                  </ol>
+
+                  <h3>2. Ketentuan Akun Pengguna</h3>
+                  <ol>
+                    <li>Pengguna wajib menjaga kerahasiaan email dan kata sandi akun.</li>
+                    <li>Pengguna bertanggung jawab atas seluruh aktivitas yang dilakukan melalui akunnya.</li>
+                    <li>Pengguna dilarang membuat akun dengan informasi palsu atau menggunakan identitas orang lain tanpa izin.</li>
+                    <li>NEXAKUN berhak membatasi atau menangguhkan akun yang terbukti melakukan pelanggaran terhadap ketentuan platform.</li>
+                  </ol>
+
+                  <h3>3. Ketentuan Pembeli</h3>
+                  <ol>
+                    <li>Pembeli wajib membaca informasi produk dan detail akun game sebelum melakukan pembelian.</li>
+                    <li>Pembeli wajib melakukan pembayaran sesuai dengan nominal yang tertera pada halaman transaksi.</li>
+                    <li>Pembeli wajib memastikan bahwa informasi pembayaran yang diberikan sudah benar.</li>
+                    <li>Pembeli diharapkan melakukan pemeriksaan terhadap akun yang diterima setelah proses pengiriman selesai.</li>
+                    <li>Pembeli dapat menghubungi admin apabila mengalami kendala dalam proses transaksi atau penerimaan akun.</li>
+                  </ol>
+
+                  <h3>4. Ketentuan Penjual</h3>
+                  <ol>
+                    <li>Penjual wajib melengkapi informasi yang diperlukan untuk mengajukan akun sebagai penjual.</li>
+                    <li>Penjual wajib memberikan informasi produk dan detail akun game secara benar dan sesuai kondisi sebenarnya.</li>
+                    <li>Penjual harus memiliki hak atau izin untuk menjual akun game yang ditawarkan.</li>
+                    <li>Penjual dilarang menjual akun hasil penipuan, pencurian, atau aktivitas ilegal lainnya.</li>
+                    <li>Produk yang diunggah akan melalui proses pemeriksaan dan verifikasi oleh admin sebelum ditampilkan kepada pembeli.</li>
+                    <li>Penjual bertanggung jawab atas keakuratan informasi akun yang diberikan untuk proses transaksi.</li>
+                  </ol>
+
+                  <h3>5. Ketentuan Transaksi dan Pembayaran</h3>
+                  <ol>
+                    <li>Setiap transaksi wajib dilakukan melalui sistem pembayaran yang disediakan oleh NEXAKUN.</li>
+                    <li>Pembeli wajib memastikan nominal pembayaran sesuai dengan total transaksi.</li>
+                    <li>Transaksi akan diproses setelah pembayaran berhasil diverifikasi oleh admin.</li>
+                    <li>NEXAKUN berhak menunda atau membatalkan transaksi apabila ditemukan ketidaksesuaian data pembayaran atau indikasi kecurangan.</li>
+                    <li>Pengiriman informasi akun kepada pembeli dilakukan setelah pembayaran dan data akun berhasil diverifikasi.</li>
+                  </ol>
+
+                  <h3>6. Keamanan dan Privasi</h3>
+                  <ol>
+                    <li>NEXAKUN berupaya menjaga keamanan informasi pribadi pengguna yang tersimpan dalam sistem.</li>
+                    <li>Informasi pribadi pengguna tidak diperbolehkan digunakan untuk tujuan yang merugikan pengguna.</li>
+                    <li>Pengguna bertanggung jawab menjaga keamanan informasi akun dan tidak membagikannya kepada pihak yang tidak berkepentingan.</li>
+                    <li>Data pengguna dapat digunakan untuk keperluan pengelolaan akun, pemrosesan transaksi, dan peningkatan layanan NEXAKUN.</li>
+                  </ol>
+
+                  <h3>7. Larangan Penggunaan</h3>
+                  <p>Pengguna dilarang:</p>
+                  <ol>
+                    <li>Melakukan penipuan atau manipulasi transaksi.</li>
+                    <li>Mengunggah produk dengan informasi palsu atau menyesatkan.</li>
+                    <li>Menggunakan NEXAKUN untuk aktivitas ilegal.</li>
+                    <li>Mengakses atau mencoba merusak sistem tanpa izin.</li>
+                    <li>Mengganggu aktivitas pengguna lain atau operasional platform.</li>
+                  </ol>
+
+                  <h3>8. Perubahan Syarat dan Ketentuan</h3>
+                  <p>
+                    NEXAKUN berhak memperbarui syarat dan ketentuan sewaktu-waktu sesuai kebutuhan
+                    pengembangan platform. Perubahan akan diinformasikan melalui platform NEXAKUN.
+                  </p>
+
+                  <h3>9. Persetujuan Pengguna</h3>
+                  <p>Dengan mencentang kotak persetujuan saat melakukan registrasi, pengguna menyatakan bahwa:</p>
+                  <ol>
+                    <li>Saya telah membaca dan memahami seluruh syarat dan ketentuan NEXAKUN.</li>
+                    <li>Saya bersedia mematuhi seluruh aturan yang berlaku selama menggunakan layanan NEXAKUN.</li>
+                    <li>Saya memahami bahwa pelanggaran terhadap ketentuan dapat mengakibatkan pembatasan atau penangguhan akun.</li>
+                  </ol>
+                </div>
+
+                <div class="terms-footer">
+                  <button type="button" class="terms-btn terms-btn-secondary" id="termsCloseBtn">Tutup</button>
+                  <button type="button" class="terms-btn terms-btn-primary" id="termsAgreeBtn">Saya Setuju</button>
+                </div>
+              </div>
+            </div>
             <button type="submit" class="register-submit-button">
               ♙ Daftar Sekarang
             </button>

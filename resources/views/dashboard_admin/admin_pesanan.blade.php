@@ -108,12 +108,12 @@
                             @forelse ($orders as $order)
                             @php
                             // ID pesanan dari database
-                            $pk = $order->id_pesanan;
+                            $pk   = $order->id_pesanan;
                             $kode = 'TRX-' . str_pad($order->id_pesanan, 4, '0', STR_PAD_LEFT);
-                            $pk = $order->id_pesanan;
+                            $pk   = $order->id_pesanan;
 
                             // Status pesanan dan transaksi
-                            $statusPesanan = $order->status_pesanan ?? '';
+                            $statusPesanan   = $order->status_pesanan ?? '';
                             $statusTransaksi = $order->transaksi->status_transaksi ?? '';
 
                             // Menentukan kelompok status untuk filter
@@ -209,7 +209,7 @@
 
         <script>
             function openDeleteModal(orderPk, kodeTrx, productTitle) {
-                const form = document.getElementById('deleteOrderForm');
+                const form   = document.getElementById('deleteOrderForm');
                 const textEl = document.getElementById('deleteModalText');
 
                 form.action = `/admin/pesanan/${orderPk}`;
@@ -226,7 +226,7 @@
             function toggleAdminNotif(event) {
                 event.stopPropagation();
                 const dropdown = document.getElementById('adminNotifDropdown');
-                const dot = document.getElementById('adminBellDot');
+                const dot      = document.getElementById('adminBellDot');
                 if (dropdown) dropdown.classList.toggle('show');
                 if (dot) dot.style.display = 'none';
             }

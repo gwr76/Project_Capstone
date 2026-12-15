@@ -97,118 +97,142 @@
 
                 <!-- NOTIFICATION LIST -->
                 <div id="notifListContainer" style="background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; gap: 0; margin-bottom: 30px;">
+                    {{-- Notifikasi berhasil / gagal dari aksi tombol --}}
+                    @if (session('success'))
+                    <div style="padding: 14px 24px; background: rgba(47,171,38,0.15); color: #38ef7d; font-weight: 600; border-bottom: 1px solid var(--border);">
+                        {{ session('success') }}
+                    </div>
+                    @endif
+                    @if (session('error'))
+                    <div style="padding: 14px 24px; background: rgba(255,56,60,0.15); color: #FF383C; font-weight: 600; border-bottom: 1px solid var(--border);">
+                        {{ session('error') }}
+                    </div>
+                    @endif
 
-                    {{-- 1. PESANAN BARU MASUK (UNREAD) --}}
-                    @foreach ($pesananBaru as $order)
-                    @php
-                    $kodeTrx = 'TRX' . str_pad($order->id_pesanan, 3, '0', STR_PAD_LEFT);
-                    $pembeli = \App\Models\User::where('id_user', $order->id_pembeli)->first();
-                    $produkOrder = \App\Models\Produk::where('id_akungame', $order->id_akungame)->first();
-                    $namaPembeli = $pembeli->nama ?? $pembeli->name ?? ('User #' . $order->id_pembeli);
-                    $namaProduk = $produkOrder->nama_produk ?? $produkOrder->judul ?? ('Akun Game #' . $order->id_akungame);
-                    $nominal = 'Rp ' . number_format((float) ($order->total_harga ?? $order->total ?? $order->harga ?? 0), 0, ',', '.');
-                    $waktu = $order->created_at ? $order->created_at->format('d M Y · H:i') . ' WIB' : 'Baru saja';
-                    @endphp
+                    @forelse ($semuaNotifikasi as $notif)
+
+                    {{-- 1. PESANAN BARU --}}
+                    @if ($notif['jenis'] === 'pesanan_baru')
                     <div class="notif-row unread" style="padding: 18px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; gap: 16px; background: rgba(5,140,251,0.04); cursor: pointer;">
                         <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(5,140,251,0.15); color: var(--blue); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
                             <i class="fa-solid fa-bag-shopping"></i>
                         </div>
                         <div style="flex: 1;">
-                            <strong style="color: #FFFFFF; font-size: 15px;">Pesanan Baru Masuk ({{ $kodeTrx }})</strong>
-                            <p style="color: #C5D5E8; font-size: 13px; margin-top: 3px; line-height: 1.4;">
-                                Pembeli <strong>{{ $namaPembeli }}</strong> memesan <strong>{{ $namaProduk }}</strong> sebesar <strong>{{ $nominal }}</strong>. Admin sedang memverifikasi pembayaran.
-                            </p>
-                            <small style="color: var(--text-muted); font-size: 11px; margin-top: 4px; display: block;">{{ $waktu }}</small>
+                            <strong style="color: #FFFFFF; font-size: 15px;">Pesanan Baru Masuk ({{ $notif['kode_trx'] }})</strong>
+                            <p style="color: #C5D5E8; font-size: 13px; margin-top: 3px; line-height: 1.5;">Pembeli <strong>{{ $notif['nama_pembeli'] }}</strong> memesan <strong>{{ $notif['nama_produk'] }}</strong> sebesar <strong>{{ $notif['nominal'] }}</strong>. Admin sedang memverifikasi pembayaran.</p>
+                            <small style="color: var(--text-muted); font-size: 11px; margin-top: 6px; display: block;">{{ $notif['waktu'] }}</small>
                         </div>
                         <span class="unread-dot" style="width: 8px; height: 8px; border-radius: 50%; background: var(--blue); margin-top: 6px;"></span>
                     </div>
-                    @endforeach
 
-                    {{-- 2. PRODUK LOLOS / DITOLAK VALIDASI ADMIN (UNREAD) --}}
-                    @foreach ($produkReviewed as $prodRev)
-                    @php
-                    $judulRev = $prodRev->nama_produk ?? $prodRev->judul ?? ('Akun Game #' . $prodRev->id_akungame);
-                    $statusRev = strtolower(trim((string) ($prodRev->status ?? '')));
-                    $isApproved = in_array($statusRev, ['tersedia', 'aktif', 'disetujui', 'diterima', 'approved', 'acc', 'available'], true);
-                    $waktuRev = $prodRev->updated_at ? $prodRev->updated_at->format('d M Y · H:i') . ' WIB' : 'Baru saja';
-                    @endphp
-                    <div class="notif-row unread" style="padding: 18px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; gap: 16px; background: rgba(5,140,251,0.04); cursor: pointer;">
-                        @if ($isApproved)
+                    {{-- 2. PRODUK DISETUJUI --}}
+                    @elseif ($notif['jenis'] === 'produk_disetujui')
+                    <div class="notif-row" style="padding: 18px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; gap: 16px;">
                         <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(47,171,38,0.15); color: #38ef7d; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
                             <i class="fa-solid fa-circle-check"></i>
                         </div>
                         <div style="flex: 1;">
                             <strong style="color: #FFFFFF; font-size: 15px;">Produk Akun Lolos Validasi Admin</strong>
-                            <p style="color: #C5D5E8; font-size: 13px; margin-top: 3px; line-height: 1.4;">
-                                Produk "<strong>{{ $judulRev }}</strong>" telah diperiksa dan disetujui (ACC) oleh Admin. Produk kini aktif dan tampil di marketplace NEXAKUN.
-                            </p>
-                            <small style="color: var(--text-muted); font-size: 11px; margin-top: 4px; display: block;">{{ $waktuRev }}</small>
+                            <p style="color: #C5D5E8; font-size: 13px; margin-top: 3px; line-height: 1.5;">Produk "<strong>{{ $notif['nama_produk'] }}</strong>" telah disetujui (ACC) oleh Admin. Produk kini aktif dan tampil di marketplace NEXAKUN.</p>
+                            <small style="color: var(--text-muted); font-size: 11px; margin-top: 6px; display: block;">{{ $notif['waktu'] }}</small>
                         </div>
-                        @else
+                    </div>
+
+                    {{-- 3. PRODUK DITOLAK --}}
+                    @elseif ($notif['jenis'] === 'produk_ditolak')
+                    <div class="notif-row" style="padding: 18px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; gap: 16px;">
                         <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(255,56,60,0.15); color: #FF383C; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
                             <i class="fa-solid fa-circle-xmark"></i>
                         </div>
                         <div style="flex: 1;">
                             <strong style="color: #FFFFFF; font-size: 15px;">Pengajuan Produk Ditolak Admin</strong>
-                            <p style="color: #C5D5E8; font-size: 13px; margin-top: 3px; line-height: 1.4;">
-                                Maaf, produk "<strong>{{ $judulRev }}</strong>" belum memenuhi kriteria validasi. Silakan periksa kembali kelengkapan data akun Anda.
-                            </p>
-                            <small style="color: var(--text-muted); font-size: 11px; margin-top: 4px; display: block;">{{ $waktuRev }}</small>
+                            <p style="color: #C5D5E8; font-size: 13px; margin-top: 3px; line-height: 1.5;">Maaf, produk "<strong>{{ $notif['nama_produk'] }}</strong>" belum memenuhi kriteria validasi. Silakan periksa kembali kelengkapan data akun Anda.</p>
+                            <small style="color: var(--text-muted); font-size: 11px; margin-top: 6px; display: block;">{{ $notif['waktu'] }}</small>
                         </div>
-                        @endif
-                        <span class="unread-dot" style="width: 8px; height: 8px; border-radius: 50%; background: var(--blue); margin-top: 6px;"></span>
                     </div>
-                    @endforeach
 
-                    {{-- 3. PRODUK DALAM ANTREAN VALIDASI (UNREAD) --}}
-                    @foreach ($produkMenunggu as $prodWait)
-                    @php
-                    $judulWait = $prodWait->nama_produk ?? $prodWait->judul ?? ('Akun Game #' . $prodWait->id_akungame);
-                    $waktuWait = $prodWait->created_at ? $prodWait->created_at->format('d M Y · H:i') . ' WIB' : 'Menunggu';
-                    @endphp
+                    {{-- 4. PRODUK MENUNGGU VALIDASI --}}
+                    @elseif ($notif['jenis'] === 'produk_menunggu')
                     <div class="notif-row unread" style="padding: 18px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; gap: 16px; background: rgba(5,140,251,0.04); cursor: pointer;">
                         <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(251,188,5,0.15); color: #FBBC05; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
                             <i class="fa-solid fa-hourglass-half"></i>
                         </div>
                         <div style="flex: 1;">
                             <strong style="color: #FFFFFF; font-size: 15px;">Produk Dalam Antrean Validasi</strong>
-                            <p style="color: #C5D5E8; font-size: 13px; margin-top: 3px; line-height: 1.4;">
-                                Produk "<strong>{{ $judulWait }}</strong>" sedang ditinjau kelengkapan data oleh Admin NEXAKUN.
-                            </p>
-                            <small style="color: var(--text-muted); font-size: 11px; margin-top: 4px; display: block;">{{ $waktuWait }}</small>
+                            <p style="color: #C5D5E8; font-size: 13px; margin-top: 3px; line-height: 1.5;">Produk "<strong>{{ $notif['nama_produk'] }}</strong>" sedang ditinjau kelengkapan datanya oleh Admin NEXAKUN.</p>
+                            <small style="color: var(--text-muted); font-size: 11px; margin-top: 6px; display: block;">{{ $notif['waktu'] }}</small>
                         </div>
                         <span class="unread-dot" style="width: 8px; height: 8px; border-radius: 50%; background: var(--blue); margin-top: 6px;"></span>
                     </div>
-                    @endforeach
 
-                    {{-- 4. PESANAN SELESAI / DANA DITERUSKAN --}}
-                    @foreach ($pesananSelesai as $doneOrder)
-                    @php
-                    $kodeDone = 'TRX' . str_pad($doneOrder->id_pesanan, 3, '0', STR_PAD_LEFT);
-                    $nominalDone = 'Rp ' . number_format((float) ($doneOrder->total_harga ?? $doneOrder->total ?? $doneOrder->harga ?? 0), 0, ',', '.');
-                    $waktuDone = $doneOrder->updated_at ? $doneOrder->updated_at->format('d M Y · H:i') . ' WIB' : '-';
-                    @endphp
+                    {{-- 5. PESANAN SELESAI --}}
+                    @elseif ($notif['jenis'] === 'pesanan_selesai')
                     <div class="notif-row" style="padding: 18px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; gap: 16px;">
                         <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(47,171,38,0.15); color: #38ef7d; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
                             <i class="fa-solid fa-money-bill-transfer"></i>
                         </div>
                         <div style="flex: 1;">
-                            <strong style="color: #FFFFFF; font-size: 15px;">Transaksi Selesai & Dana Diteruskan ({{ $kodeDone }})</strong>
-                            <p style="color: #C5D5E8; font-size: 13px; margin-top: 3px; line-height: 1.4;">
-                                Pesanan <strong>{{ $kodeDone }}</strong> sebesar <strong>{{ $nominalDone }}</strong> telah diverifikasi selesai oleh Admin NEXAKUN.
+                            <strong style="color: #FFFFFF; font-size: 15px;">Pembayaran Pembeli Terverifikasi ({{ $notif['kode_trx'] }})</strong>
+                            <p style="color: #C5D5E8; font-size: 13px; margin-top: 3px; line-height: 1.5;">Pembayaran pesanan <strong>{{ $notif['kode_trx'] }}</strong> sebesar <strong>{{ $notif['nominal'] }}</strong>
+                                telah diverifikasi Admin. Dana akan ditransfer setelah pembeli berhasil login ke akun.
                             </p>
-                            <small style="color: var(--text-muted); font-size: 11px; margin-top: 4px; display: block;">{{ $waktuDone }}</small>
+                            <small style="color: var(--text-muted); font-size: 11px; margin-top: 6px; display: block;">{{ $notif['waktu'] }}</small>
                         </div>
                     </div>
-                    @endforeach
 
-                    {{-- JIKA BELUM ADA NOTIFIKASI SAMA SEKALI --}}
-                    @if (
-                    $pesananBaru->isEmpty() &&
-                    $produkMenunggu->isEmpty() &&
-                    $produkReviewed->isEmpty() &&
-                    $pesananSelesai->isEmpty()
-                    )
+                    {{-- 6. DANA SUDAH DITRANSFER (butuh konfirmasi penjual) --}}
+                    @elseif ($notif['jenis'] === 'dana_ditransfer')
+                    <div class="notif-row unread" style="padding: 18px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; gap: 16px; background: rgba(5,140,251,0.04); cursor: pointer;">
+                        <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(47,171,38,0.15); color: #38ef7d; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
+                            <i class="fa-solid fa-wallet"></i>
+                        </div>
+                        <div style="flex: 1;">
+                            <strong style="color: #38ef7d; font-size: 15px;">Dana Penjualan Telah Ditransfer</strong>
+                            <p style="color: #C5D5E8; font-size: 13px; margin-top: 3px; line-height: 1.5;">Admin telah mentransfer dana hasil penjualan akun <strong>{{ $notif['nama_produk'] }}</strong> (ID Pesanan: <strong>{{ $notif['id_pesanan'] }}</strong>) ke rekening/e-wallet Anda. Mohon cek lalu konfirmasi bahwa dana sudah diterima.</p>
+                            <form method="POST" action="{{ url('/penjual/pesanan/' . $notif['id_pesanan'] . '/sudah-menerima') }}" style="margin-top: 10px;"
+                                onsubmit="return confirm('Konfirmasi bahwa dana sudah Anda terima?')">
+                                @csrf
+                                <button type="submit" class="btn-posting" style="padding: 8px 16px; font-size: 13px;">
+                                    <i class="fa-solid fa-check"></i> Sudah Menerima Dana
+                                </button>
+                            </form>
+                            <small style="color: var(--text-muted); font-size: 11px; margin-top: 6px; display: block;">{{ $notif['waktu'] }}</small>
+                        </div>
+                        <span class="unread-dot" style="width: 8px; height: 8px; border-radius: 50%; background: var(--blue); margin-top: 6px;"></span>
+                    </div>
+
+                    {{-- 7. DANA SUDAH DITERIMA --}}
+                    @elseif ($notif['jenis'] === 'dana_diterima')
+                    <div class="notif-row" style="padding: 18px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; gap: 16px;">
+                        <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(47,171,38,0.15); color: #38ef7d; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                        <div style="flex: 1;">
+                            <strong style="color: #38ef7d; font-size: 15px;">Penerimaan Dana Berhasil Dikonfirmasi</strong>
+                            <p style="color: #C5D5E8; font-size: 13px; margin-top: 3px; line-height: 1.5;">Anda telah mengonfirmasi penerimaan dana hasil penjualan akun <strong>{{ $notif['nama_produk'] }}</strong> (ID Pesanan: <strong>{{ $notif['id_pesanan'] }}</strong>). Terima kasih telah menggunakan NEXAKUN.</p>
+                            <small style="color: var(--text-muted); font-size: 11px; margin-top: 6px; display: block;">{{ $notif['waktu'] }}</small>
+                        </div>
+                    </div>
+
+                    {{-- 8. AKUN PENJUAL DIVALIDASI ADMIN --}}
+                    @elseif ($notif['jenis'] === 'penjual_disetujui')
+                    <div class="notif-row" style="padding: 18px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; gap: 16px;">
+                        <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(47,171,38,0.15); color: #38ef7d; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
+                            <i class="fa-solid fa-user-check"></i>
+                        </div>
+                        <div style="flex: 1;">
+                            <strong style="color: #38ef7d; font-size: 15px;">Akun Penjual Telah Divalidasi Admin</strong>
+                            <p style="color: #C5D5E8; font-size: 13px; margin-top: 3px; line-height: 1.5;">
+                                Selamat! Pendaftaran toko <strong>{{ $notif['nama_toko'] }}</strong> telah disetujui oleh Admin NEXAKUN. Anda sekarang dapat mengunggah akun game dan mulai berjualan.
+                            </p>
+                            <small style="color: var(--text-muted); font-size: 11px; margin-top: 6px; display: block;">{{ $notif['waktu'] }}</small>
+                        </div>
+                    </div>
+                    @endif
+
+
+
+                    @empty
                     <div class="notif-row" style="padding: 28px 24px; display: flex; align-items: center; gap: 16px;">
                         <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(5,140,251,0.15); color: var(--blue); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
                             <i class="fa-solid fa-bell-slash"></i>
@@ -216,11 +240,11 @@
                         <div style="flex: 1;">
                             <strong style="color: #FFFFFF; font-size: 15px;">Belum Ada Notifikasi</strong>
                             <p style="color: #C5D5E8; font-size: 13px; margin-top: 3px;">
-                                Pemberitahuan pesanan baru dan status validasi akun game akan muncul secara otomatis di sini.
+                                Pemberitahuan pesanan baru, validasi produk, dan pencairan dana akan muncul otomatis di sini.
                             </p>
                         </div>
                     </div>
-                    @endif
+                    @endforelse
 
                 </div>
 
@@ -235,34 +259,44 @@
 
         <script>
             document.querySelectorAll(".notif-row.unread").forEach((row) => {
-                row.addEventListener("click", () => {
+                row.addEventListener("click", (event) => {
+
+                    // Jangan tandai dibaca ketika tombol atau form di dalam notifikasi ditekan
+                    if (event.target.closest("button, a, form")) {
+                        return;
+                    }
+
                     row.classList.remove("unread");
                     row.style.background = "transparent";
+
                     const dot = row.querySelector(".unread-dot");
-                    if (dot) dot.remove();
+
+                    if (dot) {
+                        dot.remove();
+                    }
+
                     updateBadgeCount();
                 });
             });
 
             function updateBadgeCount() {
                 const unreadTotal = document.querySelectorAll(".notif-row.unread").length;
-                const badge = document.getElementById("notifBadge");
+                const badge       = document.getElementById("notifBadge");
                 if (!badge) return;
 
-                if (unreadTotal > 0) {
-                    badge.textContent = unreadTotal;
-                    badge.style.display = "inline-flex";
-                } else {
-                    badge.style.display = "none";
-                }
+                badge.style.display = unreadTotal > 0 ? "block" : "none";
             }
 
             function markAllAsRead() {
-                document.querySelectorAll(".unread-dot").forEach(d => d.remove());
-                document.querySelectorAll(".notif-row.unread").forEach(r => {
-                    r.classList.remove("unread");
-                    r.style.background = "transparent";
+                document.querySelectorAll(".unread-dot").forEach(dot => {
+                    dot.remove();
                 });
+
+                document.querySelectorAll(".notif-row.unread").forEach(row => {
+                    row.classList.remove("unread");
+                    row.style.background = "transparent";
+                });
+
                 updateBadgeCount();
             }
         </script>

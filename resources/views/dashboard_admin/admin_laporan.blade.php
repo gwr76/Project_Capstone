@@ -21,13 +21,13 @@
     <body>
         @php
         $pendapatanFormatted = 'Rp ' . number_format((float) ($totalPendapatan ?? 0), 0, ',', '.');
-        $jmlTransaksi = $totalTransaksi ?? 0;
+        $jmlTransaksi        = $totalTransaksi ?? 0;
         $jmlTransaksiSelesai = $transaksiSelesai ?? 0;
-        $jmlPengguna = $totalPengguna ?? 0;
-        $jmlPenjual = $totalPenjualAktif ?? 0;
-        $jmlProduk = $totalProduk ?? 0;
-        $jmlProdukTerjual = $produkTerjual ?? 0;
-        $tanggalCetak = !empty($tanggalFilter)
+        $jmlPengguna         = $totalPengguna ?? 0;
+        $jmlPenjual          = $totalPenjualAktif ?? 0;
+        $jmlProduk           = $totalProduk ?? 0;
+        $jmlProdukTerjual    = $produkTerjual ?? 0;
+        $tanggalCetak        = !empty($tanggalFilter)
         ? \Carbon\Carbon::parse($tanggalFilter)->translatedFormat('d M Y')
         : now()->translatedFormat('d M Y');
         @endphp
@@ -269,8 +269,8 @@
         <script>
             // Search Filter Kartu Laporan
             const reportSearch = document.getElementById("reportSearch");
-            const reportCards = [...document.querySelectorAll("#reportGrid .report-card")];
-            const reportInfo = document.getElementById("reportInfo");
+            const reportCards  = [...document.querySelectorAll("#reportGrid .report-card")];
+            const reportInfo   = document.getElementById("reportInfo");
 
             function filterReports() {
                 const keyword = reportSearch.value.toLowerCase().trim();
@@ -291,13 +291,13 @@
                 reportSearch.addEventListener("input", filterReports);
             }
 
-            const btnToday = document.getElementById("btnToday");
+            const btnToday         = document.getElementById("btnToday");
             const reportDatePicker = document.getElementById("reportDatePicker");
 
-            const now = new Date();
-            const yyyy = now.getFullYear();
-            const mm = String(now.getMonth() + 1).padStart(2, '0');
-            const dd = String(now.getDate()).padStart(2, '0');
+            const now      = new Date();
+            const yyyy     = now.getFullYear();
+            const mm       = String(now.getMonth() + 1).padStart(2, '0');
+            const dd       = String(now.getDate()).padStart(2, '0');
             const todayStr = `${yyyy}-${mm}-${dd}`;
 
             if (btnToday) {
@@ -318,11 +318,11 @@
             }
 
             const reportModalOverlay = document.getElementById("reportModalOverlay");
-            const modalReportTitle = document.getElementById("modalReportTitle");
-            const modalReportDesc = document.getElementById("modalReportDesc");
-            const modalReportMetric = document.getElementById("modalReportMetric");
-            const modalReportSub = document.getElementById("modalReportSub");
-            const modalReportDate = document.getElementById("modalReportDate");
+            const modalReportTitle   = document.getElementById("modalReportTitle");
+            const modalReportDesc    = document.getElementById("modalReportDesc");
+            const modalReportMetric  = document.getElementById("modalReportMetric");
+            const modalReportSub     = document.getElementById("modalReportSub");
+            const modalReportDate    = document.getElementById("modalReportDate");
 
             function openReportModal(title, desc, metric, sub, date) {
                 modalReportTitle.textContent = title;

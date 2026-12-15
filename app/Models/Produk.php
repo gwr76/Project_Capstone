@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Produk extends Model
 {
     protected $table = 'tb_produk';
+
     protected $primaryKey = 'id_akungame';
 
     protected $fillable = [
@@ -16,13 +17,27 @@ class Produk extends Model
         'harga',
         'deskripsi',
         'detail_akun',
+        'email_akun',
+        'password_akun',
         'gambar',
         'gambar_2',
+        'gambar_3',
         'status',
     ];
 
-    // Sembunyikan detail akun (username/password) dari response umum
-    protected $hidden = ['detail_akun'];
+    protected $hidden = [
+        'detail_akun',
+        'email_akun',
+        'password_akun',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'email_akun' => 'encrypted',
+            'password_akun' => 'encrypted',
+        ];
+    }
 
     public function penjual()
     {

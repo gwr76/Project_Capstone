@@ -1,32 +1,32 @@
 <!DOCTYPE html>
 <html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NEXAKUN - Pembayaran QRIS</title>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>NEXAKUN - Pembayaran QRIS</title>
 
-    <link href="https://fonts.googleapis.com/css2?family=42dot+Sans:wght@700;800&family=Alexandria:wght@400;600;700&family=Alfa+Slab+One&family=Funnel+Sans:wght@400;600;700&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-    <link href="{{ asset('css/pembayaran_qris.css') }}" rel="stylesheet">
-</head>
-<body>
+        <link href="https://fonts.googleapis.com/css2?family=42dot+Sans:wght@700;800&family=Alexandria:wght@400;600;700&family=Alfa+Slab+One&family=Funnel+Sans:wght@400;600;700&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+        <link href="{{ asset('css/pembayaran_qris.css') }}" rel="stylesheet">
+    </head>
+    <body>
 
 
-@php
-    // ========================================
-    // PERHITUNGAN PEMBAYARAN
-    // ========================================
+        @php
+        // ========================================
+        // PERHITUNGAN PEMBAYARAN
+        // ========================================
 
-    $harga = (int) $produk->harga;
-    $biayaLayanan = 10000;
-    $kodeUnik = 120;
-    $totalBayar = $harga + $biayaLayanan + $kodeUnik;
+        $harga        = (int) $produk->harga;
+        $biayaLayanan = 10000;
+        $kodeUnik     = 120;
+        $totalBayar   = $harga + $biayaLayanan + $kodeUnik;
 
-    // ========================================
-    // DATA PRODUK UNTUK JAVASCRIPT
-    // ========================================
+        // ========================================
+        // DATA PRODUK UNTUK JAVASCRIPT
+        // ========================================
 
-    $dataProduk = [
+        $dataProduk = [
         'id' => $produk->id_akungame,
         'game' => optional($produk->kategori)->nama_game ?? 'Game',
         'akun' => $produk->nama_produk ?? 'Akun Game',
@@ -34,48 +34,48 @@
         'harga' => $harga,
 
         'penjual' => optional($toko)->nama_toko
-            ?? optional($produk->penjual)->nama
-            ?? 'Penjual NEXAKUN',
+        ?? optional($produk->penjual)->nama
+        ?? 'Penjual NEXAKUN',
 
         'img' => $produk->gambar
-            ? asset('storage/' . $produk->gambar)
-            : asset('images/v1_507.png'),
+        ? asset('storage/' . $produk->gambar)
+        : asset('images/v1_507.png'),
 
         'img2' => $produk->gambar_2
-            ? asset('storage/' . $produk->gambar_2)
-            : ($produk->gambar
-                ? asset('storage/' . $produk->gambar)
-                : asset('images/v1_507.png')),
-    ];
-@endphp
+        ? asset('storage/' . $produk->gambar_2)
+        : ($produk->gambar
+        ? asset('storage/' . $produk->gambar)
+        : asset('images/v1_507.png')),
+        ];
+        @endphp
 
 
 
-    <header class="navbar">
-        <div class="nav-container">
-            <div class="logo">
-                <a href="{{ url('/index') }}">
-    <img src="{{ asset('images/v341_395.png') }}" alt="NEXAKUN">
-</a>
-            </div>
+        <header class="navbar">
+            <div class="nav-container">
+                <div class="logo">
+                    <a href="{{ url('/pembeli/dashboard') }}">
+                        <img src="{{ asset('images/v341_395.png') }}" alt="NEXAKUN">
+                    </a>
+                </div>
 
-            <nav class="nav-links">
-    <a href="{{ url('/index') }}">Home</a>
-    <a href="{{ url('/index') }}" class="active">Games</a>
-    <a href="{{ url('/about') }}">About</a>
-    <a href="{{ url('/contact') }}">Contact</a>
-</nav>
+                <nav class="nav-links">
+                    <a href="{{ url('/pembeli/dashboard') }}">Home</a>
+                    <a href="{{ url('/pembeli/dashboard') }}#games" class="active">Games</a>
+                    <a href="{{ url('/about') }}">About</a>
+                    <a href="{{ url('/contact') }}">Contact</a>
+                </nav>
 
-            <div class="nav-icons">
-                <button type="button" class="icon-btn" aria-label="Notifikasi" onclick="alert('Belum ada notifikasi baru.')">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9aa3b2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-                    </svg>
-                </button>
+                <div class="nav-icons">
+                    <button type="button" class="icon-btn" aria-label="Notifikasi" onclick="alert('Belum ada notifikasi baru.')">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9aa3b2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                        </svg>
+                    </button>
 
-                <button type="button" class="icon-btn" aria-label="Profil User" onclick="window.location.href='/pembeli/profil'"'">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9aa3b2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <button type="button" class="icon-btn" aria-label="Profil User" onclick="window.location.href='/pembeli/profil'"'">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9aa3b2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="7" r="4"></circle>
                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                     </svg>
@@ -144,8 +144,8 @@
                             <h4>Scan Menggunakan Aplikasi Bank / E-Wallet</h4>
                             <p>Buka GoPay, DANA, OVO, ShopeePay, atau Mobile Banking pilihan Anda lalu pindai kode QR di samping.</p>
                             <div class="total-qris" id="totalQrisText">
-    Total: Rp {{ number_format($totalBayar, 0, ',', '.') }}
-</div>
+                                Total: Rp {{ number_format($totalBayar, 0, ',', '.') }}
+                            </div>
                         </div>
                     </div>
                 </section>
@@ -189,71 +189,71 @@
 
                 <section class="card-box summary-card">
                     <h2>Ringkasan Pesanan</h2>
-                    
-<span class="game-tag" id="summaryGameTag">
-    {{ optional($produk->kategori)->nama_game ?? 'Game' }}
-</span>
 
-<p class="order-item-title" id="summaryAccountTitle">
-    {{ $produk->nama_produk }}
-</p>
+                    <span class="game-tag" id="summaryGameTag">
+                        {{ optional($produk->kategori)->nama_game ?? 'Game' }}
+                    </span>
 
-<div class="seller-row">
-    <span class="seller-label">Penjual:</span>
-    <span class="seller-name" id="summarySellerName">
-        {{ optional($toko)->nama_toko
-            ?? optional($produk->penjual)->nama
-            ?? 'Penjual NEXAKUN' }}
-    </span>
-</div>
+                    <p class="order-item-title" id="summaryAccountTitle">
+                        {{ $produk->nama_produk }}
+                    </p>
+
+                    <div class="seller-row">
+                        <span class="seller-label">Penjual:</span>
+                        <span class="seller-name" id="summarySellerName">
+                            {{ optional($toko)->nama_toko
+                            ?? optional($produk->penjual)->nama
+                            ?? 'Penjual NEXAKUN' }}
+                        </span>
+                    </div>
 
                 </section>
 
                 <section class="card-box invoice-card">
                     <h2>Rincian Invoice</h2>
 
-                    
-<div class="invoice-list">
 
-    {{-- Harga Produk --}}
-    <div class="invoice-row">
-        <span>Harga Produk:</span>
-        <span class="val-white" id="invoicePrice">
-            Rp {{ number_format($harga, 0, ',', '.') }}
-        </span>
-    </div>
+                    <div class="invoice-list">
 
-    {{-- Biaya Layanan --}}
-    <div class="invoice-row">
-        <span>Biaya Layanan Rekber:</span>
-        <span class="val-green">
-            Rp {{ number_format($biayaLayanan, 0, ',', '.') }}
-        </span>
-    </div>
+                        {{-- Harga Produk --}}
+                        <div class="invoice-row">
+                            <span>Harga Akun:</span>
+                            <span class="val-white" id="invoicePrice">
+                                Rp {{ number_format($harga, 0, ',', '.') }}
+                            </span>
+                        </div>
 
-    {{-- Kode Unik --}}
-    <div class="invoice-row">
-        <span>Kode Unik Verifikasi:</span>
-        <span class="val-yellow">
-            +{{ number_format($kodeUnik, 0, ',', '.') }}
-        </span>
-    </div>
+                        {{-- Biaya Layanan --}}
+                        <div class="invoice-row">
+                            <span>Biaya Layanan Rekber:</span>
+                            <span class="val-green">
+                                Rp {{ number_format($biayaLayanan, 0, ',', '.') }}
+                            </span>
+                        </div>
 
-    <div class="invoice-divider"></div>
+                        {{-- Kode Unik --}}
+                        <div class="invoice-row">
+                            <span>Kode Unik Verifikasi:</span>
+                            <span class="val-yellow">
+                                +{{ number_format($kodeUnik, 0, ',', '.') }}
+                            </span>
+                        </div>
 
-    {{-- Total Pembayaran --}}
-    <div class="invoice-row total-row">
-        <span class="total-label">Total Transfer:</span>
-        <span class="total-val" id="invoiceTotal">
-            Rp {{ number_format($totalBayar, 0, ',', '.') }}
-        </span>
-    </div>
+                        <div class="invoice-divider"></div>
 
-</div>
+                        {{-- Total Pembayaran --}}
+                        <div class="invoice-row total-row">
+                            <span class="total-label">Total Transfer:</span>
+                            <span class="total-val" id="invoiceTotal">
+                                Rp {{ number_format($totalBayar, 0, ',', '.') }}
+                            </span>
+                        </div>
 
-<div class="warning-box">
-    <p>Transfer nominal persis sampai 3 digit terakhir untuk verifikasi otomatis!</p>
-</div>
+                    </div>
+
+                    <div class="warning-box">
+                        <p>Transfer nominal persis sampai 3 digit terakhir untuk verifikasi otomatis!</p>
+                    </div>
                 </section>
 
             </div>
@@ -262,14 +262,14 @@
 
         <div class="back-button-wrapper">
             <a href="{{ url('/index') }}" class="btn-back" id="btnBack">
-    <svg width="20" height="20" viewBox="0 0 24 24"
-         fill="none" stroke="#ffffff" stroke-width="2"
-         stroke-linecap="round" stroke-linejoin="round">
-        <line x1="19" y1="12" x2="5" y2="12"></line>
-        <polyline points="12 19 5 12 12 5"></polyline>
-    </svg>
-    <span>Kembali</span>
-</a>
+                <svg width="20" height="20" viewBox="0 0 24 24"
+                    fill="none" stroke="#ffffff" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                <span>Kembali</span>
+            </a>
         </div>
 
     </main>
@@ -285,10 +285,10 @@
         </div>
     </div>
     <script type="application/json" id="dataProduk">
-    {!! json_encode($dataProduk, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!}
-</script>
+        {!! json_encode($dataProduk, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!}
+    </script>
 
-        <script>
+    <script>
         document.addEventListener("DOMContentLoaded", () => {
             const produk = JSON.parse(document.getElementById("dataProduk").textContent);
             const csrf = document.querySelector('meta[name="csrf-token"]')?.content || "";

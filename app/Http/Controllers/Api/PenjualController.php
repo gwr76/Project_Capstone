@@ -14,14 +14,8 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
-class PenjualController extends Controller
-{
-    // =====================================================
-    // PENDAFTARAN PENJUAL
-    // =====================================================
-
-    public function publicFormDaftarPenjual()
-    {
+class PenjualController extends Controller {
+    public function publicFormDaftarPenjual() {
         $user = Auth::user();
 
         abort_if($user->role === 'admin', 403, 'Admin tidak bisa mendaftar sebagai penjual.');
@@ -42,8 +36,7 @@ class PenjualController extends Controller
         return view('pembeli.daftar_jadi_penjual', compact('user', 'pengajuan'));
     }
 
-    public function publicStoreDaftarPenjual(Request $request)
-    {
+    public function publicStoreDaftarPenjual(Request $request) {
         $user = Auth::user();
 
         abort_if(
@@ -84,13 +77,13 @@ class PenjualController extends Controller
             'foto_selfie_ktp'  => 'required|image|mimes:jpg,jpeg,png|max:5120',
             'foto_kk'          => 'required|image|mimes:jpg,jpeg,png|max:5120',
             'agree_terms'      => 'accepted',
-        ], [
-            'username.regex'       => 'Username hanya boleh huruf kecil, angka, dan underscore.',
-            'username.unique'      => 'Username sudah dipakai.',
-            'nik.digits'           => 'NIK harus 16 digit angka.',
-            'nik.unique'           => 'NIK sudah terdaftar.',
-            'nama_toko.unique'     => 'Nama toko sudah dipakai.',
-            'agree_terms.accepted' => 'Anda harus menyetujui syarat dan ketentuan.',
+            ], [
+                'username.regex'       => 'Username hanya boleh huruf kecil, angka, dan underscore.',
+                'username.unique'      => 'Username sudah dipakai.',
+                'nik.digits'           => 'NIK harus 16 digit angka.',
+                'nik.unique'           => 'NIK sudah terdaftar.',
+                'nama_toko.unique'     => 'Nama toko sudah dipakai.',
+                'agree_terms.accepted' => 'Anda harus menyetujui syarat dan ketentuan.',
         ]);
 
         $uploaded = [];
@@ -106,7 +99,7 @@ class PenjualController extends Controller
 
             DB::transaction(function () use ($user, $validated, $uploaded, $lama) {
                 $user->username = $validated['username'];
-                $user->role = 'calon_penjual';
+                $user->role     = 'calon_penjual';
                 $user->save();
 
                 // Pengajuan lama yang ditolak diganti dengan yang baru
@@ -153,15 +146,14 @@ class PenjualController extends Controller
         }
     }
 
-    public function rejectPenjual($id)
-    {
+    public function rejectPenjual($id) {
         $penjual = Penjual::where('id_penjual', $id)->first();
 
         if (!$penjual) {
             return response()->json([
                 'success' => false,
                 'message' => 'Data pengajuan penjual tidak ditemukan!'
-            ], 404);
+                ], 404);
         }
 
         $penjual->status_pengajuan = 'Ditolak';
@@ -171,15 +163,14 @@ class PenjualController extends Controller
             'success' => true,
             'message' => 'Pengajuan penjual berhasil ditolak!',
             'data' => $penjual
-        ], 200);
+            ], 200);
     }
 
     // =====================================================
     // HELPER
     // =====================================================
 
-    private function resolvePenjualContext(): array
-    {
+    private function resolvePenjualContext(): array {
         $user = Auth::user();
 
         abort_unless($user, 401, 'Silakan login terlebih dahulu.');
@@ -207,28 +198,23 @@ class PenjualController extends Controller
         return [$user, $penjual, $produkList];
     }
 
-    private function isProdukAktif(?string $status): bool
-    {
+    private function isProdukAktif(?string $status): bool {
         return $status === 'Tersedia';
     }
 
-    private function isProdukPending(?string $status): bool
-    {
+    private function isProdukPending(?string $status): bool {
         return $status === 'Menunggu Validasi';
     }
 
-    private function isProdukTerjual(?string $status): bool
-    {
+    private function isProdukTerjual(?string $status): bool {
         return $status === 'Terjual';
     }
 
-    private function isProdukDitolak(?string $status): bool
-    {
+    private function isProdukDitolak(?string $status): bool {
         return $status === 'Ditolak';
     }
 
-    private function getPesananTerkait($produkIds)
-    {
+    private function getPesananTerkait($produkIds) {
         if (!Schema::hasTable('tb_pesanan')) {
             return collect();
         }
@@ -245,20 +231,25 @@ class PenjualController extends Controller
             ->orderByDesc('id_pesanan')
             ->get();
     }
+    // Menghitung notifikasi penjual yang masih membutuhkan tindakan
+    private function getPenjualNotifCount($produkIds): int {
+        return $this->getPesananTerkait($produkIds)
+            ->where('status_pencairan', 'Sudah Transfer')
+            ->count();
+    }
 
     // =====================================================
     // DASHBOARD & HALAMAN PENJUAL
     // =====================================================
 
-    public function publicDashboardPenjual()
-    {
+    public function publicDashboardPenjual() {
         [$user, $penjual, $produkList] = $this->resolvePenjualContext();
 
         $produkIds = $produkList->pluck('id_akungame')->filter()->values();
 
         $pendingValidasiCount = $produkList->filter(fn ($p) => $this->isProdukPending($p->status ?? null))->count();
-        $akunAktifCount = $produkList->filter(fn ($p) => $this->isProdukAktif($p->status ?? null))->count();
-        $akunTerjualCount = $produkList->filter(fn ($p) => $this->isProdukTerjual($p->status ?? null))->count();
+        $akunAktifCount       = $produkList->filter(fn ($p) => $this->isProdukAktif($p->status ?? null))->count();
+        $akunTerjualCount     = $produkList->filter(fn ($p) => $this->isProdukTerjual($p->status ?? null))->count();
 
         $pesananTerkait = $this->getPesananTerkait($produkIds);
 
@@ -286,8 +277,7 @@ class PenjualController extends Controller
         ));
     }
 
-    public function publicDaftarProduk()
-    {
+    public function publicDaftarProduk() {
         [$user, $penjual, $produkList] = $this->resolvePenjualContext();
 
         $activeCount = $produkList->filter(fn ($p) => $this->isProdukAktif($p->status ?? null))->count();
@@ -295,9 +285,9 @@ class PenjualController extends Controller
         $namaToko = $penjual->nama_toko
             ?? ($user->nama ?? $user->name ?? 'ALDONESIA HENGKER TZY');
 
-        $produkIds = $produkList->pluck('id_akungame')->filter()->values();
+        $produkIds      = $produkList->pluck('id_akungame')->filter()->values();
         $pesananTerkait = $this->getPesananTerkait($produkIds);
-        $notifCount = $pesananTerkait->filter(function ($ord) {
+        $notifCount     = $pesananTerkait->filter(function ($ord) {
             $st = strtolower(trim((string) ($ord->status_pesanan ?? $ord->status ?? '')));
             return in_array($st, ['menunggu pembayaran', 'pending', 'menunggu'], true);
         })->count() + $activeCount;
@@ -310,8 +300,7 @@ class PenjualController extends Controller
         ));
     }
 
-    public function publicHapusProduk($id)
-    {
+    public function publicHapusProduk($id) {
         [$user] = $this->resolvePenjualContext();
 
         $produk = Produk::where('id_akungame', $id)
@@ -324,8 +313,7 @@ class PenjualController extends Controller
             ->with('success', 'Produk berhasil dihapus.');
     }
 
-    public function publicLaporanPenjual(Request $request)
-    {
+    public function publicLaporanPenjual(Request $request) {
         [$user, $penjual, $produkList] = $this->resolvePenjualContext();
 
         $validated = $request->validate([
@@ -352,8 +340,19 @@ class PenjualController extends Controller
             ->filter(fn ($ord) => $ord->status_pesanan === 'Selesai');
 
         $totalPendapatan = $suksesPesanan->sum(fn ($ord) => (float) $ord->total_harga);
-        $totalTransaksi = $suksesPesanan->count();
-        $produkTerjual = $suksesPesanan->count();
+        $totalTransaksi  = $suksesPesanan->count();
+        $produkTerjual   = $suksesPesanan->count();
+
+        $notifCount = $semuaPesanan->filter(function ($ord) {
+            $st = strtolower(trim((string) ($ord->status_pesanan ?? '')));
+            return in_array($st, ['menunggu pembayaran', 'pending', 'menunggu'], true);
+        })->count();
+        $validasiBaru = $penjual->disetujui_at
+            && $penjual->disetujui_at->gt(now()->subDays(7));
+        $waktuValidasi = $penjual->disetujui_at
+            ? $penjual->disetujui_at->format('d M Y · H:i') . ' WIB'
+            : null;
+        $idPenjual = $penjual->id_penjual;
 
         $notifCount = $semuaPesanan->filter(function ($ord) {
             $st = strtolower(trim((string) ($ord->status_pesanan ?? '')));
@@ -370,48 +369,226 @@ class PenjualController extends Controller
         ));
     }
 
-    public function publicNotifikasiPenjual()
-    {
+
+
+    public function publicNotifikasiPenjual() {
         [$user, $penjual, $produkList] = $this->resolvePenjualContext();
 
-        $produkList = $produkList->sortByDesc(function ($p) {
-            $ts = $p->updated_at ? $p->updated_at->getTimestamp() : 0;
-            return ($ts * 100000) + (int) ($p->id_akungame ?? 0);
-        })->values();
+        $produkIds = $produkList
+            ->pluck('id_akungame')
+            ->filter()
+            ->values();
 
-        $produkIds = $produkList->pluck('id_akungame')->filter()->values();
         $allPesanan = $this->getPesananTerkait($produkIds);
 
-        $pesananBaru = $allPesanan
-            ->filter(fn ($ord) => $ord->status_pesanan === 'Menunggu Pembayaran')
+        // Satu tempat untuk menampung seluruh jenis notifikasi
+        $semuaNotifikasi = collect();
+
+        // =========================================
+        // 1. PESANAN BARU
+        // =========================================
+        foreach ($allPesanan->where('status_pesanan', 'Menunggu Pembayaran') as $order) {
+            $pembeli = \App\Models\User::where('id_user', $order->id_pembeli)->first();
+            $produk  = $produkList->firstWhere('id_akungame', $order->id_akungame);
+
+            $namaPembeli = $pembeli->nama ?? $pembeli->name ?? ('User #' . $order->id_pembeli);
+            $namaProduk  = $produk->nama_produk ?? $produk->judul ?? ('Akun Game #' . $order->id_akungame);
+
+            $semuaNotifikasi->push([
+                'jenis' => 'pesanan_baru',
+                'waktu_sort' => $order->created_at ? $order->created_at->timestamp : 0,
+                'waktu' => $order->created_at
+                    ? $order->created_at->format('d M Y · H:i') . ' WIB'
+                    : 'Baru saja',
+                'id_pesanan' => $order->id_pesanan,
+                'kode_trx' => 'TRX' . str_pad($order->id_pesanan, 3, '0', STR_PAD_LEFT),
+                'nama_pembeli' => $namaPembeli,
+                'nama_produk' => $namaProduk,
+                'nominal' => 'Rp ' . number_format((float) ($order->total_harga ?? $order->total ?? $order->harga ?? 0), 0, ',', '.'),
+            ]);
+        }
+
+        // =========================================
+        // 2. PRODUK LOLOS VALIDASI / DITOLAK
+        // =========================================
+        $produkReviewed = $produkList->filter(function ($produk) {
+            return $this->isProdukAktif($produk->status ?? null)
+                || $this->isProdukDitolak($produk->status ?? null);
+        });
+
+        foreach ($produkReviewed as $produk) {
+            $isApproved = $this->isProdukAktif($produk->status ?? null);
+
+            $semuaNotifikasi->push([
+                'jenis' => $isApproved ? 'produk_disetujui' : 'produk_ditolak',
+                'waktu_sort' => $produk->updated_at ? $produk->updated_at->timestamp : 0,
+                'waktu' => $produk->updated_at
+                    ? $produk->updated_at->format('d M Y · H:i') . ' WIB'
+                    : 'Baru saja',
+                'nama_produk' => $produk->nama_produk ?? $produk->judul ?? ('Akun Game #' . $produk->id_akungame),
+            ]);
+        }
+
+        // =========================================
+        // 3. PRODUK MENUNGGU VALIDASI
+        // =========================================
+        $produkMenunggu = $produkList->filter(function ($produk) {
+            return $this->isProdukPending($produk->status ?? null);
+        });
+
+        foreach ($produkMenunggu as $produk) {
+            $semuaNotifikasi->push([
+                'jenis' => 'produk_menunggu',
+                'waktu_sort' => $produk->updated_at ? $produk->updated_at->timestamp : 0,
+                'waktu' => $produk->updated_at
+                    ? $produk->updated_at->format('d M Y · H:i') . ' WIB'
+                    : 'Menunggu',
+                'nama_produk' => $produk->nama_produk ?? $produk->judul ?? ('Akun Game #' . $produk->id_akungame),
+            ]);
+        }
+
+        // =========================================
+        // 4. PESANAN SELESAI
+        // =========================================
+        foreach ($allPesanan->where('status_pesanan', 'Selesai')->take(5) as $order) {
+            $kodeTrx = 'TRX' . str_pad($order->id_pesanan, 3, '0', STR_PAD_LEFT);
+
+            $semuaNotifikasi->push([
+                'jenis' => 'pesanan_selesai',
+                'waktu_sort' => $order->updated_at ? $order->updated_at->timestamp : 0,
+                'waktu' => $order->updated_at
+                    ? $order->updated_at->format('d M Y · H:i') . ' WIB'
+                    : '-',
+                'kode_trx' => $kodeTrx,
+                'nominal' => 'Rp ' . number_format((float) ($order->total_harga ?? $order->total ?? $order->harga ?? 0), 0, ',', '.'),
+            ]);
+        }
+
+        // =========================================
+        // 5. NOTIFIKASI PENCAIRAN DANA
+        // =========================================
+        $pesananPencairan = $allPesanan->filter(function ($order) {
+            return in_array(
+                $order->status_pencairan,
+                ['Sudah Transfer', 'Sudah Diterima'],
+                true
+            );
+        });
+
+        foreach ($pesananPencairan as $order) {
+            $produk = $produkList->firstWhere('id_akungame', $order->id_akungame);
+
+            $semuaNotifikasi->push([
+                'jenis' => $order->status_pencairan === 'Sudah Transfer'
+                    ? 'dana_ditransfer'
+                    : 'dana_diterima',
+                'waktu_sort' => $order->updated_at ? $order->updated_at->timestamp : 0,
+                'waktu' => $order->updated_at
+                    ? $order->updated_at->format('d M Y · H:i') . ' WIB'
+                    : '-',
+                'id_pesanan' => $order->id_pesanan,
+                'nama_produk' => $produk->nama_produk ?? $produk->judul ?? 'Akun Game',
+            ]);
+        }
+
+        $waktuSetuju = $penjual->disetujui_at ?? $penjual->updated_at;
+
+        if ($penjual->status_pengajuan === 'Disetujui') {
+            $semuaNotifikasi->push([
+                'jenis' => 'penjual_disetujui',
+                'waktu_sort' => $waktuSetuju ? $waktuSetuju->timestamp : 0,
+                'waktu' => $waktuSetuju
+                    ? $waktuSetuju->format('d M Y · H:i') . ' WIB'
+                    : '-',
+                'nama_toko' => $penjual->nama_toko,
+            ]);
+        }
+        // =========================================
+        // URUTKAN SEMUA NOTIFIKASI TERBARU
+        // =========================================
+        $semuaNotifikasi = $semuaNotifikasi
+            ->sortByDesc('waktu_sort')
             ->values();
 
-        $produkMenunggu = $produkList
-            ->filter(fn ($p) => $this->isProdukPending($p->status ?? null))
-            ->values();
+        // Titik merah muncul jika ada notifikasi
+        // Hitung notifikasi yang masih membutuhkan tindakan penjual
+        $validasiBaru = $penjual->disetujui_at
+            && $penjual->disetujui_at->gt(now()->subDays(7));
 
-        $produkReviewed = $produkList->filter(function ($p) {
-            return $this->isProdukAktif($p->status ?? null) || $this->isProdukDitolak($p->status ?? null);
-        })->take(10)->values();
-
-        $pesananSelesai = $allPesanan
-            ->filter(fn ($ord) => $ord->status_pesanan === 'Selesai')
-            ->take(5)
-            ->values();
-
-        $notifCount = $pesananBaru->count() + $produkMenunggu->count() + $produkReviewed->count();
+        $notifCount = $semuaNotifikasi
+            ->where('jenis', 'dana_ditransfer')
+            ->count() + ($validasiBaru ? 1 : 0);
 
         return view('penjual.notifikasi_penjual', compact(
-            'pesananBaru',
-            'produkMenunggu',
-            'produkReviewed',
-            'pesananSelesai',
+            'semuaNotifikasi',
             'notifCount'
         ));
     }
 
-    public function publicProfilePenjual()
-    {
+
+
+    public function publicPenjualSudahMenerima($id) {
+        [$user, $penjual, $produkList] = $this->resolvePenjualContext();
+
+        $produkIds = $produkList
+            ->pluck('id_akungame')
+            ->filter()
+            ->values()
+            ->all();
+
+        $hasil = DB::transaction(function () use ($id, $produkIds) {
+
+            $order = Pesanan::where('id_pesanan', $id)
+                ->lockForUpdate()
+                ->first();
+
+            if (!$order) {
+                return 'pesanan_tidak_ditemukan';
+            }
+
+            // Pastikan pesanan merupakan milik produk penjual yang login
+            if (!in_array($order->id_akungame, $produkIds)) {
+                return 'bukan_pesanan_penjual';
+            }
+
+            if ($order->status_pencairan === 'Sudah Diterima') {
+                return 'sudah_dikonfirmasi';
+            }
+
+            if ($order->status_pencairan !== 'Sudah Transfer') {
+                return 'belum_ditransfer';
+            }
+
+            $order->status_pencairan = 'Sudah Diterima';
+            $order->save();
+
+            return 'berhasil';
+        });
+
+        if ($hasil === 'pesanan_tidak_ditemukan') {
+            return back()->with('error', 'Pesanan tidak ditemukan.');
+        }
+
+        if ($hasil === 'bukan_pesanan_penjual') {
+            abort(403, 'Anda tidak memiliki akses ke pesanan ini.');
+        }
+
+        if ($hasil === 'sudah_dikonfirmasi') {
+            return redirect('/penjual/notifikasi_penjual')
+                ->with('success', 'Penerimaan dana sudah pernah dikonfirmasi.');
+        }
+
+        if ($hasil === 'belum_ditransfer') {
+            return back()->with('error', 'Admin belum mengonfirmasi transfer dana.');
+        }
+
+        return redirect('/penjual/notifikasi_penjual')
+            ->with('success', 'Penerimaan dana berhasil dikonfirmasi.');
+    }
+
+
+
+    public function publicProfilePenjual() {
         [$user, $penjual, $produkList] = $this->resolvePenjualContext();
 
         $totalProduk = $produkList->count();
@@ -420,7 +597,7 @@ class PenjualController extends Controller
             ->filter(fn ($p) => $this->isProdukTerjual($p->status ?? null))
             ->count();
 
-        $produkIds = $produkList->pluck('id_akungame')->filter()->values();
+        $produkIds      = $produkList->pluck('id_akungame')->filter()->values();
         $pesananTerkait = $this->getPesananTerkait($produkIds);
 
         $notifCount = $pesananTerkait->filter(function ($ord) {
@@ -437,8 +614,7 @@ class PenjualController extends Controller
         ));
     }
 
-    public function publicUpdateProfilePenjual(Request $request)
-    {
+    public function publicUpdateProfilePenjual(Request $request) {
         [$user, $penjual] = $this->resolvePenjualContext();
 
         $validated = $request->validate([
@@ -468,8 +644,8 @@ class PenjualController extends Controller
             }
 
             DB::transaction(function () use ($user, $penjual, $validated, $logoBaru) {
-                $user->nama = $validated['nama_pemilik'];
-                $user->email = $validated['email'];
+                $user->nama    = $validated['nama_pemilik'];
+                $user->email   = $validated['email'];
                 $user->no_telp = $validated['no_telp'];
 
                 if (!empty($validated['password'])) {
@@ -478,12 +654,12 @@ class PenjualController extends Controller
 
                 $user->save();
 
-                $penjual->nama_toko = $validated['nama_toko'];
-                $penjual->deskripsi = $validated['deskripsi'] ?? null;
-                $penjual->no_telp_wa = $validated['no_telp'];
+                $penjual->nama_toko        = $validated['nama_toko'];
+                $penjual->deskripsi        = $validated['deskripsi'] ?? null;
+                $penjual->no_telp_wa       = $validated['no_telp'];
                 $penjual->metode_pencairan = $validated['metode_pencairan'];
-                $penjual->no_ewallet = $validated['no_ewallet'];
-                $penjual->nama_ewallet = $validated['nama_ewallet'];
+                $penjual->no_ewallet       = $validated['no_ewallet'];
+                $penjual->nama_ewallet     = $validated['nama_ewallet'];
 
                 if ($logoBaru) {
                     $penjual->logo_toko = $logoBaru;
@@ -507,13 +683,12 @@ class PenjualController extends Controller
             ->with('success', 'Profil berhasil diperbarui.');
     }
 
-    public function publicUploadProduk(Request $request)
-    {
+    public function publicUploadProduk(Request $request) {
         [$user, , $produkList] = $this->resolvePenjualContext();
 
-        $produkIds = $produkList->pluck('id_akungame')->filter()->values();
+        $produkIds      = $produkList->pluck('id_akungame')->filter()->values();
         $pesananTerkait = $this->getPesananTerkait($produkIds);
-        $notifCount = $pesananTerkait->filter(function ($ord) {
+        $notifCount     = $pesananTerkait->filter(function ($ord) {
             $st = strtolower(trim((string) ($ord->status_pesanan ?? $ord->status ?? '')));
             return in_array($st, ['menunggu pembayaran', 'pending', 'menunggu'], true);
         })->count();
@@ -528,76 +703,182 @@ class PenjualController extends Controller
 
         return view('penjual.upload_produk', compact('notifCount', 'editProduk'));
     }
+    private function buildPenjualInsertData($user, string $defaultToko = 'Toko Penjual'): array {
+        $userId = $user->id_user ?? $user->id ?? (DB::table('tb_user')->value('id_user') ?? DB::table('tb_user')->value('id'));
+        $data   = [
+            'id_user' => $userId,
+            'nama_toko' => $user->nama ?? $user->name ?? $defaultToko,
+            'status_pengajuan' => 'Disetujui',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ];
 
-    public function publicStoreProduk(Request $request)
-    {
-        $request->validate([
-            'nama_produk' => 'required|string|max:255',
-            'kategori'    => 'required|string|max:100',
-            'harga'       => 'required|numeric|min:1000',
-            'bind_type'   => 'nullable|string|max:100',
-            'detail_akun' => 'nullable|string',
-            'deskripsi'   => 'required|string',
-            'gambar'      => 'nullable|array|max:2',
-            'gambar.*'    => 'image|mimes:jpeg,png,jpg,webp|max:5120',
-        ]);
+        $metaColumns = DB::select(
+            "SELECT COLUMN_NAME, DATA_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'tb_penjual'"
+        );
 
+        foreach ($metaColumns as $col) {
+            $name = $col->COLUMN_NAME;
+            if (array_key_exists($name, $data)) {
+                continue;
+            }
+            if (str_contains(strtolower((string) $col->EXTRA), 'auto_increment')) {
+                continue;
+            }
+            if (strtoupper((string) $col->IS_NULLABLE) === 'YES') {
+                continue;
+            }
+            if ($col->COLUMN_DEFAULT !== null) {
+                continue;
+            }
+
+            $type = strtolower((string) $col->DATA_TYPE);
+            if (str_contains($name, 'nik')) {
+                $data[$name] = '0000000000000000';
+            } elseif (str_contains($name, 'hp') || str_contains($name, 'telp') || str_contains($name, 'wa') || str_contains($name, 'ewallet') || str_contains($name, 'rekening')) {
+                $data[$name] = '080000000000';
+            } elseif (str_contains($name, 'status')) {
+                $data[$name] = 'Disetujui';
+            } elseif (in_array($type, ['int', 'integer', 'bigint', 'smallint', 'mediumint', 'tinyint', 'decimal', 'float', 'double'], true)) {
+                $data[$name] = 0;
+            } elseif (in_array($type, ['date', 'datetime', 'timestamp'], true)) {
+                $data[$name] = now();
+            } else {
+                $data[$name] = '-';
+            }
+        }
+
+        return $data;
+    }
+
+
+    public function publicStoreProduk(Request $request) {
+        // 1. Pastikan pengguna adalah penjual yang sudah disetujui
         [$user] = $this->resolvePenjualContext();
+
         $ownerUserId = $user->id_user;
 
+        // 2. Tentukan apakah sedang menambah atau mengedit produk
+        $isEdit = $request->filled('edit_id');
+
+        if ($isEdit) {
+            $produk = Produk::where('id_akungame', $request->edit_id)
+                ->where('id_penjual', $ownerUserId)
+                ->firstOrFail();
+        } else {
+            $produk = new Produk();
+        }
+
+        // 3. Validasi data formulir
+        $validated = $request->validate([
+            'nama_produk' => 'required|string|max:255',
+            'kategori' => 'required|string|max:100',
+            'harga' => 'required|numeric|min:1000',
+            'bind_type' => 'nullable|string|max:100',
+            'deskripsi' => 'required|string',
+            'email_akun' => 'required|email|max:255',
+            'password_akun' => $isEdit
+                ? 'nullable|string|max:5000'
+                : 'required|string|max:5000',
+            'gambar' => 'nullable|array|max:3',
+            'gambar.*' => 'image|mimes:jpeg,png,jpg,webp|max:5120',
+        ]);
+
+        // 4. Cari atau buat kategori game
         $katRow = DB::table('tb_kategori')
-            ->where('nama_game', 'like', '%' . $request->kategori . '%')
+            ->where('nama_game', 'like', '%' . $validated['kategori'] . '%')
             ->first();
 
         $kategoriId = $katRow
             ? $katRow->id_kategori
             : DB::table('tb_kategori')->insertGetId([
-                'nama_game'  => $request->kategori,
+                'nama_game' => $validated['kategori'],
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
 
-        $isEdit = $request->filled('edit_id');
-        $produk = $isEdit
-            ? Produk::where('id_akungame', $request->edit_id)
-                ->where('id_penjual', $ownerUserId)
-                ->firstOrFail()
-            : new Produk();
-
+        // 5. Simpan informasi produk
         $produk->id_penjual  = $ownerUserId;
         $produk->id_kategori = $kategoriId;
-        $produk->nama_produk = $request->nama_produk;
-        $produk->harga       = $request->harga;
-        $produk->deskripsi   = trim($request->deskripsi)
-            . ($request->filled('bind_type') ? ' (Login: ' . $request->bind_type . ')' : '');
-        $produk->status      = 'Menunggu Validasi';
+        $produk->nama_produk = $validated['nama_produk'];
+        $produk->harga       = $validated['harga'];
 
-        if ($request->filled('detail_akun')) {
-            $produk->detail_akun = $request->detail_akun;
+        $produk->deskripsi = trim($validated['deskripsi'])
+            . (!empty($validated['bind_type'])
+                    ? ' (Login: ' . $validated['bind_type'] . ')'
+                    : '');
+        // Simpan detail akun
+        // Jika edit dan detail tidak dikirim, pertahankan data lama
+        // $produk->detail_akun = $validated['detail_akun']
+        //     ?? ($isEdit ? $produk->detail_akun : null);
+
+        // Email otomatis dienkripsi melalui casts() pada model Produk
+        $produk->email_akun = $validated['email_akun'];
+
+        // Password hanya diperbarui jika diisi
+        // Jika kosong saat edit, password lama tetap dipertahankan
+        if (!empty($validated['password_akun'])) {
+            $produk->password_akun = $validated['password_akun'];
         } elseif (!$isEdit) {
-            $produk->detail_akun = null;
+            $produk->password_akun = null;
         }
 
-        if ($request->hasFile('gambar')) {
-            $files = $request->file('gambar');
+        // Produk yang ditambah atau diedit harus divalidasi kembali oleh admin
+        $produk->status = 'Menunggu Validasi';
 
-            if (isset($files[0])) {
-                if ($produk->gambar) {
-                    Storage::disk('public')->delete($produk->gambar);
+        // 6. Simpan maksimal 3 gambar
+        $gambarBaru = [];
+        $gambarLama = [];
+
+        try {
+            if ($request->hasFile('gambar')) {
+                $kolomGambar = [
+                    0 => 'gambar',
+                    1 => 'gambar_2',
+                    2 => 'gambar_3',
+                ];
+
+                $files = array_values($request->file('gambar'));
+
+                foreach ($files as $index => $file) {
+                    $kolom = $kolomGambar[$index];
+
+                    // Catat gambar lama agar dapat dihapus setelah penyimpanan berhasil
+                    if ($produk->{$kolom}) {
+                        $gambarLama[] = $produk->{$kolom};
+                    }
+
+                    // Simpan gambar baru
+                    $path = $file->store('produk', 'public');
+
+                    $gambarBaru[] = $path;
+
+                    $produk->{$kolom} = $path;
                 }
-                $produk->gambar = $files[0]->store('produk', 'public');
             }
-            if (isset($files[1])) {
-                if ($produk->gambar_2) {
-                    Storage::disk('public')->delete($produk->gambar_2);
-                }
-                $produk->gambar_2 = $files[1]->store('produk', 'public');
+
+            // 7. Simpan produk ke database
+            $produk->save();
+
+        } catch (\Throwable $e) {
+
+            // Jika penyimpanan gagal, hapus gambar baru yang sempat diunggah
+            foreach ($gambarBaru as $path) {
+                Storage::disk('public')->delete($path);
             }
+
+            throw $e;
         }
 
-        $produk->save();
+        // 8. Hapus gambar lama setelah produk berhasil disimpan
+        foreach ($gambarLama as $path) {
+            Storage::disk('public')->delete($path);
+        }
 
         return redirect('/penjual/daftar_produk')
             ->with('success', 'Akun game berhasil disimpan dan sedang menunggu validasi Admin.');
     }
+
 }

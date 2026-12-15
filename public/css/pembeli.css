@@ -682,4 +682,73 @@ footer {
     .latest-accounts-grid {
         grid-template-columns: 1fr;
     }
+
+    
+}
+
+/* POPUP NOTIFIKASI PEMBELI */
+.notif-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 42px;
+    width: 320px;
+    max-width: calc(100vw - 32px);
+    background: #0B1422;
+    border: 1px solid #26364D;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(0,0,0,.4);
+    z-index: 9999;
+    color: white;
+    overflow: hidden;
+}
+
+.notif-dropdown.show {
+    display: block;
+}
+
+.notif-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid #26364D;
+}
+
+.notif-header h3 {
+    font-size: 14px;
+    margin: 0;
+}
+
+.notif-header-icon {
+    width: 19px;
+    height: 19px;
+}
+
+.notif-list {
+    max-height: 320px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+}
+
+.notif-divider {
+    border-top: 1px solid #26364D;
+}
+
+.notif-logout-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px 16px;
+    border: none;
+    background: transparent;
+    color: white;
+    cursor: pointer;
+    text-align: left;
+}
+
+.notif-logout-btn:hover {
+    background: rgba(255,255,255,.07);
 }

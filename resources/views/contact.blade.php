@@ -20,10 +20,10 @@
             </a>
 
             <nav class="nav-links">
-                <a href="/index">Home</a>
-                <a href="/#game">Games</a>
-                <a href="/about">About</a>
-                <a href="/contact" class="active">Contact</a>
+                <a href="/index">Beranda</a>
+                <a href="/#game">Game</a>
+                <a href="/about">Tentang Kami</a>
+                <a href="/contact" class="active">Kontak</a>
             </nav>
 
             <div class="nav-spacer" aria-hidden="true"></div>

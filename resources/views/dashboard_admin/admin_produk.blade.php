@@ -4,6 +4,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>NEXAKUN - Kelola Produk</title>
         <link rel="icon" type="image/png" href="{{ asset('images/v341_395.png') }}">
@@ -139,9 +140,9 @@
 
     <body>
         @php
-        $produkList = $produkList ?? collect();
+        $produkList   = $produkList ?? collect();
         $pendingCount = $pendingCount ?? $produkList->where('status', 'Menunggu Validasi')->count();
-        $notifCount = $notifCount ?? $pendingCount;
+        $notifCount   = $notifCount ?? $pendingCount;
         @endphp
 
         <header class="admin-header">
@@ -277,7 +278,7 @@
                         <tbody id="productTableBody">
                             @forelse ($produkList as $index => $item)
                             @php
-                            $pk = $item->id_akungame ?? $item->id;
+                            $pk       = $item->id_akungame ?? $item->id;
                             $statusDb = $item->status ?? 'Menunggu Validasi';
 
                             // Mapping ke kategori filter JS: validasi / aktif / terjual / ditolak
@@ -291,12 +292,12 @@
                             $rowStatus = 'aktif';
                             }
 
-                            $namaToko = $item->penjual->nama ?? $item->penjual->name ?? ('Penjual #' . ($item->id_user ?? '-'));
-                            $namaKategori = $item->kategori->nama_game ?? 'Game';
-                            $namaProduk = $item->nama_produk ?? $item->judul ?? ('Akun Game #' . $pk);
+                            $namaToko       = $item->penjual->nama ?? $item->penjual->name ?? ('Penjual #' . ($item->id_user ?? '-'));
+                            $namaKategori   = $item->kategori->nama_game ?? 'Game';
+                            $namaProduk     = $item->nama_produk ?? $item->judul ?? ('Akun Game #' . $pk);
                             $hargaFormatted = 'Rp' . number_format((float) ($item->harga ?? 0), 0, ',', '.');
-                            $deskripsi = $item->deskripsi ?? '-';
-                            $gambarUrl = !empty($item->gambar) ? asset('storage/' . $item->gambar) : asset('images/v270_378.png');
+                            $deskripsi      = $item->deskripsi ?? '-';
+                            $gambarUrl      = !empty($item->gambar) ? asset('storage/' . $item->gambar) : asset('images/v270_378.png');
                             @endphp
                             <tr data-status="{{ $rowStatus }}" data-id="{{ $pk }}">
                                 <td>{{ $index + 1 }}</td>
@@ -422,18 +423,18 @@
 
         <!-- JAVASCRIPT -->
         <script>
-            const searchInput = document.getElementById("productSearch");
-            const tabs = document.querySelectorAll(".tab-button");
-            const statusPillGroup = document.getElementById("statusPillGroup");
+            const searchInput      = document.getElementById("productSearch");
+            const tabs             = document.querySelectorAll(".tab-button");
+            const statusPillGroup  = document.getElementById("statusPillGroup");
             const subFilterButtons = document.querySelectorAll(".status-pill-btn");
-            const emptyMessage = document.getElementById("emptyMessage");
-            const tableInfo = document.getElementById("tableInfo");
+            const emptyMessage     = document.getElementById("emptyMessage");
+            const tableInfo        = document.getElementById("tableInfo");
 
             let activeFilter = "semua";
             let activeSubFilter = "tersedia";
 
             function openValidationModal(btn) {
-                const id = btn.dataset.id;
+                const id     = btn.dataset.id;
                 const status = btn.dataset.status;
 
                 document.getElementById("valModalTitle").textContent = btn.dataset.nama;
@@ -459,9 +460,9 @@
             }
 
             function filterProducts() {
-                const rows = [...document.querySelectorAll(".product-table tbody tr[data-status]")];
+                const rows       = [...document.querySelectorAll(".product-table tbody tr[data-status]")];
                 const dbEmptyRow = document.getElementById("dbEmptyRow");
-                const keyword = searchInput.value.toLowerCase().trim();
+                const keyword    = searchInput.value.toLowerCase().trim();
                 let visibleCount = 0;
 
                 rows.forEach((row) => {
@@ -529,6 +530,7 @@
 
             filterProducts();
         </script>
+        <script src="{{ asset('js/logout-link.js') }}"></script>
 
     </body>
 

@@ -1,150 +1,172 @@
 <!DOCTYPE html>
 <html lang="id">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NEXAKUN - Detail Akun Game</title>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>NEXAKUN - Detail Akun Game</title>
 
-    <link href="https://fonts.googleapis.com/css?family=Alfa+Slab+One&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css?family=Gurajada&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css?family=Funnel+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css?family=Alfa+Slab+One&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css?family=Gurajada&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css?family=Funnel+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="{{ asset('css/detail_akun.css') }}">
-</head>
+        <link rel="stylesheet" href="{{ asset('css/detail_akun.css') }}">
+    </head>
 
-<body>
-    
+    <body>
 
-@php
-    // ========================================
-    // 1. INFORMASI PRODUK
-    // ========================================
 
-    $namaGame = optional(optional($produk)->kategori)->nama_game ?? 'Game';
+        @php
+        // ========================================
+        // 1. INFORMASI PRODUK
+        // ========================================
 
-    $namaProduk = optional($produk)->nama_produk ?? 'Akun Game';
+        $namaGame = optional(optional($produk)->kategori)->nama_game ?? 'Game';
 
-    $namaPenjual = optional($toko)->nama_toko
+        $namaProduk = optional($produk)->nama_produk ?? 'Akun Game';
+
+        $namaPenjual = optional($toko)->nama_toko
         ?? optional(optional($produk)->penjual)->nama
         ?? 'Penjual NEXAKUN';
 
-    $hargaAngka = (float) (optional($produk)->harga ?? 0);
+        $hargaAngka = (float) (optional($produk)->harga ?? 0);
 
-    $hargaFormat = 'Rp. ' . number_format($hargaAngka, 0, ',', '.');
+        $hargaFormat = 'Rp. ' . number_format($hargaAngka, 0, ',', '.');
 
-    $statusProduk = trim((string) (optional($produk)->status ?? 'Tersedia'));
+        $statusProduk = trim((string) (optional($produk)->status ?? 'Tersedia'));
 
-    $isTersedia = strtolower($statusProduk) === 'tersedia';
+        $isTersedia = strtolower($statusProduk) === 'tersedia';
 
-    $deskripsiProduk = optional($produk)->deskripsi
+        $deskripsiProduk = optional($produk)->deskripsi
         ?? 'Detail akun belum tersedia.';
 
-    // ========================================
-    // 2. INFORMASI PENJUAL
-    // ========================================
+        // ========================================
+        // 2. INFORMASI PENJUAL
+        // ========================================
 
-    $bergabungSejak = !empty(optional($toko)->created_at)
+        $bergabungSejak = !empty(optional($toko)->created_at)
         ? \Carbon\Carbon::parse($toko->created_at)->translatedFormat('F Y')
         : (!empty(optional(optional($produk)->penjual)->created_at)
-            ? \Carbon\Carbon::parse($produk->penjual->created_at)->translatedFormat('F Y')
-            : '-');
+        ? \Carbon\Carbon::parse($produk->penjual->created_at)->translatedFormat('F Y')
+        : '-');
 
-    // ========================================
-    // 3. BANNER DAN GAMBAR DEFAULT GAME
-    // ========================================
+        // ========================================
+        // 3. BANNER DAN GAMBAR DEFAULT GAME
+        // ========================================
 
-    $gameLower = strtolower($namaGame);
+        $gameLower = strtolower($namaGame);
 
-    if (str_contains($gameLower, 'mobile legends')) {
-        $bannerImg = asset('images/v273_379.png');
+        if (str_contains($gameLower, 'mobile legends')) {
+        $bannerImg   = asset('images/v273_379.png');
         $defaultImg1 = asset('images/v1_972.png');
         $defaultImg2 = asset('images/v1_983.png');
 
-    } elseif (str_contains($gameLower, 'free fire')) {
-        $bannerImg = asset('images/v270_378.png');
+        } elseif (str_contains($gameLower, 'free fire')) {
+        $bannerImg   = asset('images/v270_378.png');
         $defaultImg1 = asset('images/v1_1165.png');
         $defaultImg2 = asset('images/v1_1187.png');
 
-    } elseif (str_contains($gameLower, 'pubg')) {
-        $bannerImg = asset('images/v273_384.png');
+        } elseif (str_contains($gameLower, 'pubg')) {
+        $bannerImg   = asset('images/v273_384.png');
         $defaultImg1 = asset('images/v1_672.png');
         $defaultImg2 = asset('images/v1_682.png');
 
-    } else {
-        $bannerImg = asset('images/v1_507.png');
+        } else {
+        $bannerImg   = asset('images/v1_507.png');
         $defaultImg1 = asset('images/v1_1165.png');
         $defaultImg2 = asset('images/v1_1187.png');
-    }
+        }
 
-    // ========================================
-    // 4. GAMBAR PRODUK DARI DATABASE
-    // ========================================
+        // ========================================
+        // 4. GAMBAR PRODUK DARI DATABASE
+        // ========================================
 
-    $img1 = !empty($produk?->gambar)
+        $img1 = !empty($produk?->gambar)
         ? asset('storage/' . $produk->gambar)
         : $defaultImg1;
 
-    $img2 = !empty($produk?->gambar_2)
+        $img2 = !empty($produk?->gambar_2)
         ? asset('storage/' . $produk->gambar_2)
         : (!empty($produk?->gambar) ? $img1 : $defaultImg2);
-@endphp
+
+        $img3 = !empty($produk?->gambar_3)
+        ? asset('storage/' . $produk->gambar_3)
+        : $defaultImg2;
+        @endphp
 
 
-    <!-- NAVBAR -->
-    <header class="navbar">
-        <a href="{{ url('/index') }}" class="brand">
-            <img src="{{ asset('images/v341_395.png') }}" alt="NEXAKUN">
-        </a>
+        <!-- NAVBAR -->
+        <header class="navbar">
+            <a href="{{ url('/pembeli/dashboard') }}" class="brand">
+                <img src="{{ asset('images/v341_395.png') }}" alt="NEXAKUN">
+            </a>
 
-        <button type="button" class="btn-back-nav" onclick="window.history.back()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 14 4 9l5-5" />
-                <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11" />
-            </svg>
-            <span>Kembali</span>
-        </button>
-    </header>
+            <button type="button" class="btn-back-nav" onclick="window.history.back()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 14 4 9l5-5" />
+                    <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11" />
+                </svg>
+                <span>Kembali</span>
+            </button>
+        </header>
 
-    <!-- KONTEN DETAIL -->
-    <main class="detail-container">
-        @if($produk)
+        <!-- KONTEN DETAIL -->
+        <main class="detail-container">
+            @if($produk)
             <!-- Banner Header -->
             <section class="detail-hero-banner">
                 <div class="detail-hero-text">
-                    <h1><span class="accent-blue">Detail</span> <span>{{ $namaGame }}</span></h1>
+                    <h1>
+                        <span class="accent-blue">Detail</span>
+                        <span>{{ $namaGame }}</span>
+                    </h1>
                     <p>Temukan akun {{ $namaGame }} terbaik dengan transaksi aman melalui rekber admin NEXAKUN.</p>
                 </div>
                 <img src="{{ $bannerImg }}" alt="Banner {{ $namaGame }}" class="detail-hero-bg">
             </section>
 
-           
 
-<!-- Galeri Screenshot -->
-<section class="screenshot-gallery">
-    <div class="screenshot-box">
-        <img
-            src="{{ $img1 }}"
-            alt="Gambar utama {{ $namaProduk }}"
-            onerror="this.onerror=null; this.src='{{ $defaultImg1 }}';"
-        >
-    </div>
 
-    <div class="screenshot-box">
-        <img
-            src="{{ $img2 }}"
-            alt="Gambar kedua {{ $namaProduk }}"
-            onerror="this.onerror=null; this.src='{{ $defaultImg2 }}';"
-        >
-    </div>
-</section>
+            <!-- Galeri Screenshot -->
+            <section class="screenshot-gallery">
+
+                <!-- FOTO PERTAMA -->
+                <div class="screenshot-box">
+                    <img
+                        src="{{ $img1 }}"
+                        alt="Gambar pertama {{ $namaProduk }}"
+                        onerror="this.onerror=null; this.src='{{ $defaultImg1 }}';"
+                    >
+                </div>
+
+                <!-- FOTO KEDUA -->
+                <div class="screenshot-box">
+                    <img
+                        src="{{ $img2 }}"
+                        alt="Gambar kedua {{ $namaProduk }}"
+                        onerror="this.onerror=null; this.src='{{ $defaultImg2 }}';"
+                    >
+                </div>
+
+                <!-- FOTO KETIGA -->
+                @if (!empty($produk->gambar_3))
+                <div class="screenshot-box">
+                    <img
+                        src="{{ $img3 }}"
+                        alt="Gambar ketiga {{ $namaProduk }}"
+                        onerror="this.onerror=null; this.src='{{ $defaultImg2 }}';"
+                    >
+                </div>
+                @endif
+
+            </section>
 
 
             <!-- Status, Judul & Harga -->
             <span class="status-badge">{{ $statusProduk }}</span>
             <h2 class="account-main-title">
-    {{ $namaProduk }}
-</h2>
+                {{ $namaProduk }}
+            </h2>
             <div class="account-main-price">{{ $hargaFormat }}</div>
 
             <!-- Informasi Akun -->
@@ -205,49 +227,51 @@
                     <strong>{{ $hargaFormat }}</strong>
                 </div>
 
-                
-@if($isTersedia)
 
-    <a href="{{ route('produk.pembayaran.qris', ['id_produk' => $produk->id_akungame]) }}"
-       class="btn-buy-now"
-       style="text-decoration:none; display:inline-flex; align-items:center; gap:8px;">
+                @if($isTersedia)
 
-        <svg width="20" height="20" viewBox="0 0 24 24"
-             fill="none" stroke="currentColor" stroke-width="2.2"
-             stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="9" cy="21" r="1"></circle>
-            <circle cx="20" cy="21" r="1"></circle>
-            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-        </svg>
+                <a href="{{ route('produk.pembayaran.qris', ['id_produk' => $produk->id_akungame]) }}"
+                    class="btn-buy-now"
+                    style="text-decoration:none; display:inline-flex; align-items:center; gap:8px;">
 
-        <span>Beli</span>
-    </a>
+                    <svg width="20" height="20" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="9" cy="21" r="1"></circle>
+                        <circle cx="20" cy="21" r="1"></circle>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
 
-@else
+                    <span>Beli</span>
+                </a>
 
-    <button type="button" class="btn-buy-now"
-            disabled style="opacity:0.6; cursor:not-allowed;">
-        <span>{{ $statusProduk }}</span>
-    </button>
+                @else
 
-@endif
+                <button type="button" class="btn-buy-now"
+                    disabled style="opacity:0.6; cursor:not-allowed;">
+                    <span>{{ $statusProduk }}</span>
+                </button>
+
+                @endif
 
             </div>
-        @else
+            @else
             <section class="detail-section" style="text-align:center; padding:48px 24px;">
                 <h2>Data Akun Tidak Ditemukan</h2>
-                <p class="desc-text">Akun dengan ID <strong>{{ $id ?? '-' }}</strong> tidak ditemukan di database atau sudah tidak tersedia.</p>
+                <p class="desc-text">Akun dengan ID <strong>{{ $id ?? '-' }}</strong>
+                    tidak ditemukan di database atau sudah tidak tersedia.
+                </p>
                 <a href="{{ url('/index') }}" class="btn-buy-now" style="text-decoration:none; display:inline-block; margin-top:16px;">
                     Kembali ke Beranda
                 </a>
             </section>
-        @endif
-    </main>
+            @endif
+        </main>
 
-    <!-- FOOTER -->
-    <footer>
-        © 2026 NEXAKUN. Platform jual beli akun game.
-    </footer>
-</body>
+        <!-- FOOTER -->
+        <footer>
+            © 2026 NEXAKUN. Platform jual beli akun game.
+        </footer>
+    </body>
 
 </html>

@@ -15,7 +15,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         ...(token ? { Authorization: "Bearer " + token } : {}),
                     },
                 });
-            } catch (e) {}
+            } catch (e) { }
 
             localStorage.removeItem("token");
             localStorage.removeItem("user");
