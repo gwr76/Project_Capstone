@@ -8,6 +8,19 @@ const forgotPassword = document.querySelector(".forgot-password-link");
 
 function showLogin() {
     if (loginOverlay) {
+        const inputEmailLogin = loginOverlay.querySelector(".email-input");
+        const inputPasswordLogin = loginOverlay.querySelector(".password-input");
+
+        if (inputEmailLogin) {
+            inputEmailLogin.value = "";
+            inputEmailLogin.setAttribute("autocomplete", "off");
+        }
+
+        if (inputPasswordLogin) {
+            inputPasswordLogin.value = "";
+            inputPasswordLogin.setAttribute("autocomplete", "current-password");
+        }
+
         loginOverlay.classList.add("active");
         loginOverlay.setAttribute("aria-hidden", "false");
     }
