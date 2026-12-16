@@ -399,14 +399,21 @@ public function akun($id)
             ], 403);
         }
 
-        $validated = $request->validate([
+                $validated = $request->validate([
             'id_akungame'      => 'required|integer|exists:tb_produk,id_akungame',
             'nama_pengirim'    => 'required|string|max:100',
-            'email_penerima'   => 'required|email|max:255',
+            'email_penerima'   => [
+                'required',
+                'string',
+                'max:255',
+                'regex:/^[a-zA-Z0-9._%+-]+@gmail\.com$/i',
+            ],
             'bukti_pembayaran' => 'required|image|mimes:jpeg,png,jpg,webp|max:5120',
         ], [
-            'bukti_pembayaran.image' => 'Bukti pembayaran harus berupa gambar.',
-            'bukti_pembayaran.max'   => 'Ukuran bukti pembayaran maksimal 5 MB.',
+            'email_penerima.required' => 'Email penerima akun wajib diisi.',
+            'email_penerima.regex'    => 'Email harus menggunakan format lengkap @gmail.com (contoh: nama@gmail.com).',
+            'bukti_pembayaran.image'  => 'Bukti pembayaran harus berupa gambar.',
+            'bukti_pembayaran.max'    => 'Ukuran bukti pembayaran maksimal 5 MB.',
         ]);
 
         // Tidak boleh membeli produk sendiri
