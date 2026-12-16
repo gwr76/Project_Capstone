@@ -20,12 +20,28 @@ use Illuminate\Support\Facades\DB;
 
 class AuthController extends Controller
 {
-    public function register(Request $request)
+public function register(Request $request)
     {
+        $request->merge([
+            'email' => Str::lower(trim((string) $request->email)),
+        ]);
+
         $validator = Validator::make($request->all(), [
             'nama' => 'nullable|string|max:255',
-            'email' => 'required|string|email|max:255|unique:tb_user',
+            'email' => [
+                'required',
+                'string',
+                'max:255',
+                'regex:/^[a-zA-Z0-9._%+-]+@gmail\.com$/',
+                'unique:tb_user,email',
+            ],
             'password' => 'required|string|min:6',
+        ], [
+            'email.required' => 'Email wajib diisi.',
+            'email.regex' => 'Registrasi wajib menggunakan alamat @gmail.com yang valid.',
+            'email.unique' => 'Email sudah terdaftar.',
+            'password.required' => 'Password wajib diisi.',
+            'password.min' => 'Password minimal 6 karakter.',
         ]);
 
         if ($validator->fails()) {
@@ -39,10 +55,9 @@ class AuthController extends Controller
         $user = User::create([
             'nama' => $request->nama ?: Str::before($request->email, '@gmail.com'),
             'email' => $request->email,
-            'password' => Hash::make($request->password), 
+            'password' => Hash::make($request->password),
         ]);
 
-        
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return response()->json([
