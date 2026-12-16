@@ -142,7 +142,9 @@
 
                             <div class="form-group">
                                 <label for="receiverEmail">Email Yang Akan Digunakan Untuk Menerima Akun</label>
-                                <input type="email" id="receiverEmail" placeholder="Contoh : windahilwan@gmail.com" required>
+                                <input type="email" id="receiverEmail" placeholder="Contoh : windahilwan@gmail.com"
+                                    autocomplete="email" required>
+                                <small id="receiverEmailErr" style="display:none; color:#f87171; font-size:12px; margin-top:6px;"></small>
                             </div>
 
                             <div class="form-group">
@@ -263,6 +265,37 @@
                 const btnCancelUpload  = document.getElementById("btnCancelUpload");
                 const btnConfirmUpload = document.getElementById("btnConfirmUpload");
                 const uploadForm       = document.getElementById("uploadPaymentForm");
+                            const gmailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/i;
+            const receiverEmail = document.getElementById("receiverEmail");
+            const receiverEmailErr = document.getElementById("receiverEmailErr");
+
+            function tampilkanErrorEmail(pesan) {
+                receiverEmailErr.textContent = pesan;
+                receiverEmailErr.style.display = "block";
+                receiverEmail.style.borderColor = "#f87171";
+                receiverEmail.focus();
+            }
+
+            function bersihkanErrorEmail() {
+                receiverEmailErr.style.display = "none";
+                receiverEmail.style.borderColor = "";
+            }
+
+            receiverEmail.addEventListener("input", bersihkanErrorEmail);
+
+            uploadForm.addEventListener("submit", (e) => {
+                e.preventDefault();
+
+                const email = receiverEmail.value.trim();
+
+                if (!gmailRegex.test(email)) {
+                    tampilkanErrorEmail("Email harus menggunakan format lengkap @gmail.com (contoh: nama@gmail.com).");
+                    return;
+                }
+
+                bersihkanErrorEmail();
+                confirmModal.classList.add("show");
+            });
 
                 uploadForm.addEventListener("submit", (e) => {
                     e.preventDefault();
