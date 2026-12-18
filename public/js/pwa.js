@@ -4,3 +4,70 @@ if (window.isSecureContext && 'serviceWorker' in navigator) {
             .catch(error => console.warn('Pendaftaran PWA NEXAKUN gagal.', error));
     }, { once: true });
 }
+
+const installButton = document.getElementById('installApp');
+if (installButton) {
+    const standalone = window.matchMedia('(display-mode: standalone)');
+    const help = document.getElementById('installHelp');
+    let installPrompt = null;
+    let installed = false;
+
+    function updateButton() {
+        installButton.hidden = installed || standalone.matches || navigator.standalone === true;
+    }
+
+    function showInstructions() {
+        const apple = /iPhone|iPad|iPod/.test(navigator.userAgent)
+            || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        let steps;
+        if (!window.isSecureContext) {
+            steps = 'Buka NEXAKUN melalui HTTPS di browser untuk memasang aplikasi.';
+        } else if (apple) {
+            steps = 'Buka NEXAKUN di Safari. Ketuk Bagikan, lalu pilih Tambahkan ke Layar Utama. Aktifkan Buka sebagai App Web jika tersedia, lalu ketuk Tambah.';
+        } else if (/Android/i.test(navigator.userAgent)) {
+            steps = 'Buka NEXAKUN di Chrome. Ketuk menu ⋮, pilih Tambahkan ke layar utama atau Instal aplikasi, lalu konfirmasi pemasangan.';
+        } else {
+            steps = 'Buka NEXAKUN di Chrome atau Edge. Pilih ikon instal di bilah alamat atau opsi instal aplikasi di menu browser.';
+        }
+        document.getElementById('installSteps').textContent = steps;
+        if (typeof help.showModal === 'function') help.showModal();
+        else window.alert(steps);
+    }
+
+    updateButton();
+    standalone.addEventListener?.('change', updateButton);
+
+    window.addEventListener('beforeinstallprompt', event => {
+        if (installButton.hidden) return;
+        event.preventDefault();
+        installPrompt = event;
+    });
+
+    window.addEventListener('appinstalled', () => {
+        installed = true;
+        installPrompt = null;
+        if (help.open) help.close();
+        updateButton();
+    });
+
+    installButton.addEventListener('click', async () => {
+        if (!installPrompt) {
+            showInstructions();
+            return;
+        }
+
+        // Browser hanya mengizinkan satu kali prompt untuk setiap event.
+        const pending = installPrompt;
+        installPrompt = null;
+        installButton.disabled = true;
+        try {
+            const result = await pending.prompt();
+            const choice = result ?? await pending.userChoice;
+            if (choice?.outcome === 'accepted') installButton.hidden = true;
+        } catch {
+            showInstructions();
+        } finally {
+            installButton.disabled = false;
+        }
+    });
+}

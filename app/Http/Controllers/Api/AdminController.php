@@ -10,6 +10,7 @@ use App\Models\Transaksi;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class AdminController extends Controller {
     public function daftarPengajuan() {
@@ -343,6 +344,20 @@ class AdminController extends Controller {
         : null;
 
         return view('dashboard_admin.admin_detailpesanan', compact('order', 'toko'));
+    }
+
+    public function paymentProof(Transaksi $transaksi)
+    {
+        $path = $transaksi->bukti_pembayaran;
+        abort_unless(is_string($path) && preg_match('~\Abukti-pembayaran/[a-zA-Z0-9]+\.(?:jpe?g|png|webp)\z~', $path), 404);
+
+        $disk = Storage::disk('local');
+        abort_unless($disk->exists($path), 404);
+
+        return $disk->response($path, null, [
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     public function publicAdminUpdateStatusPesanan(Request $request, $id) {

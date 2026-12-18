@@ -8,8 +8,15 @@ use App\Models\Produk;
 use App\Models\Penjual;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use App\Models\Transaksi;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use League\Flysystem\FilesystemException;
+use Symfony\Component\HttpFoundation\File\Exception\FileException;
+use Symfony\Component\Mime\Exception\LogicException as MimeException;
 
 class PesananController extends Controller
 {
@@ -319,24 +326,27 @@ public function akun($id)
             'bukti_pembayaran' => 'required|image|mimes:jpeg,png,jpg|max:2048'
         ]);
 
-        // 3. Proses upload file bukti pembayaran
-        $pathBukti = null;
-        if ($request->hasFile('bukti_pembayaran')) {
-            $file = $request->file('bukti_pembayaran');
-            $filename = time() . '_' . $file->getClientOriginalName();
-            $file->move(public_path('uploads/pembayaran'), $filename);
-            $pathBukti = 'uploads/pembayaran/' . $filename;
+        try {
+            $pathBukti = $this->storePaymentProof($request->file('bukti_pembayaran'));
+        } catch (FileException|FilesystemException $e) {
+            return $this->paymentFileFailure($e);
         }
 
-        // 4. Masukkan ke tabel Transaksi
-        $transaksi = \App\Models\Transaksi::create([
-            'id_pesanan' => $pesanan->id_pesanan, 
-            'bukti_pembayaran' => $pathBukti,
-        ]);
+        try {
+            $transaksi = DB::transaction(function () use ($pesanan, $pathBukti) {
+                $transaksi = Transaksi::create([
+                    'id_pesanan' => $pesanan->id_pesanan,
+                    'bukti_pembayaran' => $pathBukti,
+                ]);
+                $pesanan->status_pesanan = 'Diproses';
+                $pesanan->save();
 
-        // 5. Ubah status pesanan menjadi Diproses
-        $pesanan->status_pesanan = 'Diproses'; 
-        $pesanan->save();
+                return $transaksi;
+            });
+        } catch (\Throwable $e) {
+            Storage::disk('local')->delete($pathBukti);
+            throw $e;
+        }
 
         return response()->json([
             'success' => true,
@@ -388,7 +398,62 @@ public function akun($id)
         ], 200);
     }
 
+    private function storePaymentProof(UploadedFile $file): string
+    {
+        $path = Storage::disk('local')->putFile('bukti-pembayaran', $file, 'private');
+        if ($path === false) {
+            throw new FileException('Gagal menyimpan bukti pembayaran.');
+        }
+
+        return $path;
+    }
+
+    private function paymentFileFailure(\Throwable $e)
+    {
+        $directory = Storage::disk('local')->path('bukti-pembayaran');
+        return $this->checkoutFailure('FILE', 'Server gagal menyimpan bukti pembayaran.', [
+            'exception' => $e::class,
+            'directory_exists' => is_dir($directory),
+            'directory_writable' => is_writable($directory),
+            'parent_writable' => is_writable(dirname($directory)),
+        ]);
+    }
+
     public function publicCheckout(Request $request)
+    {
+        try {
+            return $this->processCheckout($request);
+        } catch (FileException|FilesystemException $e) {
+            return $this->paymentFileFailure($e);
+        } catch (MimeException $e) {
+            return $this->checkoutFailure('MIME', 'Server gagal memeriksa jenis file bukti pembayaran.', [
+                'exception' => $e::class,
+                'fileinfo_enabled' => extension_loaded('fileinfo'),
+            ]);
+        } catch (QueryException $e) {
+            // Jangan mencatat nilai input, email, nama pengirim, atau isi bukti.
+            preg_match('/\btb_(produk|pesanan|transaksi)\b/', $e->getSql(), $table);
+            return $this->checkoutFailure('DB', 'Server gagal memproses pesanan. Periksa riwayat pesanan sebelum mengirim ulang.', [
+                'table' => $table[0] ?? null,
+                'sqlstate' => $e->errorInfo[0] ?? $e->getCode(),
+                'driver_code' => $e->errorInfo[1] ?? null,
+            ]);
+        }
+    }
+
+    private function checkoutFailure(string $type, string $message, array $context)
+    {
+        $reference = $type . '-' . Str::upper(Str::random(8));
+        Log::error('Pengiriman bukti pembayaran gagal', ['reference' => $reference] + $context);
+
+        return response()->json([
+            'success' => false,
+            'message' => $message . ' Hubungi admin dengan kode ' . $reference . '.',
+            'reference' => $reference,
+        ], 500);
+    }
+
+    private function processCheckout(Request $request)
     {
         $user = $request->user();
 
@@ -399,7 +464,7 @@ public function akun($id)
             ], 403);
         }
 
-                $validated = $request->validate([
+        $validated = $request->validate([
             'id_akungame'      => 'required|integer|exists:tb_produk,id_akungame',
             'nama_pengirim'    => 'required|string|max:100',
             'email_penerima'   => [
@@ -412,6 +477,7 @@ public function akun($id)
         ], [
             'email_penerima.required' => 'Email penerima akun wajib diisi.',
             'email_penerima.regex'    => 'Email harus menggunakan format lengkap @gmail.com (contoh: nama@gmail.com).',
+            'bukti_pembayaran.uploaded' => 'Unggahan gagal diterima server. Periksa ukuran file dan batas unggah di hosting.',
             'bukti_pembayaran.image'  => 'Bukti pembayaran harus berupa gambar.',
             'bukti_pembayaran.max'    => 'Ukuran bukti pembayaran maksimal 5 MB.',
         ]);
@@ -425,11 +491,7 @@ public function akun($id)
             ], 403);
         }
 
-        // Simpan bukti ke public/uploads/pembayaran (sama seperti method bayar())
-        $file = $request->file('bukti_pembayaran');
-        $namaFile = time() . '_' . Str::random(8) . '.' . $file->extension();
-        $file->move(public_path('uploads/pembayaran'), $namaFile);
-        $pathBukti = 'uploads/pembayaran/' . $namaFile;
+        $pathBukti = $this->storePaymentProof($request->file('bukti_pembayaran'));
 
         try {
             $pesanan = DB::transaction(function () use ($user, $validated, $pathBukti) {
@@ -463,12 +525,12 @@ public function akun($id)
                 return $pesanan;
             });
         } catch (\Throwable $e) {
-            @unlink(public_path($pathBukti));
+            Storage::disk('local')->delete($pathBukti);
             throw $e;
         }
 
         if (!$pesanan) {
-            @unlink(public_path($pathBukti));
+            Storage::disk('local')->delete($pathBukti);
             return response()->json([
                 'success' => false,
                 'message' => 'Maaf, produk ini sudah tidak tersedia atau sedang dipesan orang lain.',

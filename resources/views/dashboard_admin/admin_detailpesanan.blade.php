@@ -38,6 +38,9 @@
 
         $bukti     = $transaksi->bukti_pembayaran ?? null;
         $proofPath = $bukti ? asset($bukti) : null;
+        if ($bukti && str_starts_with($bukti, 'bukti-pembayaran/')) {
+            $proofPath = route('admin.transaksi.bukti', $transaksi);
+        }
 
         // Produk
         $productTitle = $produk->nama_produk ?? 'Produk sudah tidak tersedia';

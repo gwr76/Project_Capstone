@@ -152,6 +152,8 @@ Route::prefix('admin')
         Route::delete('/user/{id}', [AdminController::class, 'publicAdminHapusUser']);
         Route::get('/pesanan', [AdminController::class, 'publicAdminPesanan']);
         Route::get('/pesanan/{id}', [AdminController::class, 'publicAdminDetailPesanan']);
+        Route::get('/transaksi/{transaksi}/bukti', [AdminController::class, 'paymentProof'])
+            ->whereNumber('transaksi')->name('admin.transaksi.bukti');
         Route::post('/pesanan/{id}/status', [AdminController::class, 'publicAdminUpdateStatusPesanan']);
         Route::post('/pesanan/{id}/izinkan-login-ulang', [AdminController::class, 'publicAdminIzinkanLoginUlang']);
         Route::delete('/pesanan/{id}', [AdminController::class, 'publicAdminHapusPesanan']);

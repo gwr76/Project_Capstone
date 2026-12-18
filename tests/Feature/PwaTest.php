@@ -6,6 +6,18 @@ use Tests\TestCase;
 
 class PwaTest extends TestCase
 {
+    public function test_install_button_is_available_on_both_home_pages(): void
+    {
+        foreach (['index', 'pembeli.dashboard_pembeli'] as $view) {
+            $this->view($view)
+                ->assertSee('id="installApp"', false)
+                ->assertSee('Pasang NEXAKUN')
+                ->assertSee('id="installHelp"', false)
+                ->assertSee('href="/icons/icon-192x192.png"', false)
+                ->assertSee('href="/icons/apple-touch-icon.png"', false);
+        }
+    }
+
     public function test_public_pages_link_to_the_installable_app(): void
     {
         foreach (['/', '/index', '/about', '/contact'] as $path) {
