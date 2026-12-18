@@ -8,7 +8,6 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>NEXAKUN - Kelola Produk</title>
-        <link rel="icon" type="image/png" href="{{ asset('images/v341_395.png') }}">
         <link href="https://fonts.googleapis.com/css2?family=Gurajada&family=Funnel+Sans:wght@400;500;600;700&family=42dot+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
         <link rel="stylesheet" href="{{ asset('css/admin_produk.css') }}">

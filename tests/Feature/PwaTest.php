@@ -13,8 +13,8 @@ class PwaTest extends TestCase
                 ->assertSee('id="installApp"', false)
                 ->assertSee('Pasang NEXAKUN')
                 ->assertSee('id="installHelp"', false)
-                ->assertSee('href="/icons/icon-192x192.png"', false)
-                ->assertSee('href="/icons/apple-touch-icon.png"', false);
+                ->assertSee('href="/images/pwa/icon-192x192.png"', false)
+                ->assertSee('href="/images/pwa/apple-touch-icon.png"', false);
         }
     }
 
@@ -24,8 +24,8 @@ class PwaTest extends TestCase
             $this->get($path)
                 ->assertOk()
                 ->assertSee('rel="manifest" href="/manifest.webmanifest"', false)
-                ->assertSee('href="/icons/apple-touch-icon.png"', false)
-                ->assertSee('src="/js/pwa.js"', false);
+                ->assertSee('href="/images/pwa/apple-touch-icon.png"', false)
+                ->assertSee('src="/js/pwa.js?v=2"', false);
         }
 
         foreach (['js/pwa.js', 'sw.js', 'offline.html'] as $file) {
@@ -45,13 +45,24 @@ class PwaTest extends TestCase
         $this->assertContains('512x512', $sizes);
 
         $icons = $manifest['icons'];
-        $icons[] = ['src' => '/icons/apple-touch-icon.png', 'sizes' => '180x180', 'type' => 'image/png'];
+        $icons[] = ['src' => '/images/pwa/apple-touch-icon.png', 'sizes' => '180x180', 'type' => 'image/png'];
         foreach ($icons as $icon) {
+            $this->assertStringStartsWith('/images/pwa/', $icon['src']);
             $path = public_path(ltrim($icon['src'], '/'));
             $this->assertFileExists($path);
             $info = getimagesize($path);
             $this->assertSame($icon['sizes'], "{$info[0]}x{$info[1]}");
             $this->assertSame($icon['type'], $info['mime']);
         }
+    }
+
+    public function test_install_and_offline_icons_use_the_same_public_url(): void
+    {
+        $manifest = json_decode(file_get_contents(public_path('manifest.webmanifest')), true, 512, JSON_THROW_ON_ERROR);
+        $url = collect($manifest['icons'])->firstWhere('sizes', '192x192')['src'];
+        $this->get('/')->assertSee('src="'.$url.'"', false);
+        $this->assertStringContainsString($url, file_get_contents(public_path('sw.js')));
+        $this->assertStringContainsString($url, file_get_contents(public_path('offline.html')));
+        $this->assertSame(IMAGETYPE_ICO, getimagesize(public_path('favicon.ico'))[2]);
     }
 }

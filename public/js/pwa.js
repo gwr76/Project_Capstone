@@ -1,6 +1,6 @@
 if (window.isSecureContext && 'serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('/sw.js?v=2', { updateViaCache: 'none' })
             .catch(error => console.warn('Pendaftaran PWA NEXAKUN gagal.', error));
     }, { once: true });
 }
@@ -25,7 +25,7 @@ if (installButton) {
         } else if (apple) {
             steps = 'Buka NEXAKUN di Safari. Ketuk Bagikan, lalu pilih Tambahkan ke Layar Utama. Aktifkan Buka sebagai App Web jika tersedia, lalu ketuk Tambah.';
         } else if (/Android/i.test(navigator.userAgent)) {
-            steps = 'Buka NEXAKUN di Chrome. Ketuk menu ⋮, pilih Tambahkan ke layar utama atau Instal aplikasi, lalu konfirmasi pemasangan.';
+            steps = 'Di Chrome, ketuk ⋮ lalu pilih Instal dan buat pintasan atau Tambahkan ke layar utama. Pilih Instal. Jika sudah terpasang, cari NEXAKUN di daftar aplikasi, lalu tekan lama ikonnya dan seret ke layar utama.';
         } else {
             steps = 'Buka NEXAKUN di Chrome atau Edge. Pilih ikon instal di bilah alamat atau opsi instal aplikasi di menu browser.';
         }
@@ -48,6 +48,11 @@ if (installButton) {
         installPrompt = null;
         if (help.open) help.close();
         updateButton();
+        if (/Android/i.test(navigator.userAgent) && !standalone.matches && help.showModal) {
+            document.getElementById('installTitle').textContent = 'Pemasangan NEXAKUN';
+            document.getElementById('installSteps').textContent = 'Tunggu hingga pemasangan selesai. Jika ikon belum muncul di layar utama, cari NEXAKUN di daftar aplikasi, lalu tekan lama ikonnya dan seret ke layar utama.';
+            help.showModal();
+        }
     });
 
     installButton.addEventListener('click', async () => {

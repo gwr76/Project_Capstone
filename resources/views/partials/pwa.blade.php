@@ -3,6 +3,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="NEXAKUN">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192x192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
-<script defer src="/js/pwa.js"></script>
+<link rel="icon" type="image/png" sizes="192x192" href="/images/pwa/icon-192x192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/pwa/apple-touch-icon.png">
+<script defer src="/js/pwa.js?v=2"></script>

@@ -7,7 +7,6 @@
         @include('partials.pwa')
         <meta name="csrf-token" content="{{ csrf_token() }}" />
         <title>NEXAKUN - Kelola Akun</title>
-        <link rel="icon" type="image/png" href="{{ asset('images/v341_395.png') }}">
         <link href="https://fonts.googleapis.com/css?family=Gurajada&display=swap" rel="stylesheet" />
         <link href="https://fonts.googleapis.com/css?family=Funnel+Sans:wght@400;500;600;700&display=swap"  rel="stylesheet" />
         <link href="https://fonts.googleapis.com/css?family=42dot+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />

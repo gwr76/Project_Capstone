@@ -1,14 +1,21 @@
 // Naikkan versi saat halaman atau ikon offline berubah.
 const CACHE_PREFIX = 'nexakun-offline-';
-const CACHE_NAME = CACHE_PREFIX + 'v1';
+const CACHE_NAME = CACHE_PREFIX + 'v2';
 const OFFLINE_PAGE = '/offline.html';
-const OFFLINE_ICON = '/icons/icon-192x192.png';
+const OFFLINE_ICON = '/images/pwa/icon-192x192.png';
 
 self.addEventListener('install', event => {
-    const files = [OFFLINE_PAGE, OFFLINE_ICON].map(path =>
-        new Request(path, { cache: 'reload', credentials: 'omit', redirect: 'error' })
-    );
-    event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(files)));
+    const options = { cache: 'reload', credentials: 'omit', redirect: 'error' };
+    event.waitUntil((async () => {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.add(new Request(OFFLINE_PAGE, options));
+        // Ikon yang gagal diunduh tidak boleh membatalkan halaman offline.
+        try {
+            await cache.add(new Request(OFFLINE_ICON, options));
+        } catch (error) {
+            console.warn('Ikon offline NEXAKUN belum tersedia.', error);
+        }
+    })());
 });
 
 self.addEventListener('activate', event => {
