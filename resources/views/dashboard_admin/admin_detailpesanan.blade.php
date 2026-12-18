@@ -4,6 +4,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        @include('partials.pwa')
 
         <link href="https://fonts.googleapis.com/css?family=Gurajada&display=swap" rel="stylesheet">
         <link href="https://fonts.googleapis.com/css?family=42dot+Sans&display=swap" rel="stylesheet">

@@ -1,8 +1,13 @@
 <IfModule mod_mime.c>
     AddType image/webp .webp
+    AddType application/manifest+json .webmanifest
 </IfModule>
 
 <IfModule mod_headers.c>
+    <FilesMatch "^(sw\.js|pwa\.js|manifest\.webmanifest|offline\.html)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+
     # Only fingerprinted images and versioned styles/scripts get a long lifetime.
     <FilesMatch "\.[0-9a-f]{10}\.webp$">
         Header set Cache-Control "public, max-age=31536000, immutable" "expr=%{REQUEST_URI} =~ m#/images/[^/]+$#"
