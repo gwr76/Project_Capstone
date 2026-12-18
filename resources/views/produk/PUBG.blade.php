@@ -7,7 +7,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>NEXAKUN - PUBG Mobile</title>
         <link rel="stylesheet" href="{{ asset('css/PUBG.css') }}">
-        <link rel="stylesheet" href="{{ asset('css/pembeli_filter_kategori.css') }}">
+        <link rel="stylesheet" href="{{ asset('css/Pembeli_filter_kategori.css') }}">
         <link href="https://fonts.googleapis.com/css?family=Alfa+Slab+One&display=swap" rel="stylesheet">
         <link href="https://fonts.googleapis.com/css?family=Gurajada&display=swap" rel="stylesheet">
         <link href="https://fonts.googleapis.com/css?family=Funnel+Sans:wght@400;500;600;700;800&display=swap"

@@ -7,7 +7,7 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <title>NEXAKUN - Mobile Legends</title>
         <link rel="stylesheet" href="{{ asset('css/ML.css') }}">
-        <link rel="stylesheet" href="{{ asset('css/pembeli_filter_kategori.css') }}">
+        <link rel="stylesheet" href="{{ asset('css/Pembeli_filter_kategori.css') }}">
         <link href="https://fonts.googleapis.com/css?family=Alfa+Slab+One&display=swap" rel="stylesheet">
         <link href="https://fonts.googleapis.com/css?family=Gurajada&display=swap" rel="stylesheet">
         <link href="https://fonts.googleapis.com/css?family=Funnel+Sans:wght@400;500;600;700;800&display=swap"
