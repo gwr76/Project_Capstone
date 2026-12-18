@@ -143,7 +143,6 @@
                         <button type="submit">Cari</button>
 
                     </form>
-                    @include('partials.install-app')
 
                 </div>
 

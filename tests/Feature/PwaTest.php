@@ -6,13 +6,14 @@ use Tests\TestCase;
 
 class PwaTest extends TestCase
 {
-    public function test_install_button_is_available_on_both_home_pages(): void
+    public function test_both_home_pages_leave_installation_to_the_browser(): void
     {
         foreach (['index', 'pembeli.dashboard_pembeli'] as $view) {
             $this->view($view)
-                ->assertSee('id="installApp"', false)
-                ->assertSee('Pasang NEXAKUN')
-                ->assertSee('id="installHelp"', false)
+                ->assertDontSee('id="installApp"', false)
+                ->assertDontSee('Pasang NEXAKUN')
+                ->assertDontSee('id="installHelp"', false)
+                ->assertSee('rel="manifest" href="/manifest.webmanifest"', false)
                 ->assertSee('href="/images/pwa/icon-192x192.png"', false)
                 ->assertSee('href="/images/pwa/apple-touch-icon.png"', false);
         }
@@ -25,7 +26,7 @@ class PwaTest extends TestCase
                 ->assertOk()
                 ->assertSee('rel="manifest" href="/manifest.webmanifest"', false)
                 ->assertSee('href="/images/pwa/apple-touch-icon.png"', false)
-                ->assertSee('src="/js/pwa.js?v=2"', false);
+                ->assertSee('src="/js/pwa.js?v=3"', false);
         }
 
         foreach (['js/pwa.js', 'sw.js', 'offline.html'] as $file) {
@@ -60,7 +61,7 @@ class PwaTest extends TestCase
     {
         $manifest = json_decode(file_get_contents(public_path('manifest.webmanifest')), true, 512, JSON_THROW_ON_ERROR);
         $url = collect($manifest['icons'])->firstWhere('sizes', '192x192')['src'];
-        $this->get('/')->assertSee('src="'.$url.'"', false);
+        $this->get('/')->assertSee('href="'.$url.'"', false);
         $this->assertStringContainsString($url, file_get_contents(public_path('sw.js')));
         $this->assertStringContainsString($url, file_get_contents(public_path('offline.html')));
         $this->assertSame(IMAGETYPE_ICO, getimagesize(public_path('favicon.ico'))[2]);

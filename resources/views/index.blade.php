@@ -158,7 +158,6 @@
 
             <button type="submit">Cari</button>
           </form>
-          @include('partials.install-app')
         </div>
 
         <div class="hero-art"></div>
