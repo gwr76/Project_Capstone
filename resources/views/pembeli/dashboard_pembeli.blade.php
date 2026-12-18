@@ -7,11 +7,7 @@
         <meta name="csrf-token" content="{{ csrf_token() }}" />
         <title>NEXAKUN - Halaman Pembeli</title>
 
-        <link href="https://fonts.googleapis.com/css?family=Alfa+Slab+One&display=swap" rel="stylesheet">
-        <link href="https://fonts.googleapis.com/css?family=Gurajada&display=swap" rel="stylesheet">
-        <link href="https://fonts.googleapis.com/css?family=Funnel+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-        <link rel="stylesheet" href="{{ asset('css/pembeli.css') }}" />
+        @include('partials.pembeli-assets')
     </head>
 
     <body>
@@ -20,7 +16,7 @@
         <header class="navbar">
 
             <a href="/pembeli/dashboard" class="brand">
-                <img src="{{ asset('images/v341_395.png') }}" alt="NEXAKUN" />
+                <img src="{{ asset('images/nexakun.f7192c7104.webp') }}" alt="NEXAKUN" />
             </a>
 
             <nav class="nav-links">
@@ -102,7 +98,7 @@
         <div class="welcome-toast" id="welcomeToast" role="status" aria-live="polite">
             <div class="welcome-toast-content">
                 <span class="welcome-toast-text">SELAMAT DATANG DI</span>
-                <img src="{{ asset('images/v341_395.png') }}" alt="NEXAKUN" class="welcome-toast-logo">
+                <img src="{{ asset('images/nexakun.f7192c7104.webp') }}" alt="NEXAKUN" class="welcome-toast-logo">
             </div>
             <button type="button" class="welcome-toast-close" id="closeWelcomeToast" aria-label="Tutup notifikasi">
                 X
@@ -165,18 +161,21 @@
 
                     <!-- FREE FIRE -->
                     <a href="{{ url('/produk/FF') }}" class="game-card freefire">
+                        <img src="{{ asset('images/free-fire.1e76fae7d3.webp') }}" alt="" loading="lazy" />
                         <span class="game-name">FREE FIRE</span>
                         <span class="arrow">➜</span>
                     </a>
 
                     <!-- MOBILE LEGENDS -->
                     <a href="{{ url('/produk/ML') }}" class="game-card mobilelegends">
+                        <img src="{{ asset('images/mobile-legends.98dcbffb98.webp') }}" alt="" loading="lazy" />
                         <span class="game-name">MOBILE LEGENDS</span>
                         <span class="arrow">➜</span>
                     </a>
 
                     <!-- PUBG -->
                     <a href="{{ url('/produk/PUBG') }}" class="game-card pubg">
+                        <img src="{{ asset('images/pubg.d8d2938ea2.webp') }}" alt="" loading="lazy" />
                         <span class="game-name">PUBG BATTLEGROUNDS</span>
                         <span class="arrow">➜</span>
                     </a>
@@ -192,7 +191,7 @@
         </main>
 
         <!-- JAVASCRIPT AUTENTIKASI -->
-        <script src="{{ asset('js/auth.js') }}"></script>
+        <script src="{{ asset('js/auth.js') }}?v={{ filemtime(public_path('js/auth.js')) }}"></script>
 
         <!-- JAVASCRIPT DASHBOARD -->
         <script>

@@ -1,3 +1,23 @@
+<IfModule mod_mime.c>
+    AddType image/webp .webp
+</IfModule>
+
+<IfModule mod_headers.c>
+    # Only fingerprinted images and versioned styles/scripts get a long lifetime.
+    <FilesMatch "\.[0-9a-f]{10}\.webp$">
+        Header set Cache-Control "public, max-age=31536000, immutable" "expr=%{REQUEST_URI} =~ m#/images/[^/]+$#"
+    </FilesMatch>
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "public, max-age=2592000" "expr=%{REQUEST_URI} =~ m#/(css|js)/[^/]+$# && %{QUERY_STRING} =~ m#^v=[0-9]+$#"
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_filter.c>
+    <IfModule mod_deflate.c>
+        AddOutputFilterByType DEFLATE text/css application/javascript text/javascript
+    </IfModule>
+</IfModule>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes

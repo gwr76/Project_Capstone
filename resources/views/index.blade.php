@@ -6,23 +6,28 @@
     <meta name="csrf-token" content="{{ csrf_token() }}" />
     <title>NEXAKUN - Home</title>
 
-    <link
-      href="https://fonts.googleapis.com/css?family=Alfa+Slab+One&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      href="https://fonts.googleapis.com/css?family=Gurajada&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      href="https://fonts.googleapis.com/css?family=Funnel+Sans:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-
-    <link rel="stylesheet" href="{{ asset('css/pembeli.css') }}" />
-    <link rel="stylesheet" href="{{ asset('css/login.css') }}" />
+    @include('partials.pembeli-assets')
+    @php($loginCss = asset('css/login.css') . '?v=' . filemtime(public_path('css/login.css')))
+    <link rel="preload" as="style" href="{{ $loginCss }}" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="{{ $loginCss }}" /></noscript>
 
     <style>
+      /* Keep modal content hidden until login.css is applied. */
+      .login-overlay, .register-overlay, .success-overlay {
+        display: none;
+      }
+
+      footer#contact {
+        padding: 20px 4%;
+        background: #080D17;
+        border-top: 1px solid rgba(255, 255, 255, 0.07);
+        text-align: center;
+        color: #918F8F;
+        font-size: 13px;
+        font-family: '42dot Sans', sans-serif;
+        margin-top: auto;
+      }
+
       .auth-nav-buttons {
         display: flex;
         align-items: center;
@@ -72,7 +77,7 @@
   <body>
     <header class="navbar">
       <a href="/index" class="brand">
-        <img src="{{ asset('images/v341_395.png') }}" alt="NEXAKUN" />
+        <img src="{{ asset('images/nexakun.f7192c7104.webp') }}" alt="NEXAKUN" />
       </a>
 
       <nav class="nav-links">
@@ -167,6 +172,7 @@
           <a href="/produk/FF"
             class="game-card freefire"
             data-login-required>
+            <img src="{{ asset('images/free-fire.1e76fae7d3.webp') }}" alt="" loading="lazy" />
             <span class="game-name">FREE FIRE</span>
             <span class="arrow">➜</span>
           </a>
@@ -174,6 +180,7 @@
           <a href="/produk/ML"
             class="game-card mobilelegends"
             data-login-required>
+            <img src="{{ asset('images/mobile-legends.98dcbffb98.webp') }}" alt="" loading="lazy" />
             <span class="game-name">MOBILE LEGENDS</span>
             <span class="arrow">➜</span>
           </a>
@@ -181,6 +188,7 @@
           <a href="/produk/PUBG"
             class="game-card pubg"
             data-login-required>
+            <img src="{{ asset('images/pubg.d8d2938ea2.webp') }}" alt="" loading="lazy" />
             <span class="game-name">PUBG BATTLEGROUNDS</span>
             <span class="arrow">➜</span>
           </a>
@@ -472,9 +480,9 @@
         </div>
       </div>
 
-      <script src="{{ asset('js/auth.js') }}"></script>
-      <script src="{{ asset('js/login.js') }}"></script>
-      <script src="{{ asset('js/register.js') }}"></script>
+      <script defer src="{{ asset('js/auth.js') }}?v={{ filemtime(public_path('js/auth.js')) }}"></script>
+      <script defer src="{{ asset('js/login.js') }}?v={{ filemtime(public_path('js/login.js')) }}"></script>
+      <script defer src="{{ asset('js/register.js') }}?v={{ filemtime(public_path('js/register.js')) }}"></script>
 
       <script>
         document.addEventListener("DOMContentLoaded", function () {
