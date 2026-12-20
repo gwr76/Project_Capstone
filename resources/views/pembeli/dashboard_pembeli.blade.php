@@ -21,10 +21,10 @@
             </a>
 
             <nav class="nav-links">
-                <a href="/pembeli/dashboard" class="active">Home</a>
-                <a href="#games">Games</a>
-                <a href="/about">About</a>
-                <a href="/contact">Contact</a>
+                <a href="/pembeli/dashboard" class="active">Beranda</a>
+                <a href="#games">Game</a>
+                <a href="/about">Tentang Kami</a>
+                <a href="/contact">Kontak</a>
             </nav>
 
             <div class="nav-actions" style="position:relative;">
@@ -115,8 +115,8 @@
                 <div class="hero-copy">
 
                     <h1>
-                        Skin Dulu<br>
-                        Skill Kemudian
+                        Cari Akun Baru?<br>
+                        Di Sini Tempatnya.
                     </h1>
 
                     <p class="description">

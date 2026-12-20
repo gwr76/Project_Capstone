@@ -14,14 +14,14 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // Menghapus admin lama jika ada (biar tidak duplikat email)
-        User::where('email', 'Admin@gmail.com')->delete();
+        User::where('email', 'gwahyudi265@gmail.com')->delete();
 
         // Buat Akun Admin Otomatis dengan Password Terenkripsi
         User::create([
             'nama' => 'Admin',
-            'email' => 'Admin@gmail.com',
+            'email' => 'gwahyudi265@gmail.com',
             'no_telp' => '081234567890',
-            'password' => Hash::make('Admin11223344'), // Otomatis ter-enkripsi Bcrypt
+            'password' => Hash::make('Lindasboti123'), // Otomatis ter-enkripsi Bcrypt
             'role' => 'admin',
         ]);
     }

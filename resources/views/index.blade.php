@@ -10,7 +10,9 @@
     @include('partials.pembeli-assets')
     @php($loginCss = asset('css/login.css') . '?v=' . filemtime(public_path('css/login.css')))
     <link rel="preload" as="style" href="{{ $loginCss }}" onload="this.onload=null;this.rel='stylesheet'" />
-    <noscript><link rel="stylesheet" href="{{ $loginCss }}" /></noscript>
+    <noscript>
+      <link rel="stylesheet" href="{{ $loginCss }}" />
+    </noscript>
 
     <style>
       /* Keep modal content hidden until login.css is applied. */
@@ -129,8 +131,8 @@
       <section class="hero">
         <div class="hero-copy">
           <h1>
-            Skin Dulu<br />
-            Skill Kemudian
+            Cari Akun Baru?<br>
+            Di Sini Tempatnya.
           </h1>
 
           <p class="description">

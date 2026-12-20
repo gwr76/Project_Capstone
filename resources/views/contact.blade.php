@@ -4,7 +4,7 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         @include('partials.pwa')
-        <title>NEXAKUN - Contact</title>
+        <title>NEXAKUN - Kontak</title>
 
         <!-- Google Fonts -->
         <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Funnel+Sans:wght@400;600;700;800&family=Gurajada&display=swap" rel="stylesheet">
@@ -33,7 +33,7 @@
         <main class="contact-main">
             <section class="contact-hero">
                 <div class="hero-art" aria-hidden="true"></div>
-                <h1 class="hero-title">How Can We Help You?</h1>
+                <h1 class="hero-title">Apa yang bisa kami bantu?</h1>
             </section>
 
             <p class="contact-subtitle">
