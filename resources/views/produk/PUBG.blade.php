@@ -23,10 +23,10 @@
             </a>
 
             <nav class="nav-links">
-                <a href="{{ url('/pembeli/dashboard') }}">Home</a>
-                <a href="{{ url('/pembeli/dashboard') }}#games" class="active">Games</a>
-                <a href="{{ url('/about') }}">About</a>
-                <a href="{{ url('/contact') }}">Contact</a>
+                <a href="{{ url('/pembeli/dashboard') }}">Beranda</a>
+                <a href="{{ url('/pembeli/dashboard') }}#games" class="active">Game</a>
+                <a href="{{ url('/about') }}">Tentang Kami</a>
+                <a href="{{ url('/contact') }}">Kontak</a>
             </nav>
 
             <div class="nav-actions">

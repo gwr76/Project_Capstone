@@ -6,7 +6,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         @include('partials.pwa')
 
-        <title>NEXAKUN - About Us</title>
+        <title>NEXAKUN - Tentang Kami</title>
 
         <!-- Google Fonts -->
         <link href="https://fonts.googleapis.com/css?family=Gurajada&display=swap" rel="stylesheet">
@@ -43,7 +43,7 @@
 
                 <section class="about-introduction">
 
-                    <h1 class="about-title">About Us</h1>
+                    <h1 class="about-title">Tentang Kami</h1>
 
                     <p class="about-description">
                         NEXAKUN hadir sebagai solusi utama bagi para gamers
