@@ -2,6 +2,12 @@
 <html lang="id">
 
     <head>
+         <!-- admin_tema -->
+        <script>
+            const savedAdminTheme = localStorage.getItem("admin-theme") || "dark";
+            document.documentElement.setAttribute("data-theme", savedAdminTheme);
+        </script> 
+
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         @include('partials.pwa')
@@ -11,6 +17,8 @@
         <link href="https://fonts.googleapis.com/css2?family=Gurajada&family=Funnel+Sans:wght@400;500;600;700&family=42dot+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
         <link rel="stylesheet" href="{{ asset('css/admin_produk.css') }}">
+         <!-- admin_tema -->
+        <link rel="stylesheet" href="{{ asset('css/admin_tema.css') }}"> 
 
         <style>
             .status-badge.status-pending {
@@ -148,20 +156,39 @@
         <header class="admin-header">
 
             <a href="/admin/dashboard" class="brand">
-                <img src="{{ asset('images/v341_395.png') }}" alt="NEXAKUN">
+                <img src="{{ asset('images/v341_395.png') }}"
+                    class="logo-dark" alt="NEXAKUN">
+
+                <img src="{{ asset('images/v341_395_light.png') }}"
+                    class="logo-light" alt="NEXAKUN">
             </a>
 
+            <div class="header-actions">
 
-            <a href="/admin/notifikasi" class="notification-button" aria-label="Notifikasi">
-                <i class="fa-solid fa-bell"></i>
+                <!-- TOMBOL UBAH TEMA -->
+                <button
+                    type="button"
+                    class="theme-button"
+                    id="themeToggle"
+                    aria-label="Ubah tema"
+                    title="Ubah tema"
+                >
+                    <i class="fa-solid fa-sun" id="themeIcon"></i>
+                </button>
 
-                @if (($notifCount ?? 0) > 0)
-                <span class="notification-dot"></span>
-                @endif
-            </a>
+                <!-- TOMBOL NOTIFIKASI -->
+                <a href="/admin/notifikasi" class="notification-button" aria-label="Notifikasi">
+                    <i class="fa-solid fa-bell"></i>
 
+                    @if (($notifCount ?? 0) > 0)
+                        <span class="notification-dot"></span>
+                    @endif
+                </a>
 
-        </header>
+            </div>
+
+        </header>  <!-- admin_tema -->
+        
         <!-- SIDEBAR -->
         <aside class="admin-sidebar">
 
@@ -530,6 +557,7 @@
 
             filterProducts();
         </script>
+        <script src="{{ asset('js/admin_tema.js') }}"></script> <!-- admin_tema -->
         <script src="{{ asset('js/logout-link.js') }}"></script>
 
     </body>

@@ -1,0 +1,704 @@
+/* =================================
+   ADMIN THEME - DARK MODE DEFAULT
+================================= */
+
+:root {
+    color-scheme: dark;
+
+    --bg-main: #05080e;
+    --bg-panel: #0d1320;
+    --bg-panel-light: #111b2c;
+
+    --text-main: #ffffff;
+    --text-muted: #918f8f;
+
+    --border: rgba(255, 255, 255, 0.08);
+
+    --menu-text: #ffffff;
+    --menu-hover: #0d2944;
+    --menu-active: #0d2944;
+
+    --theme-button-bg: transparent;
+    --theme-button-hover: #1b2a40;
+}
+
+/* =================================
+   LIGHT MODE
+================================= */
+
+/* =================================
+   LIGHT MODE - SOFT BLUE GRAY
+================================= */
+
+html[data-theme="light"] {
+    color-scheme: light;
+
+    --bg-main: #e9eef5;
+    --bg-panel: #f4f6fa;
+    --bg-panel-light: #dce5ef;
+
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+
+    --border: rgba(51, 65, 85, 0.15);
+
+    --menu-text: #334155;
+    --menu-hover: #dce8f7;
+    --menu-active: #dce8f7;
+
+    --theme-button-bg: transparent;
+    --theme-button-hover: #dce5ef;
+}
+
+/* =================================
+   PENYESUAIAN KOMPONEN DASHBOARD
+================================= */
+
+body {
+    background: var(--bg-main);
+    color: var(--text-main);
+}
+
+.admin-header,
+.admin-sidebar,
+.summary-card {
+    background: var(--bg-panel);
+    border-color: var(--border);
+}
+
+.admin-content {
+    background:
+        radial-gradient(
+            ellipse at 80% 15%,
+            rgba(5, 140, 251, 0.08),
+            transparent 38%
+        ),
+        var(--bg-main);
+}
+
+.menu-link,
+.logout-link {
+    color: var(--menu-text);
+}
+
+.menu-link.active,
+.menu-link:hover {
+    background: var(--menu-active);
+    color: var(--blue);
+}
+
+.summary-card h3,
+.welcome-text p {
+    color: var(--text-muted);
+}
+
+#contact {
+    color: var(--text-muted);
+    border-top-color: var(--border);
+}
+
+/* =================================
+   TOMBOL UBAH TEMA
+================================= */
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.theme-button {
+    width: 38px;
+    height: 38px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: none;
+    border-radius: 50%;
+
+    background: var(--theme-button-bg);
+    color: var(--blue);
+
+    font-size: 18px;
+    cursor: pointer;
+
+    transition: background 0.3s ease, color 0.3s ease;
+}
+
+.theme-button:hover {
+    background: var(--theme-button-hover);
+    color: var(--blue);
+}
+
+.theme-button:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
+}
+
+/* =================================
+   PENYESUAIAN WELCOME SECTION
+================================= */
+
+html[data-theme="light"] .welcome-section {
+    background:
+        linear-gradient(
+            90deg,
+            rgba(233, 238, 245, 0.90) 0%,
+            rgba(233, 238, 245, 0.65) 35%,
+            rgba(233, 238, 245, 0.18) 70%,
+            rgba(233, 238, 245, 0.08) 100%
+        ),
+        url("../images/v1_5090.webp");
+
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+}
+
+html[data-theme="light"] .welcome-text h1 {
+    color: #0f172a;
+}
+
+html[data-theme="light"] .welcome-text p {
+    color: #334155;
+}
+
+/* =================================
+   RESPONSIVE HEADER
+================================= */
+
+@media screen and (max-width: 768px) {
+    .header-actions {
+        gap: 4px;
+    }
+
+    .theme-button,
+    .notification-button {
+        width: 36px;
+        height: 36px;
+    }
+}
+/* =================================
+   PERGANTIAN LOGO DARK & LIGHT MODE
+================================= */
+
+/* Default: tampilkan logo Dark Mode saja */
+.brand img.logo-dark {
+    display: block;
+}
+
+.brand img.logo-light {
+    display: none;
+}
+
+/* Light Mode: tampilkan logo Light Mode saja */
+html[data-theme="light"] .brand img.logo-dark {
+    display: none;
+}
+
+html[data-theme="light"] .brand img.logo-light {
+    display: block;
+}
+
+
+/* =========================================
+   ADMIN KELOLA PRODUK - LIGHT MODE
+========================================= */
+
+/* Judul halaman */
+html[data-theme="light"] .page-heading {
+    background:
+        linear-gradient(
+            90deg,
+            rgba(233, 238, 245, 0.92) 0%,
+            rgba(233, 238, 245, 0.75) 45%,
+            rgba(233, 238, 245, 0.20) 100%
+        ),
+        url("../images/v1_5090.webp");
+
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+}
+
+html[data-theme="light"] .page-heading h1 {
+    color: #0f172a;
+}
+
+html[data-theme="light"] .page-heading p {
+    color: #334155;
+}
+
+/* Panel tabel */
+html[data-theme="light"] .product-panel {
+    background: var(--bg-panel);
+    border-color: var(--border);
+}
+
+/* Tombol filter status */
+html[data-theme="light"] .status-pill-group {
+    background: #dce5ef;
+}
+
+html[data-theme="light"] .status-pill-btn {
+    color: #334155;
+}
+
+html[data-theme="light"] .status-pill-btn.active {
+    color: #ffffff;
+}
+
+/* Tombol cetak */
+html[data-theme="light"] .btn-print {
+    color: #0284c7;
+}
+
+html[data-theme="light"] .btn-print:hover {
+    color: #ffffff;
+}
+
+/* Kolom pencarian */
+html[data-theme="light"] .search-box {
+    background: #ffffff;
+    border-color: #cbd5e1;
+}
+
+html[data-theme="light"] .search-box input {
+    color: #0f172a;
+}
+
+/* Tabel produk */
+html[data-theme="light"] .product-table th {
+    color: #1e293b;
+}
+
+html[data-theme="light"] .product-table td {
+    color: #334155;
+}
+
+html[data-theme="light"] .product-table tbody tr:hover {
+    background: rgba(15, 23, 42, 0.04);
+}
+
+/* Pagination */
+html[data-theme="light"] .page-button {
+    color: #334155;
+}
+
+/* Modal detail produk */
+html[data-theme="light"] .admin-modal-box {
+    background: #f4f6fa;
+    color: #1e293b;
+    border-color: #0284c7;
+}
+
+html[data-theme="light"] .admin-modal-meta {
+    color: #475569;
+}
+
+html[data-theme="light"] .admin-modal-box img {
+    border-color: #cbd5e1;
+}
+
+/* Footer */
+html[data-theme="light"] #contact {
+    color: #64748b;
+    border-top-color: var(--border);
+}
+
+/* Header dan sidebar */
+html[data-theme="light"] .menu-link,
+html[data-theme="light"] .logout-link {
+    color: var(--menu-text);
+}
+
+html[data-theme="light"] .menu-link.active,
+html[data-theme="light"] .menu-link:hover {
+    background: var(--menu-active);
+    color: var(--blue);
+}
+
+html[data-theme="light"] .notification-button:hover {
+    background: var(--theme-button-hover);
+}
+/* ============================================================
+   LIGHT MODE - ADMIN KELOLA AKUN
+   ============================================================ */
+
+[data-theme="light"] .account-table th {
+    color: #0f172a;
+}
+
+[data-theme="light"] .account-table td {
+    color: #0f172a;
+}
+
+[data-theme="light"] .account-table td:first-child {
+    color: #475569;
+}
+
+[data-theme="light"] .account-table tbody tr:hover {
+    background: rgba(15, 23, 42, 0.04);
+}
+
+/* SEARCH BOX */
+[data-theme="light"] .search-box {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.18);
+    color: #475569;
+}
+
+[data-theme="light"] .search-box input {
+    color: #0f172a;
+}
+
+[data-theme="light"] .search-box input::placeholder {
+    color: #64748b;
+}
+
+/* PAGINATION */
+[data-theme="light"] .page-button {
+    background: #ffffff;
+    color: #0f172a;
+}
+
+/* MODAL */
+[data-theme="light"] .modal-action-btn.secondary {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+/* ============================================================
+   LIGHT MODE - ADMIN LAPORAN
+   ============================================================ */
+
+/* SECTION HEADER */
+[data-theme="light"] .section-title {
+    color: #0f172a;
+}
+
+/* BUTTON HARI INI */
+[data-theme="light"] .btn-today.inactive {
+    color: #0f172a;
+}
+
+[data-theme="light"] .btn-today.inactive:hover {
+    color: var(--blue);
+}
+
+/* DATE PICKER */
+[data-theme="light"] .date-picker-box {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.18);
+    color: #475569;
+}
+
+[data-theme="light"] .date-picker-box input[type="date"] {
+    color: #0f172a;
+    color-scheme: light;
+}
+
+/* SEARCH BOX */
+[data-theme="light"] .search-box {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.18);
+    color: #475569;
+}
+
+[data-theme="light"] .search-box input {
+    color: #0f172a;
+}
+
+[data-theme="light"] .search-box input::placeholder {
+    color: #64748b;
+}
+
+/* REPORT CARDS */
+[data-theme="light"] .report-card-title {
+    color: #0f172a;
+}
+
+[data-theme="light"] .report-stat-value {
+    color: #0f172a;
+}
+
+[data-theme="light"] .report-card-desc {
+    color: #475569;
+}
+
+[data-theme="light"] .report-card {
+    background: var(--bg-panel);
+    border-color: var(--border);
+}
+
+[data-theme="light"] .report-card:hover {
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="light"] .btn-card-view:hover {
+    color: #0369a1;
+}
+
+/* REPORT TABLE */
+[data-theme="light"] .report-table th {
+    color: #0f172a;
+}
+
+[data-theme="light"] .report-table td {
+    color: #0f172a;
+}
+
+[data-theme="light"] .report-table tbody tr:hover {
+    background: rgba(15, 23, 42, 0.04);
+}
+
+/* PAGINATION */
+[data-theme="light"] .page-button {
+    background: #ffffff;
+    color: #0f172a;
+}
+
+/* MODAL DETAIL LAPORAN */
+[data-theme="light"] .modal-detail-card {
+    background: #f1f5f9;
+}
+
+[data-theme="light"] .modal-detail-row {
+    color: #475569;
+}
+
+[data-theme="light"] .modal-detail-row strong {
+    color: #0f172a;
+}
+
+[data-theme="light"] .modal-btn.secondary {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+[data-theme="light"] .modal-btn.secondary:hover {
+    background: #cbd5e1;
+}
+
+/* FOOTER */
+[data-theme="light"] #contact {
+    color: #64748b;
+    border-top-color: rgba(15, 23, 42, 0.1);
+}
+
+/* =====================================================
+   ADMIN PESANAN - LIGHT MODE
+===================================================== */
+
+[data-theme="light"] .admin-main {
+    background:
+        radial-gradient(
+            ellipse at 80% 15%,
+            rgba(5, 140, 251, 0.06),
+            transparent 38%
+        ),
+        var(--bg-main);
+}
+
+[data-theme="light"] .page-heading {
+    background:
+        linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.90),
+            rgba(255, 255, 255, 0.55)
+        ),
+        url("../images/v1_5090.webp");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+}
+
+[data-theme="light"] .search-box {
+    background: var(--bg-panel-light);
+    border-color: var(--border);
+    color: var(--text-muted);
+}
+
+[data-theme="light"] .pill {
+    background: var(--bg-panel);
+    color: var(--text-muted);
+    border-color: var(--border);
+}
+
+[data-theme="light"] .pill:hover {
+    color: var(--text-main);
+}
+
+[data-theme="light"] .pill.active {
+    background: var(--blue);
+    color: #ffffff;
+}
+
+[data-theme="light"] .table-card {
+    background: var(--bg-panel);
+    border-color: var(--border);
+}
+
+[data-theme="light"] .orders-table th {
+    background: var(--bg-panel-light);
+    color: var(--text-main);
+}
+
+[data-theme="light"] .orders-table td {
+    color: var(--text-main);
+}
+
+[data-theme="light"] .orders-table tbody tr:hover {
+    background: rgba(15, 23, 42, 0.035);
+}
+
+[data-theme="light"] .delete-modal-card {
+    background: var(--bg-panel);
+    border-color: rgba(255, 77, 77, 0.35);
+}
+
+[data-theme="light"] .delete-modal-title {
+    color: var(--text-main);
+}
+
+[data-theme="light"] .btn-modal-cancel {
+    background: var(--bg-panel-light);
+    color: var(--text-main);
+    border-color: var(--border);
+}
+
+[data-theme="light"] #contact {
+    border-color: var(--border);
+    color: var(--text-muted);
+}
+
+/* =====================================================
+   ADMIN NOTIFIKASI - LIGHT MODE
+===================================================== */
+
+/* MAIN CONTENT */
+[data-theme="light"] .admin-content {
+    background:
+        radial-gradient(
+            ellipse at 80% 15%,
+            rgba(5, 140, 251, 0.06),
+            transparent 38%
+        ),
+        var(--bg-main);
+}
+
+/* PAGE HEADING */
+[data-theme="light"] .page-heading {
+    background:
+        linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.90),
+            rgba(255, 255, 255, 0.55)
+        ),
+        url("../images/v1_5090.webp");
+
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+}
+
+/* NOTIFICATION PANEL */
+[data-theme="light"] .notif-panel {
+    background: var(--bg-panel);
+    border-color: var(--border);
+}
+
+/* NOTIFICATION TOOLBAR */
+[data-theme="light"] .notif-toolbar {
+    border-color: var(--border);
+}
+
+/* Judul Daftar Pemberitahuan */
+[data-theme="light"] .notif-toolbar span {
+    color: var(--text-main) !important;
+}
+
+/* NOTIFICATION ITEM */
+[data-theme="light"] .notif-item {
+    background: var(--bg-panel-light);
+    border-color: var(--border);
+    color: var(--text-main);
+}
+
+[data-theme="light"] .notif-item.unread {
+    background: rgba(5, 140, 251, 0.07);
+    border-color: rgba(5, 140, 251, 0.35);
+}
+
+[data-theme="light"] .notif-item:hover {
+    border-color: var(--blue);
+}
+
+/* NOTIFICATION TITLE */
+[data-theme="light"] .notif-title {
+    color: var(--text-main);
+}
+
+/* NOTIFICATION DESCRIPTION */
+[data-theme="light"] .notif-text {
+    color: var(--text-muted);
+}
+
+[data-theme="light"] .notif-text strong {
+    color: var(--text-main);
+}
+
+/* NOTIFICATION TIME */
+[data-theme="light"] .notif-time {
+    color: var(--text-muted);
+}
+
+/* EMPTY NOTIFICATION */
+[data-theme="light"] .notif-item .notif-content {
+    color: var(--text-main);
+}
+
+/* FOOTER */
+[data-theme="light"] footer#contact {
+    background: var(--bg-panel);
+    border-color: var(--border);
+    color: var(--text-muted);
+}
+
+/* SIDEBAR */
+[data-theme="light"] .menu-link,
+[data-theme="light"] .logout-link {
+    color: var(--text-main);
+}
+
+[data-theme="light"] .menu-link:hover {
+    background: var(--bg-panel-light);
+    color: var(--blue);
+}
+
+[data-theme="light"] .logout-link {
+    color: #ff383c;
+}
+
+[data-theme="light"] .logout-link:hover {
+    background: rgba(255, 56, 60, 0.08);
+}
+
+/* NOTIFICATION BUTTON */
+[data-theme="light"] .notification-button:hover {
+    background: rgba(5, 140, 251, 0.10);
+}
+
+/* BUTTON READ ALL */
+[data-theme="light"] .btn-read-all {
+    background: var(--bg-panel-light);
+    border-color: rgba(5, 140, 251, 0.4);
+    color: var(--blue);
+}
+
+[data-theme="light"] .btn-read-all:hover {
+    background: var(--blue);
+    color: #ffffff;
+}

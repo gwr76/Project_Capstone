@@ -1,23 +1,30 @@
 <!DOCTYPE html>
 <html lang="id">
 
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        @include('partials.pwa')
-        <meta name="csrf-token" content="{{ csrf_token() }}" />
-        <title>NEXAKUN - Laporan Aktivitas</title>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    @include('partials.pwa')
+    <meta name="csrf-token" content="{{ csrf_token() }}" />
 
-        <link href="https://fonts.googleapis.com/css?family=Gurajada&display=swap" rel="stylesheet" />
-        <link href="https://fonts.googleapis.com/css?family=Funnel+Sans:wght@400;500;600;700&display=swap"
-            rel="stylesheet" />
-        <link href="https://fonts.googleapis.com/css?family=42dot+Sans:wght@400;500;600;700&display=swap"
-            rel="stylesheet" />
+    <title>NEXAKUN - Laporan Aktivitas</title>
 
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <script>
+        const savedAdminTheme = localStorage.getItem("admin-theme") || "dark";
+        document.documentElement.setAttribute("data-theme", savedAdminTheme);
+    </script>
 
-        <link rel="stylesheet" href="{{ asset('css/admin_laporan.css') }}" />
-    </head>
+    <link href="https://fonts.googleapis.com/css?family=Gurajada&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css?family=Funnel+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css?family=42dot+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet" />
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+    <link rel="stylesheet" href="{{ asset('css/admin_laporan.css') }}" />
+    <link rel="stylesheet" href="{{ asset('css/admin_tema.css') }}" />
+</head>
 
     <body>
         @php
@@ -34,8 +41,8 @@
         @endphp
 
         <div class="admin-layout">
-
-            <header class="admin-header">
+            <!-- header lama -->
+            <!-- <header class="admin-header">
                 <a href="/admin/dashboard" class="brand">
                     <img src="{{ asset('images/v341_395.png') }}" alt="NEXAKUN">
                 </a>
@@ -47,7 +54,30 @@
                     <span class="notification-dot"></span>
                     @endif
                 </a>
-            </header>
+            </header> -->
+
+            <!-- header baru -->
+             <header class="admin-header">
+    <a href="/admin/dashboard" class="brand">
+        <img src="{{ asset('images/v341_395.png') }}" class="logo-dark" alt="NEXAKUN">
+        <img src="{{ asset('images/v341_395_light.png') }}" class="logo-light" alt="NEXAKUN">
+    </a>
+
+    <div class="header-actions">
+        <button type="button" class="theme-button" id="themeToggle"
+            aria-label="Ubah tema" title="Ubah tema">
+            <i class="fa-solid fa-sun" id="themeIcon"></i>
+        </button>
+
+        <a href="/admin/notifikasi" class="notification-button" aria-label="Notifikasi">
+            <i class="fa-solid fa-bell"></i>
+
+            @if (($notifCount ?? 0) > 0)
+                <span class="notification-dot"></span>
+            @endif
+        </a>
+    </div>
+</header>
 
             <aside class="admin-sidebar">
                 <nav class="sidebar-menu">
@@ -346,6 +376,7 @@
                 });
             }
         </script>
+        <script src="{{ asset('js/admin_tema.js') }}"></script>
         <script src="{{ asset('js/logout-link.js') }}"></script>
     </body>
 

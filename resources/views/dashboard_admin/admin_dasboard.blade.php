@@ -2,6 +2,12 @@
 <html lang="id">
 
     <head>
+        <!-- admin_tema -->
+        <script>
+            const savedAdminTheme = localStorage.getItem("admin-theme") || "dark";
+            document.documentElement.setAttribute("data-theme", savedAdminTheme);
+        </script> 
+
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         @include('partials.pwa')
@@ -17,6 +23,8 @@
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
         <link rel="stylesheet" href="{{ asset('css/admin_dashboard.css') }}">
+        <!-- admin_tema -->
+        <link rel="stylesheet" href="{{ asset('css/admin_tema.css') }}">
     </head>
 
     <body>
@@ -25,17 +33,37 @@
 
             <header class="admin-header">
 
-                <a href="/admin/dashboard" class="brand">
-                    <img src="{{ asset('images/v341_395.png') }}" alt="NEXAKUN">
-                </a>
+<a href="/admin/dashboard" class="brand">
+    <img src="{{ asset('images/v341_395.png') }}"
+         class="logo-dark" alt="NEXAKUN">
 
-                <a href="/admin/notifikasi" class="notification-button" aria-label="Notifikasi">
-                    <i class="fa-solid fa-bell"></i>
+    <img src="{{ asset('images/v341_395_light.png') }}"
+         class="logo-light" alt="NEXAKUN">
+</a>
 
-                    @if (($notifCount ?? 0) > 0)
-                    <span class="notification-dot"></span>
-                    @endif
-                </a>
+<div class="header-actions">
+
+    <!-- TOMBOL UBAH TEMA --> 
+    <button
+        type="button"
+        class="theme-button"
+        id="themeToggle"
+        aria-label="Ubah tema"
+        title="Ubah tema"
+    >
+        <i class="fa-solid fa-sun" id="themeIcon"></i>
+    </button>
+
+    <!-- TOMBOL NOTIFIKASI -->
+    <a href="/admin/notifikasi" class="notification-button" aria-label="Notifikasi">
+        <i class="fa-solid fa-bell"></i>
+
+        @if (($notifCount ?? 0) > 0)
+            <span class="notification-dot"></span>
+        @endif
+    </a>
+
+</div>
 
             </header>
 
@@ -167,6 +195,7 @@
             });
         </script>
 
+        <script src="{{ asset('js/admin_tema.js') }}"></script> 
         <script src="{{ asset('js/logout-link.js') }}"></script>
     </body>
 
